@@ -602,51 +602,8 @@ En vivo
 </section>
 <!-- END: OperacionEnMovimientoSection -->
 <!-- BEGIN: Chat Central -->
-<section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-<div class="grid grid-cols-1 md:grid-cols-12 min-h-[420px]">
-<aside class="md:col-span-3 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/70 flex flex-col">
-<div class="px-3 py-3 border-b border-slate-200">
-<p class="text-xs font-extrabold text-slate-800 tracking-tight">Historial</p>
-<p class="text-[10px] text-slate-400">Chats de Chat Central</p>
-</div>
-<div class="flex-1 p-2 space-y-1 text-[12px]">
-<button class="w-full text-left px-2.5 py-2 rounded-lg bg-indigo-50 border border-indigo-200 text-slate-800 font-medium">¿Qué camiones tienen demora?</button>
-<button class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white text-slate-600">cuantos camiones hay en ruta ahora</button>
-<button class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white text-slate-600">dame status del VJ-24820</button>
-<button class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white text-slate-600">cuantos viajes llegaron tarde ayer</button>
-<button class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white text-slate-600">cuantos camiones a Salta mandamos ayer</button>
-</div>
-<p class="px-3 py-3 text-[10px] text-slate-400 border-t border-slate-200">Solo consulta. No aprueba ni envía WhatsApp desde este chat.</p>
-</aside>
-<div class="md:col-span-9 flex flex-col min-h-[420px]">
-<div class="px-5 py-3 border-b border-slate-100">
-<p class="text-sm font-bold text-slate-900">Chat Central</p>
-<p class="text-[11px] text-slate-400">Consultá viajes, remitos, incidencias, ETA y POD con datos de la operación.</p>
-</div>
-<div class="flex-1 px-5 py-8 flex flex-col items-center justify-center text-center">
-<div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
-<span class="material-symbols-outlined">forum</span>
-</div>
-<h3 class="text-base font-bold text-slate-800">¿Qué necesitás saber de Chat Central?</h3>
-<p class="text-xs text-slate-400 mt-1 max-w-md">Consultá viajes, remitos, incidencias, ETA y POD. La actividad de los agentes sigue arriba, al lado del mapa.</p>
-<div class="flex flex-wrap justify-center gap-2 mt-4">
-<span class="px-3 py-1.5 rounded-full border border-slate-200 text-[11px] text-slate-600">¿Cuántos camiones están por salir?</span>
-<span class="px-3 py-1.5 rounded-full border border-slate-200 text-[11px] text-slate-600">¿Qué incidencias tenemos?</span>
-<span class="px-3 py-1.5 rounded-full border border-slate-200 text-[11px] text-slate-600">¿Qué camiones tienen demora?</span>
-<span class="px-3 py-1.5 rounded-full border border-slate-200 text-[11px] text-slate-600">¿Qué viajes están pendientes?</span>
-</div>
-</div>
-<div class="px-5 pb-4">
-<div class="flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2.5 shadow-sm">
-<input class="flex-1 text-sm outline-none placeholder-slate-400 bg-transparent" placeholder="Preguntale a Chat Central..." readonly/>
-<span class="material-symbols-outlined text-slate-400 text-[20px]">mic</span>
-<span class="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center">
-<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
-</span>
-</div>
-</div>
-</div>
-</div>
+<section class="min-w-0">
+<div data-sol-desk-chat data-agent-id="commander" data-label="Chat Central" data-subtitle="Consultá viajes, remitos, incidencias, ETA, POD, facturas y cobranza con datos reales." data-suggestions="¿Cuántos camiones están por salir?|¿Qué incidencias tenemos?|¿Qué camiones tienen demora?|¿Qué viajes están pendientes?|¿Qué facturas de TSB están vencidas?|¿Hay cobros sin conciliar?" data-icon="forum"></div>
 </section>
 <!-- END: Chat Central -->
 <!-- BEGIN: ViajesEnGestionTable -->
@@ -873,7 +830,7 @@ En vivo
 <!-- END: PageFooter -->
 <script src="/stitch/redesign/format-utils.js?v=1793757765"></script>
 <script src="/stitch/redesign/torre-live.js?v=fleet-inc-v2"></script>
-<script src="/stitch/redesign/desk-agent-chat.js?v=desk-scope-v1"></script>
+<script src="/stitch/redesign/desk-agent-chat.js?v=desk-live-v2"></script>
 <script src="/stitch/redesign/bridge.js?v=1793757765"></script>
 <script src="/stitch/redesign/ux-fixes.js?v=1793850100"></script>
 <script src="/stitch/redesign/torre-vivo-board.js?v=29"></script>

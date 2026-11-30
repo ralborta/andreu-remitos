@@ -127,12 +127,9 @@
             '<div class="w-8 h-8 rounded-lg bg-[#0e1738] text-white flex items-center justify-center shrink-0">' +
               '<span class="material-symbols-outlined text-[18px]">' + esc(icon) + "</span></div>" +
             '<div class="min-w-0"><div class="flex items-center gap-2 flex-wrap">' +
-              '<p class="text-sm font-extrabold text-slate-900">SOL AGENT</p>' +
-              '<span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">' +
-                '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ' + esc(label) + "</span></div>" +
+              '<p class="text-sm font-extrabold text-slate-900">' + esc(label) + "</p></div>" +
               '<p data-sol-desk-status class="text-[11px] text-slate-500 truncate">' + esc(subtitle) + "</p>" +
             "</div></div>" +
-          '<span class="text-[10px] text-slate-400 shrink-0 hidden sm:inline">Motor <span class="font-mono font-bold text-slate-600">SOL ' + esc(label) + "</span></span>" +
         "</div>" +
         '<div data-sol-desk-thread class="flex-1 min-h-0 overflow-y-auto px-4 py-4">' +
           '<div data-sol-desk-empty class="h-full min-h-[180px] flex flex-col items-center justify-center text-center px-2">' +
@@ -146,7 +143,7 @@
         "</div>" +
         '<div class="shrink-0 px-3 sm:px-4 pb-3 pt-1">' +
           '<form data-sol-desk-form class="sol-desk-composer bg-white px-2.5 py-2 flex items-end gap-1.5">' +
-            '<textarea data-sol-desk-input rows="1" class="min-w-0 flex-1 resize-none border-0 bg-transparent text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 py-2 max-h-24" placeholder="Preguntale a SOL sobre ' + esc(label).toLowerCase() + '..."></textarea>' +
+            '<textarea data-sol-desk-input rows="1" class="min-w-0 flex-1 resize-none border-0 bg-transparent text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 py-2 max-h-24" placeholder="Preguntale a ' + esc(label) + '..."></textarea>' +
             '<button type="button" data-sol-desk-mic class="sol-desk-mic w-9 h-9 rounded-full text-slate-400 hover:bg-slate-50 hover:text-slate-600 flex items-center justify-center shrink-0" title="Dictar pregunta" aria-pressed="false">' +
               '<span class="material-symbols-outlined text-[20px]">mic</span></button>' +
             '<button type="submit" data-sol-desk-send class="sol-desk-send w-9 h-9 rounded-full bg-[#0e1738] text-white flex items-center justify-center shrink-0 hover:bg-[#14214d]" aria-label="Enviar" disabled>' +
@@ -307,8 +304,8 @@
         }
         return (
           '<div class="flex w-full items-start gap-2.5">' +
-            '<div class="w-7 h-7 rounded-md bg-[#0e1738] text-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[15px]">smart_toy</span></div>' +
-            '<div class="min-w-0 flex-1"><p class="text-[12px] font-bold text-slate-900 mb-1">SOL AGENT</p>' +
+            '<div class="w-7 h-7 rounded-md bg-[#0e1738] text-white flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[15px]">forum</span></div>' +
+            '<div class="min-w-0 flex-1"><p class="text-[12px] font-bold text-slate-900 mb-1">' + esc(label) + "</p>" +
             '<div class="text-[13px] leading-relaxed text-slate-800 whitespace-pre-wrap">' + fmt(m.text) + "</div>" +
             '<p class="mt-2 text-[10px] text-slate-400">' + esc(hora(m.at)) + "</p></div></div>"
         );
