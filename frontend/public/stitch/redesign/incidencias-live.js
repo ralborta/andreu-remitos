@@ -376,9 +376,9 @@
     var header = document.querySelector("header");
     var offset = header ? header.offsetHeight + 8 : 72;
     var scroller = document.scrollingElement || html;
-    var top = section.getBoundingClientRect().top + (scroller.scrollTop || window.scrollY || 0) - offset;
-    if (scroller && scroller.scrollTo) scroller.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-    else if (section.scrollIntoView) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    var y = Math.max(0, section.getBoundingClientRect().top + (scroller.scrollTop || window.scrollY || 0) - offset);
+    if (scroller) scroller.scrollTop = y;
+    try { window.scrollTo(0, y); } catch (e) {}
   }
 
   function verCaso(g) {
