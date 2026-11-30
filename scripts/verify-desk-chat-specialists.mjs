@@ -430,6 +430,28 @@ async function caseAgent(agentId, cases) {
   console.log("✓ args_invalidos_rechazados");
 }
 
+{
+  process.env.SOL_TRACKING_EXPRESS_ENABLED = "true";
+  const capNames = listCapabilities({ agentId: "tracking" }).map((c) => c.name).sort();
+  assert.deepEqual(capNames, ["tracking.list", "tracking.resumen"]);
+  const resumen = await executeCapability("tracking.resumen", {}, { agentId: "tracking", user });
+  assert.equal(resumen.ok, true);
+  assert.equal(resumen.result.enabled, true);
+  assert.ok(resumen.result.total >= 1);
+  const listGps = await executeCapability(
+    "tracking.list",
+    { q: "Perez" },
+    { agentId: "tracking", user },
+  );
+  assert.equal(listGps.ok, true);
+  assert.ok(listGps.result.totalMatched >= 1);
+  const blocked = await executeCapability("tracking.resumen", {}, { agentId: "viajes", user });
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.error, "capability_fuera_de_dominio");
+  console.log("✓ tracking.resumen/list");
+  report.push({ agentId: "tracking", name: "resumen", engine: "capability", ok: true });
+}
+
 const runtimeSrc = fs.readFileSync(
   path.join(process.cwd(), "backend/src/services/desk-chat/runtime.mjs"),
   "utf8",

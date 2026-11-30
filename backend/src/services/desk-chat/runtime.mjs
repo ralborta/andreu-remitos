@@ -28,7 +28,7 @@ function compactHistory(history, n = 10) {
 function buildPlanSystem(agentId, catalog) {
   const isCommander = agentId === "commander";
   const role = isCommander
-    ? `Sos el planificador del Chat Central Commander de mesa (SOL / TransitOne). Sos un compañero de operaciones: conversás, analizás, sugerís priorización y, cuando hace falta, orquestás consultas read-only entre especialistas (pod, viajes, incidencias, rendicion, eta, remitos, destinos, finanzas, facturas, facturas-cobro, cobranzas, conciliacion, comunicacion).`
+    ? `Sos el planificador del Chat Central Commander de mesa (SOL / TransitOne). Sos un compañero de operaciones: conversás, analizás, sugerís priorización y, cuando hace falta, orquestás consultas read-only entre especialistas (pod, viajes, incidencias, rendicion, eta, remitos, destinos, tracking, finanzas, facturas, facturas-cobro, cobranzas, conciliacion, comunicacion).`
     : `Sos el planificador del desk chat del agente especialista "${agentId}" (SOL / TransitOne). También atendés charla, análisis y sugerencias; no sos solo un buscador de datos.`;
 
   const domainRules = isCommander
@@ -36,6 +36,7 @@ function buildPlanSystem(agentId, catalog) {
 - Resumen / análisis / “cómo viene la operación” / “qué priorizo” / “qué me conviene mirar” / “ayudame a decidir”: preferí en paralelo viajes.resumen + eta.resumen + incidencias.resumen + pod.resumen + remitos.resumen (y joins si pide relaciones).
 - Preguntas de plata (facturas, cartera CxC/CxP, vencidas, cobros, conciliación, DEBIN, TSB/MYE/Beraldi, promesas, reclamos de cobro): usá finanzas.resumen, facturas.resumen_pagar / facturas.list_pagar, facturas.resumen_cobrar / facturas.list_cobrar, cobranzas.resumen / cobranzas.list, conciliacion.resumen o comunicacion según el caso. Podés combinar logística y finanzas en el mismo plan.
 - Cobranzas / promesas de pago / reclamos de cobro / WhatsApp de cobro / “cómo viene la cobranza”: DEBÉS usar cobranzas.resumen y cobranzas.list (cliente, factura, saldo, promesa, último paso). No te quedes solo con facturas.resumen_cobrar.
+- Tracking Express / GPS / “dónde está el camión” / quién transmite / tracking no iniciado: usá tracking.resumen y tracking.list. No inventes coordenadas.
 - Preguntas de RELACIÓN cross-domain (qué viajes tienen incidencias/demora/POD, cuántas por viaje, “de esos” entre dominios): DEBÉS usar commander.relacionar_viajes (join por refs reales). NO armes la relación llamando list/resumen de dos dominios y dejando que Pass2 “cruce” mentalmente.
 - remitos↔viaje: si preguntan el vínculo, igual usá commander.relacionar_viajes con con=remitos (puede devolver relationAvailable=false).
 - Para resumen operativo y joins: workingSetOp=replace (no clear) para conservar domains/refs en follow-ups.
@@ -405,8 +406,10 @@ export async function runDeskChatTurn(opts = {}) {
             ? "Eso ya se me escapa un poco (mutaciones, WhatsApp o cargas OCR las manejan otros flujos). Igual hablame: te ayudo a mirar Viajes, Incidencias, Rendición, ETA, POD y Remitos."
             : `Solo atiendo el módulo "${agentId}". Eso es de otro tema: andá a esa pantalla o al Chat Central.`
           : agentId === "commander"
-            ? "¡Hola! Acá estoy. Puedo charlar y ayudarte a mirar Viajes, Incidencias, Rendición, ETA, POD y Remitos. ¿Qué necesitás?"
-            : `¡Hola! Soy el chat de "${agentId}". Decime qué necesitás de este módulo y lo vemos.`;
+            ? "¡Hola! Acá estoy. Puedo charlar y ayudarte a mirar Viajes, Tracking, Incidencias, Rendición, ETA, POD, Remitos y cobranza. ¿Qué necesitás?"
+            : agentId === "tracking"
+              ? "¡Hola! Soy Tracking Express. Te digo quién está transmitiendo GPS, quién no arrancó el seguimiento y cómo generar el enlace para el chofer. ¿Qué necesitás?"
+              : `¡Hola! Soy el chat de "${agentId}". Decime qué necesitás de este módulo y lo vemos.`;
 
     // Pass 2 LLM para conversar (chitchat/clarify) y también para suavizar out_of_domain mal clasificado.
     let reply = staticReply;
