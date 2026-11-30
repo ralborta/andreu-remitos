@@ -33,6 +33,54 @@ function compactFactura(r) {
   };
 }
 
+function gestionDe(r) {
+  const pasos = Array.isArray(r.pasos) ? r.pasos : [];
+  const mensajes = Array.isArray(r.mensajes) ? r.mensajes : [];
+  const blob = pasos.map((p) => String(p.label || "")).join(" ").toLowerCase();
+  const agentes = new Set(pasos.map((p) => String(p.agente || "")));
+  const ultimoPaso = pasos.length ? pasos[pasos.length - 1] : null;
+  const ultimoMsg = mensajes.length ? mensajes[mensajes.length - 1] : null;
+  return {
+    promesa: /promesa/.test(blob) || agentes.has("cobranzas"),
+    whatsapp: pasos.some((p) => p.canal === "whatsapp") || /whatsapp/.test(blob),
+    reclamo: /reclamo/.test(blob),
+    ultimo_paso: ultimoPaso
+      ? { at: ultimoPaso.at, agente: ultimoPaso.agente, label: ultimoPaso.label }
+      : null,
+    ultimo_mensaje: ultimoMsg
+      ? {
+          at: ultimoMsg.at,
+          direction: ultimoMsg.direction,
+          canal: ultimoMsg.canal,
+          texto: String(ultimoMsg.texto || "").slice(0, 160),
+        }
+      : null,
+  };
+}
+
+function compactCobranza(r) {
+  const g = gestionDe(r);
+  return {
+    ...compactFactura(r),
+    telefono: r.telefono || null,
+    promesa: g.promesa,
+    whatsapp: g.whatsapp,
+    reclamo: g.reclamo,
+    ultimo_paso: g.ultimo_paso,
+    ultimo_mensaje: g.ultimo_mensaje,
+  };
+}
+
+function matchCobranzaQ(r, q) {
+  if (!q) return true;
+  const n = norm(q);
+  return norm(
+    [r.numero, r.razon_social, r.cuit_emisor, r.id, r.telefono]
+      .filter(Boolean)
+      .join(" "),
+  ).includes(n);
+}
+
 export function registerFinanzasCapabilities() {
   registerCapability({
     name: "finanzas.resumen",
@@ -219,7 +267,7 @@ export function registerFinanzasCapabilities() {
     agentId: "cobranzas",
     domain: "cobranzas",
     description:
-      "Gestión de cobranza operativa: reclamos/WhatsApp/promesas sobre cartera CxC. No es la lista de Facturas de cobranza.",
+      "Gestión de cobranza operativa con hechos: cartera en seguimiento, promesas, WhatsApp, reclamos, vencidas y top de casos (cliente, factura, saldo, último paso). Distinto de Facturas de cobranza (solo cartera).",
     argsSchema: { type: "object", properties: {}, additionalProperties: false },
     resultSchema: { type: "object" },
     requiredPermissions: ["desk:read"],
@@ -227,19 +275,80 @@ export function registerFinanzasCapabilities() {
     readOnly: true,
     async execute() {
       await ensureFinanzasDemo();
+      const today = todayKey();
       const rows = await listFacturas({ tipo: "cobrar", limit: 500 });
-      const conPromesa = rows.filter((r) =>
-        Array.isArray(r.pasos)
-          ? r.pasos.some((p) => /promesa|whatsapp|reclamo|contact/i.test(String(p.label || "")))
-          : false,
-      );
+      const abiertas = rows.filter((r) => saldoDe(r) > 0);
+      const mapped = abiertas.map(compactCobranza);
+      const conPromesa = mapped.filter((r) => r.promesa);
+      const conWa = mapped.filter((r) => r.whatsapp);
+      const conReclamo = mapped.filter((r) => r.reclamo);
+      const vencidas = mapped.filter((r) => r.fecha_vto && r.fecha_vto < today);
+      const refs = mapped.slice(0, 20);
       return {
-        today: todayKey(),
+        today,
         timezone: TZ,
         asOf: new Date().toISOString(),
-        en_seguimiento: rows.filter((r) => saldoDe(r) > 0).length,
-        con_gestion_registrada: conPromesa.length,
-        nota: "Operativa de cobro (reclamos/WA). Cartera e historial por factura: módulo Facturas de cobranza.",
+        en_seguimiento: mapped.length,
+        con_promesa: conPromesa.length,
+        con_whatsapp: conWa.length,
+        con_reclamo: conReclamo.length,
+        vencidas_en_seguimiento: vencidas.length,
+        cartera_en_seguimiento: money(abiertas.reduce((s, r) => s + saldoDe(r), 0)),
+        items: refs,
+        entityType: "cobranzas",
+        entityIds: refs.map((r) => r.id),
+        refs,
+        nota: "Operativa de cobro (promesas/WhatsApp/reclamos) sobre la cartera CxC.",
+        dataSource: "real",
+      };
+    },
+  });
+
+  registerCapability({
+    name: "cobranzas.list",
+    agentId: "cobranzas",
+    domain: "cobranzas",
+    description:
+      "Lista casos de Gestión de cobranza (cliente, factura, saldo, promesa, WhatsApp, reclamo, último paso). Filtros: q (TSB/MYE/Beraldi/número), soloPromesas, soloWhatsapp, vencidasOnly, limit.",
+    argsSchema: {
+      type: "object",
+      properties: {
+        q: { type: "string", minLength: 1, maxLength: 80 },
+        soloPromesas: { type: "boolean" },
+        soloWhatsapp: { type: "boolean" },
+        vencidasOnly: { type: "boolean" },
+        limit: { type: "integer", minimum: 1, maximum: 50 },
+      },
+      additionalProperties: false,
+    },
+    resultSchema: { type: "object" },
+    requiredPermissions: ["desk:read"],
+    timeoutMs: 10000,
+    readOnly: true,
+    async execute(args) {
+      await ensureFinanzasDemo();
+      const limit = args.limit ?? 20;
+      const today = todayKey();
+      let rows = (await listFacturas({ tipo: "cobrar", limit: 500 })).filter(
+        (r) => saldoDe(r) > 0,
+      );
+      if (args.q) rows = rows.filter((r) => matchCobranzaQ(r, args.q));
+      if (args.vencidasOnly) {
+        rows = rows.filter((r) => r.fecha_vto && r.fecha_vto < today);
+      }
+      let items = rows.map(compactCobranza);
+      if (args.soloPromesas) items = items.filter((r) => r.promesa);
+      if (args.soloWhatsapp) items = items.filter((r) => r.whatsapp);
+      items = items.slice(0, limit);
+      return {
+        today,
+        timezone: TZ,
+        asOf: new Date().toISOString(),
+        count: items.length,
+        items,
+        entityType: "cobranzas",
+        entityIds: items.map((r) => r.id),
+        refs: items,
         dataSource: "real",
       };
     },
