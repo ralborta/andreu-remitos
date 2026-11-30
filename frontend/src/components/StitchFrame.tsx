@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /** 
@@ -13,6 +14,7 @@ export function StitchFrame({
   src: string;
   title: string;
 }) {
+  const pathname = usePathname();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [loading, setLoading] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -21,9 +23,11 @@ export function StitchFrame({
     if (!iframeRef.current) return;
     
     const iframe = iframeRef.current;
+    const qs = typeof window !== "undefined" ? window.location.search : "";
+    const framedSrc = qs ? `${src}${qs}` : src;
     
     // Si el src cambia, mostrar overlay
-    if (iframe.src && !iframe.src.endsWith(src)) {
+    if (iframe.src && !iframe.src.endsWith(framedSrc)) {
       setLoading(true);
       
       // FALLBACK CRÍTICO: Ocultar overlay después de 1.5s
@@ -34,8 +38,8 @@ export function StitchFrame({
       }, 1500);
     }
     
-    // Actualizar src del iframe
-    iframe.src = src;
+    // Actualizar src del iframe (incluye ?q= para que Viajes/Remitos filtren)
+    iframe.src = framedSrc;
     
     // Ocultar overlay cuando carga (o por fallback)
     const handleLoad = () => {
@@ -54,7 +58,7 @@ export function StitchFrame({
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [src]);
+  }, [src, pathname]);
 
   return (
     <div className="fixed inset-0 z-[60] bg-slate-50">
@@ -62,7 +66,7 @@ export function StitchFrame({
       <iframe
         ref={iframeRef}
         title={title}
-        src={src}
+        src={src + (typeof window !== "undefined" ? window.location.search : "")}
         className="h-[100dvh] w-full border-0 bg-slate-50"
         style={{ display: 'block', overflow: 'auto' }}
       />

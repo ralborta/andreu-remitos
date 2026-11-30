@@ -260,17 +260,44 @@
     return '<button type="button" data-act="ver" class="' + blanca + '">' + txt + "</button>";
   }
 
+  function goParent(href) {
+    if (!href) return;
+    var navigated = false;
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "stitch-navigate", href: href }, "*");
+        var ack = function (ev) {
+          if (ev.data && ev.data.type === "stitch-navigate-ack") {
+            navigated = true;
+            window.removeEventListener("message", ack);
+          }
+        };
+        window.addEventListener("message", ack);
+        setTimeout(function () {
+          if (navigated) return;
+          try { window.top.location.href = href; } catch (e) { window.location.href = href; }
+        }, 1000);
+        return;
+      }
+    } catch (e) {}
+    try { window.top.location.href = href; } catch (e2) { window.location.href = href; }
+  }
+
   function fila(g) {
     var causa = g.causa || g.resumen || "Sin causa declarada";
-    var viaje = g.viaje && g.viaje !== "—" ? g.viaje : "—";
+    var viaje = g.viaje && g.viaje !== "—" ? g.viaje : "";
+    var viajeHref = viaje ? "/agentes/viajes?q=" + encodeURIComponent(viaje) : "";
+    var viajeHtml = viajeHref
+      ? '<a href="' + esc(viajeHref) + '" data-go="' + esc(viajeHref) + '" class="font-mono font-semibold text-indigo-600 hover:underline">' + esc(viaje) + "</a>"
+      : '<div class="font-mono font-medium text-slate-800">—</div>';
     var crit = String(g.criticidad || "").toLowerCase();
     var critCls = crit === "alta" ? "bg-rose-100 text-rose-700" : crit === "media" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-700";
     var dot = g.estado === "resuelta" ? "bg-emerald-500" : g.estado === "en_gestion" ? "bg-indigo-500" : g.estado === "esperando_causa" ? "bg-amber-500" : "bg-purple-500";
     return '<tr data-id="' + esc(g.id) + '" class="hover:bg-slate-50/80 transition-colors cursor-pointer">' +
-      '<td class="py-3.5 px-4"><div class="font-bold font-mono text-slate-900 text-xs">' + esc(g.codigo || g.id) + "</div>" +
+      '<td class="py-3.5 px-4"><button type="button" data-act="ver" class="font-bold font-mono text-indigo-700 text-xs hover:underline">' + esc(g.codigo || g.id) + "</button>" +
       '<span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 mt-0.5"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> ' + esc(origen(g.origen)) + "</span></td>" +
       '<td class="py-3.5 px-4"><div class="font-bold text-slate-900">' + esc(g.chofer || "—") + '</div><div class="text-[11px] text-slate-500 font-mono">' + esc(g.telefono || "—") + "</div></td>" +
-      '<td class="py-3.5 px-4"><div class="font-mono font-medium text-slate-800">' + esc(viaje) + "</div></td>" +
+      '<td class="py-3.5 px-4">' + viajeHtml + "</td>" +
       '<td class="py-3.5 px-4"><span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ' + tipoCls(g.tipo) + '">' + esc(g.tipoLabel || "—") + "</span></td>" +
       '<td class="py-3.5 px-4 max-w-xs text-slate-700">' + esc(causa) + "</td>" +
       '<td class="py-3.5 px-4"><span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded">' + esc(origen(g.origen)) + "</span></td>" +
@@ -304,22 +331,54 @@
       var pie = $("sol-inc-pie");
       if (pie) pie.innerHTML = "Mostrando <strong class=\"text-slate-700 font-mono\">" + desde + "–" + hasta + "</strong> de <strong class=\"text-slate-700 font-mono\">" + list.length + "</strong>";
     }
-    var box = $("sol-inc-pie") && $("sol-inc-pie").parentElement && $("sol-inc-pie").parentElement.querySelector(".flex.items-center.gap-1");
+    var box = $("sol-inc-paginacion");
+    if (!box) {
+      box = $("sol-inc-pie") && $("sol-inc-pie").parentElement && $("sol-inc-pie").parentElement.querySelector(".flex.items-center.gap-1");
+    }
     if (!box) return;
     var buttons = box.querySelectorAll("button");
-    for (var i = 0; i < buttons.length; i++) {
-      if (i === buttons.length - 1) continue;
-      var n = page - 1 + i;
-      if (pages <= 3) n = i;
-      if (n < 0 || n >= pages) {
-        buttons[i].style.visibility = "hidden";
+    var last = buttons.length ? buttons[buttons.length - 1] : null;
+    if (last) {
+      last.setAttribute("data-page-next", "1");
+      last.disabled = page >= pages - 1;
+      last.classList.toggle("opacity-40", page >= pages - 1);
+      last.classList.toggle("pointer-events-none", page >= pages - 1);
+    }
+    var nums = [];
+    for (var b = 0; b < buttons.length; b++) {
+      if (buttons[b] !== last) nums.push(buttons[b]);
+    }
+    var start = 0;
+    if (pages > nums.length) start = Math.min(Math.max(0, page - 1), pages - nums.length);
+    for (var i = 0; i < nums.length; i++) {
+      var n = start + i;
+      if (n >= pages) {
+        nums[i].style.visibility = "hidden";
+        nums[i].removeAttribute("data-page");
         continue;
       }
-      buttons[i].style.visibility = "";
-      buttons[i].textContent = String(n + 1);
-      buttons[i].className = n === page ? PAGE_ON : PAGE_OFF;
-      buttons[i].setAttribute("data-page", String(n));
+      nums[i].style.visibility = "";
+      nums[i].textContent = String(n + 1);
+      nums[i].className = n === page ? PAGE_ON : PAGE_OFF;
+      nums[i].setAttribute("data-page", String(n));
+      nums[i].disabled = false;
     }
+  }
+
+  function focusMonitor() {
+    var html = document.documentElement;
+    if (html) {
+      html.style.overflowY = "auto";
+      html.style.height = "auto";
+    }
+    var section = document.querySelector("[data-purpose='incidencias-monitor']");
+    if (!section) return;
+    var header = document.querySelector("header");
+    var offset = header ? header.offsetHeight + 8 : 72;
+    var scroller = document.scrollingElement || html;
+    var top = section.getBoundingClientRect().top + (scroller.scrollTop || window.scrollY || 0) - offset;
+    if (scroller && scroller.scrollTo) scroller.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    else if (section.scrollIntoView) section.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function verCaso(g) {
@@ -328,8 +387,13 @@
     setText("sol-inc-lugar", g.causa || g.resumen || g.tipoLabel || "Sin ubicación declarada");
     if (g.lat != null && g.lng != null && isFinite(Number(g.lat)) && isFinite(Number(g.lng))) postPunto(Number(g.lat), Number(g.lng));
     else setText("sol-inc-lat", "Sin coordenadas");
-    nota((g.estadoLabel || g.estado || "Incidencia") + (g.sla ? " · " + g.sla : ""));
+    nota((g.estadoLabel || g.estado || "Incidencia") + (g.sla ? " · " + g.sla : "") + " · " + (g.codigo || g.id));
     setText("sol-inc-repregunta", g.sla || "—");
+    var trs = document.querySelectorAll("#sol-inc-body tr[data-id]");
+    for (var i = 0; i < trs.length; i++) {
+      trs[i].classList.toggle("bg-indigo-50/70", trs[i].getAttribute("data-id") === String(g.id));
+    }
+    focusMonitor();
   }
 
   function sesion() {
@@ -543,16 +607,18 @@
     var pill = t.closest("[data-filtro]");
     var choferBtn = t.closest("[data-chofer]");
     var act = t.closest("[data-act]");
+    var goLink = t.closest("[data-go]");
     var row = t.closest("#sol-inc-body tr[data-id]");
     var tab = t.closest("#sol-inc-tabs a");
     var pageBtn = t.closest("[data-page]");
+    var nextPage = t.closest("[data-page-next]");
     var textoBtn = t.closest("button");
     var texto = textoBtn ? labelOf(textoBtn) : "";
     var siguiente = texto.indexOf("siguiente") >= 0;
     var chipBtn = t.closest("button");
     var chatChip = chipBtn && $("sol-inc-chat") && chipBtn.closest("section") === $("sol-inc-chat").closest("section") && (String(chipBtn.className).indexOf("sol-chat-chip") >= 0 || String(chipBtn.className).indexOf("rounded-full") >= 0);
     var consultar = t.closest("button") && $("sol-inc-pregunta") && t.closest("button").parentElement === $("sol-inc-pregunta").parentElement;
-    var handled = pin || pill || choferBtn || act || t.closest("#sol-inc-chofer") || t.closest("#sol-inc-tipo") || t.closest("#sol-inc-enviar") || tab || pageBtn || siguiente || chatChip || consultar;
+    var handled = pin || pill || choferBtn || act || goLink || row || t.closest("#sol-inc-chofer") || t.closest("#sol-inc-tipo") || t.closest("#sol-inc-enviar") || tab || pageBtn || nextPage || siguiente || chatChip || consultar;
     if (texto.indexOf("sincronizar") >= 0 || texto.indexOf("reportar") >= 0 || texto.indexOf("modificar regla") >= 0) handled = textoBtn;
     if (!handled) {
       if (menuOpen && !t.closest("#sol-inc-chofer")) menuChofer(false);
@@ -620,6 +686,10 @@
       }
       return;
     }
+    if (goLink) {
+      goParent(goLink.getAttribute("data-go"));
+      return;
+    }
     if (act && row) {
       var id = row.getAttribute("data-id");
       var modo = act.getAttribute("data-act");
@@ -637,8 +707,8 @@
       pintarTabla();
       return;
     }
-    if (siguiente) {
-      page += 1;
+    if (nextPage || siguiente) {
+      if (page < Math.ceil(visibles().length / PAGE) - 1) page += 1;
       pintarTabla();
       return;
     }

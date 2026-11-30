@@ -134,7 +134,7 @@
   }
 
   function bind(el) {
-    if ((el.id && el.id.indexOf("sol-trk-") === 0) || el.hasAttribute("data-act") || el.hasAttribute("data-tone") || el.hasAttribute("data-tracking-center") || el.hasAttribute("data-tracking-zoom") || el.closest("[data-trip], [data-sol-desk-chat]")) return;
+    if ((el.id && el.id.indexOf("sol-trk-") === 0) || el.hasAttribute("data-act") || el.hasAttribute("data-go") || el.hasAttribute("data-page") || el.hasAttribute("data-page-next") || el.hasAttribute("data-tone") || el.hasAttribute("data-tracking-center") || el.hasAttribute("data-tracking-zoom") || el.closest("[data-trip], [data-sol-desk-chat], #sol-inc-body, #sol-inc-tabs, #sol-inc-paginacion")) return;
     var href = routeFor(el);
     if (!href) return;
     if (el.tagName === "A") {

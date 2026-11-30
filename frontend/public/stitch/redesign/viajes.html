@@ -1519,6 +1519,12 @@
     });
   });
 
+  try {
+    var q0 = new URLSearchParams((window.top.location || window.location).search).get("q");
+    if (!q0) q0 = new URLSearchParams(window.location.search).get("q");
+    var buscar0 = document.getElementById("sol-viaje-buscar");
+    if (q0 && buscar0 && !buscar0.value) buscar0.value = q0;
+  } catch (e) {}
   loadViajes();
   prefetchFlotaForKpis();
 })();
