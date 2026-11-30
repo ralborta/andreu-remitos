@@ -21,6 +21,7 @@
     conciliacion: 1,
     clientes: 1,
     comunicacion: 1,
+    tracking: 1,
   };
 
   function $(root, sel) {
@@ -449,6 +450,14 @@
               conversationId: state.conv || undefined,
               tenant: tenant || undefined,
             }),
+          }).catch(function (err) {
+            if ((err.status === 501 || err.status === 404) && typeof (global.SolDeskChatLocal || {})[agentId] === "function") {
+              return askLocal(q).then(function (reply) {
+                if (!state.conv) state.conv = "local_" + Date.now().toString(36);
+                return { conversationId: state.conv, message: { text: String(reply || "Sin respuesta.") } };
+              });
+            }
+            throw err;
           });
 
       req.then(function (res) {

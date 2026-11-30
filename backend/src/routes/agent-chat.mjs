@@ -22,6 +22,7 @@ const SUPPORTED = new Set([
   "conciliacion",
   "clientes",
   "comunicacion",
+  "tracking",
 ]);
 
 function titleFromConversation(row) {

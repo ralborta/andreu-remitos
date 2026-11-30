@@ -484,6 +484,13 @@ export function listActiveTripStates({ tenantId } = {}) {
     .map((s) => getTripTrackingState(s.trip_id) || s);
 }
 
+/** Torre desk-chat: incluye NOT_STARTED (el listado activo de operación los oculta). */
+export function listAllTripStates({ tenantId } = {}) {
+  return Object.values(readTripStates())
+    .filter((s) => !tenantId || s.tenant_id === tenantId)
+    .map((s) => getTripTrackingState(s.trip_id) || s);
+}
+
 function readNotifications() {
   const raw = readJson(FILES.notifications, {});
   return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};

@@ -713,7 +713,48 @@
 
   function listar(lista, vacio) {
     if (!lista.length) return vacio;
-    return lista.slice(0, 8).map(linea).join(" · ");
+    return lista.slice(0, 8).map(function (row) {
+      var v = row.viaje || {};
+      var gps = tienePosicion(row) ? formatAge(row.ageSec) : "sin GPS";
+      return "• " + (v.chofer || "Sin chofer") + " · " + (v.codigo || row.tripId) + " · " +
+        (v.origen || "—") + " → " + (v.destino || "—") + " · " + gps;
+    }).join("\n");
+  }
+
+  function ayuda() {
+    return [
+      "Soy Tracking Express. Te ayudo a mirar la torre: quién está transmitiendo GPS y quién todavía no arrancó.",
+      "",
+      "Preguntame, por ejemplo:",
+      "• resumen de la torre",
+      "• quiénes no tienen GPS",
+      "• un chofer o un código (Gómez, VJ-20260909-002)",
+      "• si hay alerta de GPS",
+      "",
+      "Para que un chofer aparezca en el mapa: elegí el viaje a la izquierda, generá el enlace y mandalo por WhatsApp. El chofer abre el link y toca «Iniciar seguimiento». Después, «Ver en mapa» centra esa unidad.",
+      "",
+      "Desde este chat no mando WhatsApp ni apruebo nada: eso se hace con los botones de la pantalla.",
+    ].join("\n");
+  }
+
+  function resumenTorre() {
+    var vivos = rows.filter(tienePosicion);
+    var sin = rows.filter(function (row) { return !tienePosicion(row); });
+    var alerta = rows.filter(function (row) { return row.tone === "red"; });
+    var ruta = rows.filter(function (row) { return row.tone === "green"; });
+    var lines = [
+      "Torre ahora: " + rows.length + " viajes. " + vivos.length + " con GPS y " + sin.length + " sin señal.",
+    ];
+    if (alerta.length) lines.push("Alerta GPS: " + alerta.length + ".");
+    if (ruta.length) lines.push("Señal reciente: " + ruta.length + ".");
+    if (!vivos.length && rows.length) {
+      lines.push("Nadie está transmitiendo todavía. Generá el enlace a la izquierda y mandáselo al chofer para que inicie el seguimiento.");
+    }
+    return lines.join("\n");
+  }
+
+  function STOP(f) {
+    return /^(el|la|los|las|un|una|de|del|en|me|te|se|que|como|donde|quien|quienes|por|para|con|sin|hay|esta|estan|hoy|ahora|podes|puede|puedo|hacer|ver|dame|mostrame|decime|buscar)$/.test(f);
   }
 
   function preguntar(q) {
@@ -726,25 +767,66 @@
     var sin = rows.filter(function (row) { return !tienePosicion(row); });
     var alerta = rows.filter(function (row) { return row.tone === "red"; });
     var ruta = rows.filter(function (row) { return row.tone === "green"; });
-    if (f.indexOf("sin posicion") >= 0 || f.indexOf("no tienen posicion") >= 0 || f.indexOf("quienes no") >= 0) {
-      return sin.length ? sin.length + " sin posición. " + listar(sin, "") : "Todos los de la torre tienen una posición.";
+
+    if (/^(hola|buenas|buen dia|buenos dias|hey|que tal|como estas|como va|hi|hello)[\s!?.]*$/.test(f)) {
+      return "Hola. " + ayuda();
     }
-    if (f.indexOf("alerta") >= 0 || f.indexOf("gps") >= 0 || f.indexOf("perdid") >= 0) {
-      return alerta.length ? alerta.length + " con alerta de GPS. " + listar(alerta, "") : "No hay alertas de GPS en la torre cargada.";
+    if (/(ayud|que podes|en que me|para que serv|que haces|quien sos|que sos|como funciona|que puedo pregunt|que ofrec)/.test(f)) {
+      return ayuda();
     }
-    if (f.indexOf("en ruta") >= 0 || f.indexOf("reciente") >= 0) {
-      return ruta.length ? ruta.length + " en ruta, con señal reciente. " + listar(ruta, "") : "No hay choferes en ruta con señal reciente.";
+    if (/(gracias|perfecto|dale|ok|listo)[\s!?.]*$/.test(f)) {
+      return "Cuando quieras. Si necesitás un chofer, un código o el resumen de la torre, pedímelo.";
     }
-    if (f.indexOf("transmit") >= 0 || f.indexOf("cuantos") >= 0) {
-      return "Hay " + vivos.length + " con posición reportada, de " + rows.length + " en la torre. " + listar(vivos, "Ninguno tiene una posición ahora.");
+    if (/(sin posicion|sin gps|no tienen|no inicio|no iniciado|quienes no)/.test(f)) {
+      return sin.length
+        ? sin.length + " sin GPS todavía:\n" + listar(sin, "")
+        : "Todos los de la torre tienen una posición.";
     }
-    var hallados = rows.filter(function (row) {
-      var v = row.viaje || {};
-      var blob = fold([v.codigo, v.chofer, v.tractor, v.cliente, v.origen, v.destino, row.tripId].join(" "));
-      return blob.indexOf(f) >= 0;
-    });
-    if (hallados.length) return listar(hallados, "");
-    return "En la torre hay " + rows.length + " viajes, " + vivos.length + " con posición y " + alerta.length + " con alerta de GPS. Probá con un chofer, un código de viaje o una sugerencia.";
+    if (/(alerta|perdid|stale|vieja)/.test(f) || (f.indexOf("gps") >= 0 && f.indexOf("alerta") >= 0)) {
+      return alerta.length
+        ? alerta.length + " con alerta de GPS:\n" + listar(alerta, "")
+        : "No hay alertas de GPS en la torre.";
+    }
+    if (/(en ruta|reciente|transmit)/.test(f)) {
+      return ruta.length
+        ? ruta.length + " con señal reciente:\n" + listar(ruta, "")
+        : "No hay choferes en ruta con señal reciente. " + resumenTorre();
+    }
+    if (/(cuantos|resumen|torre|situacion|como viene|panorama)/.test(f)) {
+      return resumenTorre();
+    }
+    if (/(enlace|whatsapp|mandar|enviar al chofer|generar)/.test(f)) {
+      return "Elegí el viaje en «Generar Enlace de Tracking Chofer», controlá el teléfono y tocá «Generar y enviar enlace por WhatsApp». El chofer abre el link, acepta el GPS y toca iniciar. Recién ahí aparece en el mapa.";
+    }
+    if (/(mapa|ver en mapa|donde esta|ubicacion)/.test(f)) {
+      var halladosMapa = rows.filter(function (row) {
+        var v = row.viaje || {};
+        var blob = fold([v.codigo, v.chofer, v.tractor, v.cliente, row.tripId].join(" "));
+        return f.split(/\s+/).some(function (t) { return t.length >= 4 && !STOP(t) && blob.indexOf(t) >= 0; });
+      });
+      if (halladosMapa.length === 1) {
+        var uno = halladosMapa[0];
+        if (tienePosicion(uno)) return (uno.viaje && uno.viaje.chofer ? uno.viaje.chofer : uno.tripId) + " tiene GPS. Tocá «Ver en mapa» en su tarjeta para centrarlo.";
+        return (uno.viaje && uno.viaje.chofer ? uno.viaje.chofer : uno.tripId) + " todavía no tiene GPS. Mandale el enlace para que inicie el seguimiento.";
+      }
+      return vivos.length
+        ? "Hay " + vivos.length + " con GPS. Tocá «Ver en mapa» en la tarjeta del chofer.\n" + listar(vivos, "")
+        : "Nadie tiene GPS todavía, así que el mapa no tiene unidades para centrar. " + resumenTorre();
+    }
+
+    var tokens = f.split(/\s+/).filter(function (t) { return t.length >= 3 && !STOP(t); });
+    var hallados = [];
+    if (tokens.length) {
+      hallados = rows.filter(function (row) {
+        var v = row.viaje || {};
+        var blob = fold([v.codigo, v.chofer, v.tractor, v.cliente, v.origen, v.destino, row.tripId].join(" "));
+        return tokens.some(function (t) { return blob.indexOf(t) >= 0; });
+      });
+    }
+    if (hallados.length) {
+      return "Encontré " + hallados.length + ":\n" + listar(hallados, "");
+    }
+    return ayuda() + "\n\n" + resumenTorre();
   }
 
   window.SolDeskChatLocal = window.SolDeskChatLocal || {};
