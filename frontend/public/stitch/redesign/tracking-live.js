@@ -30,7 +30,60 @@
   function $(id) { return document.getElementById(id); }
 
   function send(payload) {
-    if (frame && frame.contentWindow) frame.contentWindow.postMessage(payload, "*");
+    var target = document.getElementById("tracking-map") || frame;
+    if (target && target.contentWindow) target.contentWindow.postMessage(payload, "*");
+  }
+
+  function focusMap() {
+    var section = document.querySelector("[data-purpose='tracking-torre-map']");
+    var header = document.querySelector("header");
+    if (section) {
+      if (section.scrollIntoView) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      var top = section.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+      var offset = header ? header.offsetHeight + 8 : 0;
+      window.scrollTo({ top: Math.max(0, top - offset), behavior: "smooth" });
+    }
+    window.setTimeout(function () {
+      send({ type: "sol-tracking", action: "resize" });
+    }, 380);
+  }
+
+  function pulseOverlay() {
+    var overlay = $("sol-trk-overlay");
+    if (!overlay) return;
+    overlay.style.boxShadow = "0 0 0 2px #818cf8, 0 10px 15px -3px rgb(15 23 42 / 0.12)";
+    window.setTimeout(function () {
+      overlay.style.boxShadow = "";
+    }, 1600);
+  }
+
+  function centerVehicle(row, tripId) {
+    if (!tienePosicion(row)) return;
+    var pos = row.state.last_position;
+    send({ type: "sol-tracking", action: "center", lat: pos.latitude, lng: pos.longitude, zoom: 13 });
+    send({ type: "sol-tracking", action: "select", id: tripId || row.tripId });
+  }
+
+  function showOnMap(tripId) {
+    selectedId = tripId;
+    var row = selected();
+    paintOverlay(row);
+    render();
+    focusMap();
+    pulseOverlay();
+    centerVehicle(row, tripId);
+    api("/api/tracking/trips/" + encodeURIComponent(tripId) + "/live").then(function (live) {
+      var tracking = live && live.tracking;
+      var pos = tracking && tracking.last_position;
+      if (!pos || !isFinite(pos.latitude) || !isFinite(pos.longitude)) return;
+      if (row && row.state) {
+        row.state.last_position = pos;
+        row.state.status = tracking.status || row.state.status;
+        row.ageSec = tracking.position_age_seconds != null ? tracking.position_age_seconds : ageFromIso(tracking.last_position_at);
+        paintOverlay(row);
+      }
+      centerVehicle(row, tripId);
+    }).catch(function () {});
   }
 
   function api(path, opts) {
@@ -156,6 +209,7 @@
 
   function paintOverlay(row) {
     var dot = $("sol-trk-overlay-dot");
+    var nota = $("sol-trk-overlay-nota");
     if (!row) {
       text("sol-trk-overlay-nombre", "Sin viaje seleccionado");
       text("sol-trk-overlay-codigo", "—");
@@ -165,6 +219,7 @@
       text("sol-trk-overlay-edad", "sin datos");
       text("sol-trk-overlay-ruta", "Elegí un viaje de la torre");
       if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-400";
+      if (nota) nota.classList.add("hidden");
       return;
     }
     var v = row.viaje || {};
@@ -176,6 +231,14 @@
     text("sol-trk-overlay-edad", formatAge(row.ageSec));
     text("sol-trk-overlay-ruta", (v.origen || "—") + " → " + (v.destino || "—"));
     if (dot) dot.className = "w-2 h-2 rounded-full " + (TONE_DOT[row.tone] || "bg-slate-400") + (row.tone === "green" ? " animate-pulse" : "");
+    if (nota) {
+      if (tienePosicion(row)) {
+        nota.classList.add("hidden");
+      } else {
+        nota.textContent = "Todavía no hay GPS: el chofer no inició el seguimiento.";
+        nota.classList.remove("hidden");
+      }
+    }
   }
 
   function visibleRows() {
@@ -573,9 +636,8 @@
     }
     if (btn.hasAttribute("data-tracking-center")) {
       e.preventDefault();
-      var current = selected();
-      var pos = current && current.state && current.state.last_position;
-      if (pos) send({ type: "sol-tracking", action: "center", lat: pos.latitude, lng: pos.longitude, zoom: 13 });
+      if (selectedId) showOnMap(selectedId);
+      else focusMap();
       return;
     }
     if (btn.id === "sol-trk-copiar") {
@@ -597,9 +659,12 @@
     }
     var host = btn.closest("[data-trip]");
     if (!host) return;
+    e.preventDefault();
+    e.stopPropagation();
     var tripId = host.getAttribute("data-trip");
     var act = btn.getAttribute("data-act");
     if (act === "wa") generar(tripId, true);
+    else if (act === "mapa") showOnMap(tripId);
     else openDetail(tripId);
   });
 
@@ -626,7 +691,7 @@
   }
 
   function tienePosicion(row) {
-    var pos = row.state && row.state.last_position;
+    var pos = row && row.state && row.state.last_position;
     return Boolean(pos && isFinite(pos.latitude) && isFinite(pos.longitude));
   }
 

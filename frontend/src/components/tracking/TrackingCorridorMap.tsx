@@ -132,6 +132,13 @@ export function TrackingCorridorMap() {
           if (!data || data.type !== "sol-tracking" || !mapObjRef.current) return;
           if (data.action === "vehicles") applyVehicles(data.vehicles || [], Boolean(data.fit));
           if (data.action === "trail") applyTrail(data.points || []);
+          if (data.action === "resize") {
+            mapObjRef.current.invalidateSize();
+          }
+          if (data.action === "select") {
+            const marker = markers.get(String(data.id));
+            if (marker) marker.openPopup();
+          }
           if (data.action === "center" && Number.isFinite(data.lat) && Number.isFinite(data.lng)) {
             mapObjRef.current.setView([data.lat, data.lng], data.zoom || 13, { animate: true });
           }
