@@ -35,13 +35,22 @@
   }
 
   function focusMap() {
+    var html = document.documentElement;
+    if (html) {
+      html.style.overflowY = "auto";
+      html.style.height = "auto";
+      html.style.minHeight = "100%";
+    }
     var section = document.querySelector("[data-purpose='tracking-torre-map']");
     var header = document.querySelector("header");
+    var scroller = document.scrollingElement || html;
     if (section) {
       if (section.scrollIntoView) section.scrollIntoView({ behavior: "smooth", block: "start" });
-      var top = section.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+      var top = section.getBoundingClientRect().top + (scroller && scroller.scrollTop ? scroller.scrollTop : (window.scrollY || 0));
       var offset = header ? header.offsetHeight + 8 : 0;
-      window.scrollTo({ top: Math.max(0, top - offset), behavior: "smooth" });
+      var dest = Math.max(0, top - offset);
+      if (scroller && scroller.scrollTo) scroller.scrollTo({ top: dest, behavior: "smooth" });
+      else window.scrollTo({ top: dest, behavior: "smooth" });
     }
     window.setTimeout(function () {
       send({ type: "sol-tracking", action: "resize" });

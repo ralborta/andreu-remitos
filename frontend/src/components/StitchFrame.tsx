@@ -64,7 +64,7 @@ export function StitchFrame({
         title={title}
         src={src}
         className="h-[100dvh] w-full border-0 bg-slate-50"
-        style={{ display: 'block' }}
+        style={{ display: 'block', overflow: 'auto' }}
       />
       
       {/* Overlay oscuro mientras carga - desaparece a los 1.5s máximo */}

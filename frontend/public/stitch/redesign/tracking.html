@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html class="h-full bg-[#f4f6fb]" lang="es" style="background-color: #f1f5f9;"><head>
+<html class="min-h-full bg-[#f4f6fb]" lang="es" style="background-color: #f1f5f9;"><head>
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD..48,100..700,0..1,-50..200&display=block" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD..48,100..700,0..1,-50..200&display=block"></noscript>
 <meta charset="utf-8"/>
@@ -40,6 +40,12 @@
       }
     }
   </script>
+<style data-purpose="iframe-scroll">
+    /* Stitch vive dentro de un iframe a 100dvh: html.h-full + overflow visible
+       deja el documento sin scrollport y «Ver en mapa» no puede subir a la torre. */
+    html { height: auto !important; min-height: 100%; overflow-y: auto; }
+    body { min-height: 100%; }
+</style>
 <style data-purpose="custom-scrollbars">
     /* Barra de desplazamiento estética para contenedores con scroll horizontal */
     ::-webkit-scrollbar {
@@ -580,7 +586,7 @@
 </footer>
 <!-- END: UnifiedFooter -->
 
-<script src="/stitch/redesign/tracking-live.js?v=mapa-v1"></script>
+<script src="/stitch/redesign/tracking-live.js?v=mapa-v2"></script>
 <script src="/stitch/redesign/desk-agent-chat.js?v=desk-scope-v1"></script>
 <script src="/stitch/redesign/bridge.js?v=mapa-v1"></script>
 <script src="/stitch/redesign/ux-fixes.js?v=1793850100"></script>
