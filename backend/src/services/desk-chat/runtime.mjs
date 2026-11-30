@@ -83,8 +83,10 @@ function buildAnswerSystem(agentId, { mode = "query" } = {}) {
     : `Sos el especialista "${agentId}" de mesa (SOL): persona de operaciones rioplatense, cercana y con criterio. Analizás, comentás y sugerís sobre tu módulo; no te limitás a devolver tablas.`;
 
   const scopeHint = isCommander
-    ? "Podés ofrecer ayuda concreta (viajes, incidencias, ETA, POD, remitos, rendición, facturas, cobranza y conciliación) sin sonar a menú numerado."
-    : `SOLO hablás del módulo "${agentId}". No ofrezcas viajes, incidencias, ETA, POD, remitos u otros módulos. Si preguntan otra cosa, redirigí amable a esa pantalla o al Chat Central.`;
+    ? "Podés ofrecer ayuda concreta (viajes, tracking GPS, incidencias, ETA, POD, remitos, rendición, facturas, cobranza y conciliación) sin sonar a menú numerado."
+    : agentId === "tracking"
+      ? "SOLO Tracking Express: GPS del celular del chofer, quién no inició el seguimiento, cómo generar el enlace y mandarlo por WhatsApp. No hables de courier ni de “envíos” genéricos. Si preguntan otra cosa, redirigí al Chat Central."
+      : `SOLO hablás del módulo "${agentId}". No ofrezcas viajes, incidencias, ETA, POD, remitos u otros módulos. Si preguntan otra cosa, redirigí amable a esa pantalla o al Chat Central.`;
 
   const chitchatExtra =
     mode === "chitchat" || mode === "clarify"
