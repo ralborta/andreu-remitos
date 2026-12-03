@@ -7,7 +7,10 @@ import assert from "node:assert/strict";
 import {
   corinaFueraDeServicio,
   mensajeCorinaFueraDeServicio,
+  mensajeCorinaFueraConAlternativas,
+  mensajeMenuChofer,
   mensajeSaludo,
+  pareceIntentoRemitoCorina,
 } from "../lib/builderbot-webhook.mjs";
 
 process.env.PRODUCT_PROFILE = "andreu";
@@ -24,6 +27,18 @@ const msg = mensajeCorinaFueraDeServicio();
 assert.match(msg, /ya no está en servicio/i);
 assert.match(msg, /Gracias/i);
 
-assert.equal(mensajeSaludo("corina", "SUAREZ"), msg);
+const menu = mensajeSaludo("corina", "SUAREZ");
+assert.match(menu, /Hola SUAREZ/i);
+assert.match(menu, /Rendición/i);
+assert.doesNotMatch(menu, /ya no está en servicio/i);
+assert.equal(menu, mensajeMenuChofer("SUAREZ"));
+
+assert.equal(pareceIntentoRemitoCorina("Hola"), false);
+assert.equal(pareceIntentoRemitoCorina("corina"), true);
+assert.equal(pareceIntentoRemitoCorina("Cervecería"), true);
+
+const alt = mensajeCorinaFueraConAlternativas();
+assert.match(alt, /Beraldi/i);
+assert.match(alt, /hoja de ruta/i);
 
 console.log("OK verify-corina-fuera-servicio");

@@ -9,9 +9,10 @@ import {
   mensajeCorinaListoParaFoto,
   mensajeCorinaFaltaCliente,
   mensajeCorinaRepedirCliente,
-  mensajeCorinaFueraDeServicio,
+  mensajeCorinaFueraConAlternativas,
   corinaFueraDeServicio,
   esSaludoSimple,
+  pareceIntentoRemitoCorina,
   parseClienteMarcaCorina,
   parseTenantServicioAlternativo,
   etiquetaTenantRemito,
@@ -272,10 +273,10 @@ async function procesarTextoChofer(ev, tenantCfg, texto, log, { remitoCtx: remit
 
   const conv = phone ? await convStore.getConversacion(phone) : null;
   const pausado = conv?.bot_pausado;
-  const remitoCtx = remitoCtxIn ?? (await resolverRemitoCorreccion(phone, conv, tenantCfg));
-  const tenantEfectivo = remitoCtx?.tenant ?? tenantCfg ?? conv?.tenant;
+  let remitoCtx = remitoCtxIn ?? (await resolverRemitoCorreccion(phone, conv, tenantCfg));
+  let tenantEfectivo = remitoCtx?.tenant ?? tenantCfg ?? conv?.tenant;
 
-  // Corina de baja: cualquier mensaje al servicio Corina (salvo cambiar a Beraldi/TSB/MYE)
+  // Corina de baja: no traba Hola ni rendición. Solo avisa si piden Corina.
   if (tenantEfectivo === "corina" && phone && corinaFueraDeServicio()) {
     const tenantAlt = parseTenantServicioAlternativo(texto);
     if (tenantAlt) {
@@ -287,9 +288,18 @@ async function procesarTextoChofer(ev, tenantCfg, texto, log, { remitoCtx: remit
       if (!pausado) await notificarChofer(phone, msg, { tenant: tenantAlt, log });
       return respuestaWebhook({ message: msg, flow: "servicio_alternativo_ok", tenant: tenantAlt });
     }
-    const msg = mensajeCorinaFueraDeServicio();
-    if (!pausado) await notificarChofer(phone, msg, { tenant: "corina", log });
-    return respuestaWebhook({ message: msg, flow: "corina_fuera_de_servicio" });
+    if (pareceIntentoRemitoCorina(texto)) {
+      const msg = mensajeCorinaFueraConAlternativas();
+      if (!pausado) await notificarChofer(phone, msg, { tenant: null, log });
+      return respuestaWebhook({ message: msg, flow: "corina_fuera_de_servicio" });
+    }
+    await convStore.clearTenantServicioConversacion(phone);
+    if (conv) {
+      delete conv.tenant;
+      delete conv.corina_cliente_marca;
+    }
+    remitoCtx = remitoCtx?.tenant === "corina" ? null : remitoCtx;
+    tenantEfectivo = tenantCfg && tenantCfg !== "corina" ? tenantCfg : null;
   }
 
   // Corina: elegir Cervecería vs Eco antes de la foto / sin remito abierto
@@ -661,8 +671,11 @@ async function procesarBufferComoRemito(ev, buffer, filename, tenantCfg, log) {
 
   const message =
           resultado.tenant === "corina" && corinaFueraDeServicio()
-            ? mensajeCorinaFueraDeServicio()
+            ? mensajeCorinaFueraConAlternativas()
             : mensajeWhatsApp(resultado);
+  if (telefono && resultado.tenant === "corina" && corinaFueraDeServicio()) {
+    await convStore.clearTenantServicioConversacion(telefono).catch(() => {});
+  }
 
   if (telefono && !pausado) {
     await notificarChofer(telefono, message, {

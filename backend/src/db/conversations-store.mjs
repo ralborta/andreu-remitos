@@ -298,6 +298,18 @@ export async function setTenantServicioConversacion(telefono, tenant) {
   return conv;
 }
 
+/** Saca el tenant pegado (ej. Corina de baja) para que Hola/rendición no queden bloqueados. */
+export async function clearTenantServicioConversacion(telefono) {
+  if (!telefono) return null;
+  const rows = readAll();
+  const conv = findOrCreate(rows, telefono, null);
+  delete conv.tenant;
+  delete conv.corina_cliente_marca;
+  conv.updated_at = new Date().toISOString();
+  writeAll(rows);
+  return conv;
+}
+
 /** Esperando que el chofer confirme el nº de viaje leído en la hoja de ruta. */
 export async function setHojaNumeroPendiente(telefono, payload) {
   if (!telefono) return null;
