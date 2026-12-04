@@ -528,11 +528,17 @@ function mensajeEncargadoListo(gasto, { nroEnLote, max } = {}) {
     nroEnLote != null
       ? `\n• En este lote: *${nroEnLote}* de hasta ${max || ENCARGADO_MAX_BOLETAS}`
       : "";
+  const clp =
+    gasto.moneda_origen === "CLP" && gasto.monto_origen != null
+      ? ` (CLP ${gasto.monto_origen} → ARS` +
+        (gasto.tc_clp_ars != null ? ` · TC ${Number(gasto.tc_clp_ars).toFixed(4)}` : "") +
+        `)`
+      : "";
   return (
     `Listo. Dejé el gasto *${gasto.codigo}* pendiente de aprobación:\n` +
     `• Chofer: *${gasto.chofer_nombre || "—"}*\n` +
     `• Viaje: *${viaje}*\n` +
-    `• Importe: ${gasto.monto != null ? `$${gasto.monto}` : "a revisar"}` +
+    `• Importe: ${gasto.monto != null ? `$${gasto.monto}` : "a revisar"}${clp}` +
     `${contador}\n\n` +
     `El chofer *no* recibe aviso.`
   );
@@ -754,6 +760,12 @@ export async function procesarCargaEncargadoRendicion({
     viaje_ref: pending.nro_viaje,
     categoria: interp.categoria,
     monto: interp.monto,
+    moneda: interp.moneda || "ARS",
+    moneda_origen: interp.moneda_origen || null,
+    monto_origen: interp.monto_origen ?? null,
+    tc_clp_ars: interp.tc_clp_ars ?? null,
+    tc_fecha: interp.tc_fecha || null,
+    tc_fuente: interp.tc_fuente || null,
     proveedor: interp.proveedor,
     fecha_comprobante: interp.fecha_comprobante,
     descripcion: interp.descripcion,
