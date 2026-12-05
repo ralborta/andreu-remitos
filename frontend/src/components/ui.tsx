@@ -90,12 +90,14 @@ export function KpiCard({
   trend,
   hint,
   icon,
+  href,
 }: {
   label: string;
   value: string;
   trend?: string;
   hint?: string;
   icon?: React.ReactNode;
+  href?: string;
 }) {
   const negative = trend?.trim().startsWith("-");
   // En logística, bajar tiempos/consultas es positivo: tratamos el color por contexto neutro.
@@ -105,8 +107,8 @@ export function KpiCard({
       : "#22c55e"
     : undefined;
 
-  return (
-    <div className="panel panel-hover p-4">
+  const body = (
+    <>
       <div className="flex items-start justify-between">
         <p className="text-xs font-medium text-[var(--text-dim)]">{label}</p>
         {icon && <span className="text-[var(--text-faint)]">{icon}</span>}
@@ -126,8 +128,18 @@ export function KpiCard({
         )}
         {hint && <span className="text-xs text-[var(--text-faint)]">{hint}</span>}
       </div>
-    </div>
+    </>
   );
+
+  if (href) {
+    return (
+      <Link href={href} className="panel panel-hover block p-4">
+        {body}
+      </Link>
+    );
+  }
+
+  return <div className="panel p-4">{body}</div>;
 }
 
 export function SectionTitle({

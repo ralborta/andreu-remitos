@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import clsx from "clsx";
 import {
   CheckCheck,
   FileText,
   MapPin,
   ReceiptText,
-  Paperclip,
-  Smile,
-  Mic,
   Mail,
+  MessageCircle,
 } from "lucide-react";
 import type { Conversation, ChatMessage } from "@/lib/data";
 
@@ -166,16 +165,17 @@ export function WhatsAppChat({ conversation }: { conversation: Conversation }) {
         )}
       </div>
 
-      {/* input (decorativo) */}
-      <div className="flex items-center gap-2 border-t border-black/40 bg-[#202c33] px-3 py-2.5">
-        <Smile size={20} className="text-[#8696a0]" />
-        <Paperclip size={20} className="text-[#8696a0]" />
-        <div className="flex-1 rounded-full bg-[#2a3942] px-4 py-2 text-sm text-[#8696a0]">
-          Escribí un mensaje
-        </div>
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00a884] text-white">
-          <Mic size={18} />
-        </div>
+      <div className="border-t border-black/40 bg-[#202c33] px-3 py-3">
+        <p className="mb-2 text-[11px] text-[#8696a0]">
+          Conversación de demostración — no envía mensajes.
+        </p>
+        <Link
+          href="/contactos"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#00a884] px-3 py-2 text-sm font-semibold text-white hover:bg-[#00a884]/90"
+        >
+          <MessageCircle size={16} />
+          Abrir inbox WhatsApp real
+        </Link>
       </div>
     </div>
   );

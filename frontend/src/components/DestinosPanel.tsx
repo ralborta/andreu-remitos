@@ -406,7 +406,16 @@ export function DestinosPanel() {
             Sin validaciones aún — enviá la primera arriba
           </p>
         ) : (
-          <DataTable columns={cols} rows={colaRows} minWidth={820} />
+          <DataTable
+            columns={cols}
+            rows={colaRows}
+            minWidth={820}
+            onRowClick={(r) => {
+              setActivo(r._raw);
+              activoIdRef.current = r.id;
+            }}
+            rowClassName={(r) => (activo?.id === r.id ? "bg-[var(--violet)]/12" : "")}
+          />
         )}
       </Card>
     </div>
