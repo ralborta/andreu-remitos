@@ -78,10 +78,19 @@ function ViajesTableBody() {
 
   const selected = rows.find((t) => t.id === selectedId) ?? null;
   const detailRef = useRef<HTMLDivElement>(null);
+  const scrolledForId = useRef<string | null>(null);
+  const hasSelected = Boolean(selected);
 
   useEffect(() => {
-    if (selected) detailRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [selected]);
+    if (!selectedId) {
+      scrolledForId.current = null;
+      return;
+    }
+    if (!hasSelected) return;
+    if (scrolledForId.current === selectedId) return;
+    scrolledForId.current = selectedId;
+    detailRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [selectedId, hasSelected]);
 
   const cols: Column<Trip>[] = [
     { key: "id", header: "Viaje", render: (t) => <span className="font-medium text-white">{t.id}</span> },

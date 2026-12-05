@@ -234,8 +234,7 @@ html:not([data-theme="dark"]) .text-white {
 html:not([data-theme="dark"]) .hover\:text-white:hover {
   color: var(--text) !important;
 }
-html:not([data-theme="dark"]) :is(button, a, .btn-primary)[class*="--violet)"],
-html:not([data-theme="dark"]) :is(button, a).bg-\[var\(--violet\)\] {
+html:not([data-theme="dark"]) :is(button, a, .btn-primary).bg-\[var\(--violet\)\] {
   color: #fff !important;
 }
 html:not([data-theme="dark"]) .bg-white\/5,
