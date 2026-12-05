@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { listRemitos } from "@/lib/api";
 import { REMITO_TENANTS } from "@/lib/tenants";
 import { Card, SectionTitle, Pill } from "./ui";
@@ -137,10 +138,14 @@ export function RemitosResumen() {
           <p className="text-xs text-[var(--text-dim)]">Ingresados</p>
         </div>
         {REMITO_TENANTS.map((t) => (
-          <div key={t.slug}>
+          <Link
+            key={t.slug}
+            href={`/remitos/${t.slug}`}
+            className="rounded-lg px-1 py-0.5 hover:bg-white/5"
+          >
             <p className="text-2xl font-bold tabular text-white">{counts[t.slug] ?? "—"}</p>
             <Pill color={t.color}>{t.short}</Pill>
-          </div>
+          </Link>
         ))}
       </div>
     </Card>
