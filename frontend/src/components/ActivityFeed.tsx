@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import clsx from "clsx";
 import { baseActivity, liveTemplates, type ActivityEvent } from "@/lib/data";
 
@@ -39,7 +40,8 @@ export function ActivityFeed({ compact = false }: { compact?: boolean }) {
         const c = LEVEL[e.level];
         const isNew = i === 0;
         return (
-          <div
+          <Link
+            href={`/agentes/${e.agentSlug}`}
             key={e.id}
             className={clsx(
               "flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors",
@@ -69,7 +71,7 @@ export function ActivityFeed({ compact = false }: { compact?: boolean }) {
             <span className="tabular shrink-0 text-xs text-[var(--text-faint)]">
               {e.time}
             </span>
-          </div>
+          </Link>
         );
       })}
     </div>

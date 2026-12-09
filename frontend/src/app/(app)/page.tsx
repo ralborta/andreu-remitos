@@ -14,11 +14,10 @@ import { ActivityFeed } from "@/components/ActivityFeed";
 import { ViajesArea, IncidenciasDonut, SlaBars } from "@/components/Charts";
 import { LiveCounter } from "@/components/LiveCounter";
 import { AgentIcon } from "@/components/Icon";
+import { DashboardViajesTable } from "@/components/DashboardViajesTable";
 import {
   trips,
   incidencias,
-  TRIP_STATUS_COLOR,
-  TRIP_STATUS_LABEL,
   viajesPorDia,
   incidenciasPorTipo,
   slaPorZona,
@@ -39,7 +38,10 @@ export default function DashboardPage() {
         subtitle="Operación logística en tiempo real · agentes, flota, documentación y SLA"
         icon={<Activity size={24} />}
         actions={
-          <div className="hidden items-center gap-2 rounded-full border border-[var(--green)]/30 bg-[var(--green)]/10 px-3 py-1.5 sm:flex">
+          <Link
+            href="#agentes"
+            className="hidden items-center gap-2 rounded-full border border-[var(--green)]/30 bg-[var(--green)]/10 px-3 py-1.5 sm:flex"
+          >
             <span className="relative flex h-2 w-2">
               <span className="dot-pulse absolute inline-flex h-2 w-2 rounded-full bg-[var(--green)]" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--green)]" />
@@ -47,13 +49,13 @@ export default function DashboardPage() {
             <span className="text-xs font-semibold text-[var(--green)]">
               8 agentes en línea
             </span>
-          </div>
+          </Link>
         }
       />
 
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <div className="panel panel-hover p-4">
+        <Link href="/agentes/viajes" className="panel panel-hover p-4">
           <div className="flex items-start justify-between">
             <p className="text-xs font-medium text-[var(--text-dim)]">Viajes activos</p>
             <Truck size={16} className="text-[var(--text-faint)]" />
@@ -62,9 +64,9 @@ export default function DashboardPage() {
             {activos}
           </p>
           <p className="mt-1.5 text-xs text-[var(--text-faint)]">de {trips.length} en gestión</p>
-        </div>
+        </Link>
 
-        <div className="panel panel-hover p-4">
+        <Link href="/agentes/viajes" className="panel panel-hover p-4">
           <div className="flex items-start justify-between">
             <p className="text-xs font-medium text-[var(--text-dim)]">Entregas hoy</p>
             <PackageCheck size={16} className="text-[var(--text-faint)]" />
@@ -73,9 +75,9 @@ export default function DashboardPage() {
             <LiveCounter start={241} stepMax={2} intervalMs={8000} />
           </p>
           <p className="mt-1.5 text-xs text-[var(--green)]">+16% vs. ayer</p>
-        </div>
+        </Link>
 
-        <div className="panel panel-hover p-4">
+        <Link href="/remitos" className="panel panel-hover p-4">
           <div className="flex items-start justify-between">
             <p className="text-xs font-medium text-[var(--text-dim)]">Remitos procesados</p>
             <FileText size={16} className="text-[var(--text-faint)]" />
@@ -84,9 +86,9 @@ export default function DashboardPage() {
             <LiveCounter start={412} stepMax={3} intervalMs={5000} />
           </p>
           <p className="mt-1.5 text-xs text-[var(--text-faint)]">97,1% lectura auto</p>
-        </div>
+        </Link>
 
-        <div className="panel panel-hover p-4">
+        <Link href="/agentes/analitica" className="panel panel-hover p-4">
           <div className="flex items-start justify-between">
             <p className="text-xs font-medium text-[var(--text-dim)]">SLA de entrega</p>
             <Gauge size={16} className="text-[var(--text-faint)]" />
@@ -95,9 +97,9 @@ export default function DashboardPage() {
             94,2%
           </p>
           <p className="mt-1.5 text-xs text-[var(--green)]">+2,4 pts</p>
-        </div>
+        </Link>
 
-        <div className="panel panel-hover col-span-2 p-4 lg:col-span-1">
+        <Link href="/agentes/incidencias" className="panel panel-hover col-span-2 p-4 lg:col-span-1">
           <div className="flex items-start justify-between">
             <p className="text-xs font-medium text-[var(--text-dim)]">Incidencias abiertas</p>
             <TriangleAlert size={16} className="text-[var(--text-faint)]" />
@@ -108,7 +110,7 @@ export default function DashboardPage() {
           <p className="mt-1.5 text-xs text-[var(--amber)]">
             {incidenciasAltas} de criticidad alta
           </p>
-        </div>
+        </Link>
       </div>
 
       {/* Mapa + Actividad */}
@@ -159,7 +161,7 @@ export default function DashboardPage() {
         <SectionTitle
           right={
             <Link
-              href="/backoffice"
+              href="/agentes/viajes"
               className="text-xs font-medium text-[var(--violet-2)] hover:underline"
             >
               Ver todos
@@ -168,73 +170,11 @@ export default function DashboardPage() {
         >
           Viajes en gestión
         </SectionTitle>
-        <div className="-mx-2 overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-sm">
-            <thead>
-              <tr className="text-left text-xs uppercase tracking-wider text-[var(--text-faint)]">
-                <th className="px-3 py-2 font-medium">Viaje</th>
-                <th className="px-3 py-2 font-medium">Cliente</th>
-                <th className="px-3 py-2 font-medium">Ruta</th>
-                <th className="px-3 py-2 font-medium">Chofer</th>
-                <th className="px-3 py-2 font-medium">Estado</th>
-                <th className="px-3 py-2 font-medium">Avance</th>
-                <th className="px-3 py-2 font-medium">ETA</th>
-              </tr>
-            </thead>
-            <tbody>
-              {trips.map((t) => (
-                <tr
-                  key={t.id}
-                  className="border-t border-[var(--border-soft)] transition-colors hover:bg-white/[0.03]"
-                >
-                  <td className="px-3 py-3 font-medium text-white">{t.id}</td>
-                  <td className="px-3 py-3 text-[var(--text-dim)]">{t.cliente}</td>
-                  <td className="px-3 py-3 text-[var(--text-dim)]">
-                    {t.origen} → {t.destino}
-                  </td>
-                  <td className="px-3 py-3 text-[var(--text-dim)]">{t.chofer}</td>
-                  <td className="px-3 py-3">
-                    <span
-                      className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium"
-                      style={{
-                        color: TRIP_STATUS_COLOR[t.estado],
-                        background: `${TRIP_STATUS_COLOR[t.estado]}1a`,
-                      }}
-                    >
-                      <span
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ background: TRIP_STATUS_COLOR[t.estado] }}
-                      />
-                      {TRIP_STATUS_LABEL[t.estado]}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3">
-                    <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/10">
-                        <div
-                          className="h-full rounded-full"
-                          style={{
-                            width: `${t.progreso}%`,
-                            background:
-                              "linear-gradient(90deg,#8b5cf6,#d946ef)",
-                          }}
-                        />
-                      </div>
-                      <span className="tabular text-xs text-[var(--text-faint)]">
-                        {t.progreso}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="tabular px-3 py-3 text-[var(--text-dim)]">{t.eta}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DashboardViajesTable />
       </Card>
 
       {/* Agentes */}
-      <div>
+      <div id="agentes">
         <SectionTitle>Agentes de la suite</SectionTitle>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {agents.map((a) => (

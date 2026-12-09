@@ -299,7 +299,12 @@ export function PlanillasPanel({ tenant }: { tenant: TenantSlug }) {
               </button>
             </div>
           )}
-          <PlanillaGrid columnas={columnasVista} filas={filasVista} sheetName={nombreHoja} />
+          <PlanillaGrid
+            columnas={columnasVista}
+            filas={filasVista}
+            sheetName={nombreHoja}
+            tenant={tenant}
+          />
         </div>
       ) : null}
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import clsx from "clsx";
+import { useRouter } from "next/navigation";
 import type { PlanillaColumn, PlanillaFila } from "@/lib/planilla-types";
 
 /** Grilla densa estilo Excel con la línea gráfica Andreu (oscuro, bordes, tabular). */
@@ -8,11 +9,14 @@ export function PlanillaGrid({
   columnas,
   filas,
   sheetName,
+  tenant,
 }: {
   columnas: PlanillaColumn[];
   filas: PlanillaFila[];
   sheetName?: string;
+  tenant?: string;
 }) {
+  const router = useRouter();
   return (
     <div className="planilla-sheet surface-dark overflow-hidden rounded-xl border border-[var(--border)] bg-[#0c0918] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
       <div className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--panel-2)] px-3 py-2">
@@ -54,13 +58,35 @@ export function PlanillaGrid({
                 </td>
               </tr>
             ) : (
-              filas.map((fila, rowIdx) => (
+              filas.map((fila, rowIdx) => {
+                const remitoHref =
+                  tenant && fila.remito_id ? `/remitos/${tenant}/${fila.remito_id}` : null;
+                return (
                 <tr
                   key={`${fila.remito_id ?? "row"}-${fila.orden ?? rowIdx}-${rowIdx}`}
+                  tabIndex={remitoHref ? 0 : undefined}
+                  role={remitoHref ? "link" : undefined}
+                  onClick={
+                    remitoHref
+                      ? () => router.push(remitoHref)
+                      : undefined
+                  }
+                  onKeyDown={
+                    remitoHref
+                      ? (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            router.push(remitoHref);
+                          }
+                        }
+                      : undefined
+                  }
                   className={clsx(
                     "transition-colors hover:bg-[var(--violet)]/[0.06]",
+                    remitoHref && "cursor-pointer",
                     fila.orden === 2 ? "bg-[#0d0a18]/60" : "bg-[#0a0712]/40",
                   )}
+                  title={remitoHref ? "Abrir remito" : undefined}
                 >
                   <td className="sticky left-0 z-10 border border-[var(--border)] bg-[#141028] px-1.5 py-1 text-center tabular-nums text-[var(--text-faint)]">
                     {rowIdx + 1}
@@ -84,7 +110,8 @@ export function PlanillaGrid({
                     );
                   })}
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>
