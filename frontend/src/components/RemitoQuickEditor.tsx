@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, CheckSquare, ExternalLink, Trash2, X } from "lucide-react";
 import { imagenUrl, deleteRemito, getRemito, patchRemitoCampos, patchRemitoTenant, procesarRemitos } from "@/lib/api";
@@ -57,6 +57,10 @@ function EditorBody({
   const maestros = useRemitoMaestros(row.tenant);
   const [form, setForm] = useState(() => formFromRow(row));
   const [horas, setHoras] = useState(() => horasFromRow(row));
+  const formRef = useRef(form);
+  const horasRef = useRef(horas);
+  formRef.current = form;
+  horasRef.current = horas;
   const [saving, setSaving] = useState(false);
   const [procesando, setProcesando] = useState(false);
   const [cambiandoTenant, setCambiandoTenant] = useState(false);
@@ -91,11 +95,19 @@ function EditorBody({
   }, [form, horas, row]);
 
   const onCampoChange = useCallback((key: string, val: string) => {
-    setForm((f) => (f[key] === val ? f : { ...f, [key]: val }));
+    setForm((f) => {
+      const next = f[key] === val ? f : { ...f, [key]: val };
+      formRef.current = next;
+      return next;
+    });
   }, []);
 
   const onHoraChange = useCallback((key: string, val: string) => {
-    setHoras((h) => (h[key] === val ? h : { ...h, [key]: val }));
+    setHoras((h) => {
+      const next = h[key] === val ? h : { ...h, [key]: val };
+      horasRef.current = next;
+      return next;
+    });
   }, []);
 
   const imagenSrc = useMemo(() => imagenUrl(row.id), [row.id]);
@@ -147,7 +159,9 @@ function EditorBody({
     setMsg(null);
     setError(null);
     try {
-      const fechaForm = (form.fecha_guia ?? form.fecha_remito ?? "").trim();
+      const formNow = formRef.current;
+      const horasNow = horasRef.current;
+      const fechaForm = (formNow.fecha_guia ?? formNow.fecha_remito ?? "").trim();
       const fechaPrev = fechaBaseHorarios(row);
       if (fechaForm && !fechaOperativaOk(fechaForm)) {
         setError("Fecha inválida. Elegí una fecha entre 2000 y el año próximo.");
@@ -159,14 +173,14 @@ function EditorBody({
       }
 
       const body: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(form)) {
+      for (const [k, v] of Object.entries(formNow)) {
         // No mandar fecha vacía: pisaba fecha_guia y resucitaba el alias OCR viejo.
         if ((k === "fecha_guia" || k === "fecha_remito" || k === "fecha") && !v) continue;
         body[k] = NUMERIC_CAMPOS.has(k) ? (v ? Number(v) : null) : v || null;
       }
       if (!esTenantCorina(row.tenant)) {
         const fechaParaHorarios = fechaForm || (fechaOperativaOk(String(fechaPrev ?? "")) ? String(fechaPrev) : null);
-        Object.assign(body, buildHorariosBody(horas, fechaParaHorarios));
+        Object.assign(body, buildHorariosBody(horasNow, fechaParaHorarios));
       }
       const updated = await patchRemitoCampos(row.id, body);
       onSaved?.(updated);
@@ -320,7 +334,7 @@ function EditorBody({
         </div>
       ) : null}
 
-      <div className="mt-4 space-y-2 border-t border-[var(--border-soft)] pt-4">
+      <div className="sticky bottom-0 z-[80] mt-4 space-y-2 border-t border-[var(--border-soft)] bg-[var(--panel)] pt-4">
         <button
           type="button"
           onClick={() => void guardar()}

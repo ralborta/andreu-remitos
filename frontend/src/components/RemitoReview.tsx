@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteRemito, getRemito, imagenUrl, patchRemitoCampos, patchRemitoTenant } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
@@ -46,6 +46,10 @@ export function RemitoReview({ id, tenantSlug }: { id: string; tenantSlug?: stri
   const maestros = useRemitoMaestros(row?.tenant ?? tenantSlug ?? "tsb");
   const [form, setForm] = useState<Record<string, string>>({});
   const [horas, setHoras] = useState<Record<string, string>>({});
+  const formRef = useRef(form);
+  const horasRef = useRef(horas);
+  formRef.current = form;
+  horasRef.current = horas;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -102,7 +106,9 @@ export function RemitoReview({ id, tenantSlug }: { id: string; tenantSlug?: stri
     setMsg(null);
     setError(null);
     try {
-      const fechaForm = (form.fecha_guia ?? form.fecha_remito ?? "").trim();
+      const formNow = formRef.current;
+      const horasNow = horasRef.current;
+      const fechaForm = (formNow.fecha_guia ?? formNow.fecha_remito ?? "").trim();
       const fechaPrev = fechaBaseHorarios(row);
       if (fechaForm && !fechaOperativaOk(fechaForm)) {
         setError("Fecha inválida. Elegí una fecha entre 2000 y el año próximo.");
@@ -114,13 +120,13 @@ export function RemitoReview({ id, tenantSlug }: { id: string; tenantSlug?: stri
       }
 
       const body: Record<string, unknown> = {};
-      for (const [k, v] of Object.entries(form)) {
+      for (const [k, v] of Object.entries(formNow)) {
         if ((k === "fecha_guia" || k === "fecha_remito" || k === "fecha") && !v) continue;
         body[k] = NUMERIC_CAMPOS.has(k) ? (v ? Number(v) : null) : v || null;
       }
       if (!esTenantCorina(row.tenant)) {
         const fechaParaHorarios = fechaForm || (fechaOperativaOk(String(fechaPrev ?? "")) ? String(fechaPrev) : null);
-        Object.assign(body, buildHorariosBody(horas, fechaParaHorarios));
+        Object.assign(body, buildHorariosBody(horasNow, fechaParaHorarios));
       }
       const updated = await patchRemitoCampos(id, body);
       setRow(updated);
@@ -214,7 +220,13 @@ export function RemitoReview({ id, tenantSlug }: { id: string; tenantSlug?: stri
                 <RemitoCampoInput
                   campo={k}
                   value={form[k] ?? ""}
-                  onChange={(v) => setForm((f) => ({ ...f, [k]: v }))}
+                  onChange={(v) =>
+                    setForm((f) => {
+                      const next = { ...f, [k]: v };
+                      formRef.current = next;
+                      return next;
+                    })
+                  }
                   maestros={maestros}
                 />
               </label>
@@ -225,7 +237,13 @@ export function RemitoReview({ id, tenantSlug }: { id: string; tenantSlug?: stri
             <div className="mt-4 border-t border-[var(--border-soft)] pt-4">
               <RemitoHorariosFields
                 horas={horas}
-                onChange={(key, value) => setHoras((h) => ({ ...h, [key]: value }))}
+                onChange={(key, value) =>
+                  setHoras((h) => {
+                    const next = { ...h, [key]: value };
+                    horasRef.current = next;
+                    return next;
+                  })
+                }
               />
             </div>
           )}

@@ -36,10 +36,13 @@ function normalizarNroRemitoGuia(valor: unknown, opts?: { tenant?: string }): st
     return digits.length >= 4 ? digits : null;
   }
   if (opts?.tenant === "beraldi") {
+    const sinPrefijo = raw.replace(/^00009\s*[-–—]?\s*/i, "").trim();
+    const legal = sinPrefijo.match(/^(\d{3,5})\s*[-–—]\s*(\d{8})$/);
+    if (legal) return `${legal[1]}-${legal[2]}`;
     let copia = "";
     let base = raw;
-    const copiaMatch = raw.match(/[-–—]\s*(\d{1,2})\s*$/);
-    if (copiaMatch) {
+    const copiaMatch = raw.match(/[-–—]\s*([1-9])\s*$/);
+    if (copiaMatch && !/^\d{3,5}\s*[-–—]\s*\d{8}$/.test(sinPrefijo)) {
       copia = copiaMatch[1];
       base = raw.slice(0, copiaMatch.index).trim();
     }
@@ -382,14 +385,30 @@ export function fechaBaseHorarios(row: RemitoRow) {
   return (d.fecha_guia ?? d.fecha_remito ?? h ?? null) as string | null;
 }
 
-/** ISO yyyy-mm-dd con año operativo (2000 … año+1). */
-export function fechaOperativaOk(raw: string | null | undefined): boolean {
-  if (!raw) return false;
-  const m = String(raw).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!m) return false;
-  const y = Number(m[1]);
+/** ISO yyyy-mm-dd con año operativo (2000 … año+1). Acepta también DD/MM/AAAA. */
+export function parseFechaOperativa(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const s = String(raw).trim();
   const yMax = new Date().getFullYear() + 1;
-  return y >= 2000 && y <= yMax;
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) {
+    const y = Number(iso[1]);
+    if (y >= 2000 && y <= yMax) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+    return null;
+  }
+  const dmy = s.match(/^(\d{1,2})[/.\\-](\d{1,2})[/.\\-](\d{2,4})$/);
+  if (!dmy) return null;
+  let y = Number(dmy[3]);
+  if (y < 100) y += 2000;
+  if (y < 2000 || y > yMax) return null;
+  const mm = Number(dmy[2]);
+  const dd = Number(dmy[1]);
+  if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+  return `${y}-${String(mm).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+}
+
+export function fechaOperativaOk(raw: string | null | undefined): boolean {
+  return parseFechaOperativa(raw) != null;
 }
 
 export function horasFromRow(row: RemitoRow): Record<string, string> {

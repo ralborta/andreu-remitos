@@ -35,7 +35,7 @@ function findSelected(options: { value: string; label: string }[], value: string
   return options.find((o) => norm(o.value) === norm(v) || norm(o.label).startsWith(norm(v))) ?? null;
 }
 
-type OptionRow = { value: string; label: string; searchKey: string };
+type OptionRow = { value: string; label: string; searchKey: string; custom?: boolean };
 
 const DropdownList = memo(function DropdownList({
   top,
@@ -46,6 +46,7 @@ const DropdownList = memo(function DropdownList({
   value,
   selectedValue,
   emptyLabel,
+  customLabel,
   onPick,
 }: {
   top: number;
@@ -56,29 +57,45 @@ const DropdownList = memo(function DropdownList({
   value: string;
   selectedValue?: string;
   emptyLabel: string;
+  customLabel?: string | null;
   onPick: (v: string) => void;
 }) {
   return (
     <ul
-      className="fixed z-[200] max-h-52 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--bg-2)] py-1 shadow-xl"
+      data-searchable-dropdown="1"
+      className="fixed z-[50] max-h-52 overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--bg-2)] py-1 shadow-xl"
       style={{ top, left, width }}
-      onMouseDown={(e) => e.preventDefault()}
     >
       <li>
         <button
           type="button"
           className="w-full px-3 py-2 text-left text-sm text-[var(--text-dim)] hover:bg-white/5"
+          onMouseDown={(e) => e.preventDefault()}
           onClick={() => onPick("")}
         >
           {emptyLabel}
         </button>
       </li>
-      {filtered.length === 0 ? (
-        <li className="px-3 py-2 text-xs text-[var(--text-faint)]">Sin resultados</li>
+      {customLabel ? (
+        <li>
+          <button
+            type="button"
+            className="w-full px-3 py-2 text-left text-sm font-medium text-[var(--violet-2)] hover:bg-white/5"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onPick(customLabel)}
+          >
+            Usar «{customLabel}»
+          </button>
+        </li>
+      ) : null}
+      {filtered.length === 0 && !customLabel ? (
+        <li className="px-3 py-2 text-xs text-[var(--text-faint)]">
+          Sin resultados — Enter para usar el texto
+        </li>
       ) : (
         <>
           {filtered.map((o) => (
-            <li key={`${o.value}::${o.label}`}>
+            <li key={`${o.custom ? "c" : "o"}::${o.value}::${o.label}`}>
               <button
                 type="button"
                 className={clsx(
@@ -87,6 +104,7 @@ const DropdownList = memo(function DropdownList({
                     ? "bg-[var(--violet)]/15 text-white"
                     : "text-[var(--text-dim)]",
                 )}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => onPick(o.value)}
               >
                 {o.label}
@@ -111,6 +129,7 @@ export const SearchableSelect = memo(function SearchableSelect({
   placeholder = "Buscar…",
   emptyLabel = "— Seleccionar —",
   className,
+  allowCustom = true,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -118,6 +137,7 @@ export const SearchableSelect = memo(function SearchableSelect({
   placeholder?: string;
   emptyLabel?: string;
   className?: string;
+  allowCustom?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -138,10 +158,17 @@ export const SearchableSelect = memo(function SearchableSelect({
       value: value.trim(),
       label: `${value.trim()} (valor actual)`,
       searchKey: norm(value),
+      custom: true,
     };
     if (indexed.some((o) => o.value === extra.value)) return indexed;
     return [extra, ...indexed];
   }, [indexed, value, selected]);
+
+  const typed = q.trim();
+  const customLabel =
+    allowCustom && typed && !options.some((o) => o.value === typed) && typed !== value.trim()
+      ? typed
+      : null;
 
   const { filtered, totalMatches } = useMemo(() => {
     const needle = norm(q);
@@ -161,7 +188,14 @@ export const SearchableSelect = memo(function SearchableSelect({
       const el = rootRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      setPos({ top: r.bottom + 4, left: r.left, width: r.width });
+      const estimatedH = 220;
+      const spaceBelow = window.innerHeight - r.bottom;
+      const openUp = spaceBelow < estimatedH && r.top > estimatedH;
+      setPos({
+        top: openUp ? Math.max(8, r.top - estimatedH - 4) : r.bottom + 4,
+        left: r.left,
+        width: r.width,
+      });
     });
   }, []);
 
@@ -187,6 +221,31 @@ export const SearchableSelect = memo(function SearchableSelect({
     [onChange],
   );
 
+  const commitTyped = useCallback(() => {
+    if (!allowCustom) return false;
+    const t = q.trim();
+    if (!t) return false;
+    if (t === value.trim()) return false;
+    onChange(t);
+    return true;
+  }, [allowCustom, onChange, q, value]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const t = e.target as Node | null;
+      if (!t) return;
+      if (rootRef.current?.contains(t)) return;
+      const el = t instanceof Element ? t : t.parentElement;
+      if (el?.closest?.("[data-searchable-dropdown]")) return;
+      if (allowCustom && q.trim() && q.trim() !== value.trim()) onChange(q.trim());
+      setOpen(false);
+      setQ("");
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => document.removeEventListener("pointerdown", onPointerDown, true);
+  }, [open, allowCustom, onChange, q, value]);
+
   const hintSinBuscar = pool.length > MAX_SIN_BUSCAR && !q.trim();
 
   const dropdown =
@@ -196,7 +255,7 @@ export const SearchableSelect = memo(function SearchableSelect({
       <>
         {hintSinBuscar && (
           <div
-            className="fixed z-[199] rounded-t-lg border border-b-0 border-[var(--border)] bg-[var(--bg-2)] px-3 py-1.5 text-[10px] text-[var(--text-faint)]"
+            className="fixed z-[49] rounded-t-lg border border-b-0 border-[var(--border)] bg-[var(--bg-2)] px-3 py-1.5 text-[10px] text-[var(--text-faint)]"
             style={{ top: pos.top - 22, left: pos.left, width: pos.width }}
           >
             Escribí para buscar entre {pool.length} opciones
@@ -211,6 +270,7 @@ export const SearchableSelect = memo(function SearchableSelect({
           value={value}
           selectedValue={selected?.value}
           emptyLabel={emptyLabel}
+          customLabel={customLabel}
           onPick={pick}
         />
       </>,
@@ -234,7 +294,35 @@ export const SearchableSelect = memo(function SearchableSelect({
             schedulePos();
           }}
           onChange={(e) => setQ(e.target.value)}
-          onBlur={() => setTimeout(() => setOpen(false), 120)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              setOpen(false);
+              setQ("");
+              return;
+            }
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            if (customLabel) {
+              pick(customLabel);
+              return;
+            }
+            if (filtered[0]) {
+              pick(filtered[0].value);
+              return;
+            }
+            if (commitTyped()) {
+              setOpen(false);
+              setQ("");
+            }
+          }}
+          onBlur={() => {
+            if (allowCustom && q.trim() && q.trim() !== value.trim()) onChange(q.trim());
+            setTimeout(() => {
+              setOpen(false);
+              setQ("");
+            }, 80);
+          }}
         />
       </div>
       {dropdown}

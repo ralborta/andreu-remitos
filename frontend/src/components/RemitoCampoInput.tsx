@@ -105,11 +105,14 @@ export const RemitoCampoInput = memo(function RemitoCampoInput({
     );
   }
 
-  if (maestros.loading) {
+  if (maestros.loading && options.length === 0) {
     return (
-      <select className={clsx(inputCls, className, "opacity-60")} disabled>
-        <option>Cargando…</option>
-      </select>
+      <input
+        className={clsx(inputCls, className)}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+      />
     );
   }
 
