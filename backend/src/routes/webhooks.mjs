@@ -42,6 +42,7 @@ import {
   asignarViajeRendicionWhatsApp,
   procesarPendientesRendicionWhatsApp,
   procesarCargaEncargadoRendicion,
+  continuarForkRemitoGastos,
   telefonoEsChoferRegistrado,
   telefonoEsEncargadoRendicion,
   mensajeRendicionSoloChoferes,
@@ -66,6 +67,7 @@ import {
   pareceHojaRuta,
   hojaRutaHabilitada,
 } from "../services/hoja-ruta-agent.mjs";
+import { extraerNumeroViajeHoja } from "../../../lib/hoja-ruta.mjs";
 
 /**
  * Con Baileys self-hosted el envío confiable es POST /v1/messages.
@@ -782,6 +784,45 @@ export default async function webhooksRoutes(fastify) {
         }
       }
 
+      const forkPendiente = convEarly?.operacion_fork_pendiente ?? null;
+      if (ev.from && forkPendiente && texto && !ev.media?.url && !ev.location) {
+        try {
+          const forkOut = await continuarForkRemitoGastos({
+            telefono: ev.from,
+            texto,
+            nombre: ev.nombre,
+            log: request.log,
+          });
+          if (forkOut) {
+            return respuestaWebhook({ ...forkOut, received: true });
+          }
+        } catch (err) {
+          request.log.warn({ err: err.message, from: ev.from }, "operacion fork error");
+        }
+      }
+
+      if (
+        ev.from &&
+        !encargadoPendiente &&
+        !forkPendiente &&
+        texto &&
+        !ev.media?.url &&
+        (parseAsignacionViaje(texto) ||
+          (/^(?:[A-Za-z]{1,4}[-\s])?\d{4,8}$/.test(String(texto).trim()) &&
+            extraerNumeroViajeHoja(texto))) &&
+        (await telefonoEsEncargadoRendicion(ev.from))
+      ) {
+        const encInicio = await procesarCargaEncargadoRendicion({
+          telefono: ev.from,
+          texto,
+          nombre: ev.nombre,
+          log: request.log,
+        });
+        if (encInicio) {
+          return respuestaWebhook({ ...encInicio, received: true });
+        }
+      }
+
       // El "sí", el "no" o el número de la hoja no pueden caer en destinos ni en peajes.
       // Una foto nueva no es la respuesta: vuelve a entrar como otra hoja.
       if (ev.from && convEarly?.hoja_numero_pendiente && texto && !ev.media?.url && !ev.location) {
@@ -1013,13 +1054,38 @@ export default async function webhooksRoutes(fastify) {
           }
 
           const esEncargadoMedia = ev.from ? await telefonoEsEncargadoRendicion(ev.from) : false;
+          const forkPendienteMedia = convMedia?.operacion_fork_pendiente ?? null;
+          const adminQuiereRemito = esEncargadoMedia && preferido === "remito";
 
           // Remito claro → no meter en rendición aunque digan "comprobante" o haya sticky
-          // Encargados de Administración sí cargan factura/boleta por este canal.
-          if (tipoDoc === "remito" && !esEncargadoMedia) {
-            if (ev.from) await convStore.setDocumentoTipoPreferido(ev.from, null);
+          // Encargados de Administración sí cargan factura/boleta por este canal,
+          // salvo que hayan elegido REMITO en el fork.
+          if (tipoDoc === "remito" && (!esEncargadoMedia || adminQuiereRemito)) {
+            if (ev.from) {
+              await convStore.setDocumentoTipoPreferido(ev.from, null);
+              if (forkPendienteMedia) {
+                await convStore.setOperacionForkPendiente(ev.from, null);
+              }
+            }
             // cae al flujo de remito más abajo
+          } else if (forkPendienteMedia && esEncargadoMedia && tipoDoc !== "gasto") {
+            const forkMsg = await continuarForkRemitoGastos({
+              telefono: ev.from,
+              texto: "?",
+              nombre: ev.nombre,
+              log: request.log,
+            });
+            if (forkMsg) {
+              return respuestaWebhook({ ...forkMsg, received: true, routed_by: "fork_repregunta" });
+            }
           } else if (tipoDoc === "gasto" || (esperaBoletas && !tipoDoc) || esEncargadoMedia) {
+            if (forkPendienteMedia && ev.from && !esEncargadoMedia) {
+              await convStore.setOperacionForkPendiente(ev.from, null);
+              await convStore.setEsperandoComprobantesRendicion(ev.from, true, {
+                nroViajeDelfos: forkPendienteMedia.nro_viaje,
+                hojaRutaId: forkPendienteMedia.hoja_id || null,
+              });
+            }
             const gastoImgOut = await tryProcesarRendicion(evMedia, {
               texto: texto || "comprobante",
               log: request.log,

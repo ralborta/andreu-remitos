@@ -13,6 +13,7 @@ import {
 } from "../lib/hoja-ruta.mjs";
 
 assert.equal(extraerNumeroViajeHoja("605095"), "605095");
+assert.equal(extraerNumeroViajeHoja("PL-003515"), "PL-003515");
 assert.equal(extraerNumeroViajeHoja("sí es 605095"), "605095");
 assert.equal(extraerNumeroViajeHoja("no, es 99120"), "99120");
 assert.equal(extraerNumeroViajeHoja("5492616836663"), null);

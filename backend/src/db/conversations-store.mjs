@@ -270,6 +270,25 @@ export async function getRendicionEncargadoPendiente(telefono) {
   return conv?.rendicion_encargado_pendiente ?? null;
 }
 
+/**
+ * Tras identificar el viaje: ¿REMITO o GASTOS? (y en admin, ARG/CLP).
+ */
+export async function setOperacionForkPendiente(telefono, payload) {
+  if (!telefono) return null;
+  const rows = readAll();
+  const conv = findOrCreate(rows, telefono, null);
+  if (payload) conv.operacion_fork_pendiente = payload;
+  else delete conv.operacion_fork_pendiente;
+  conv.updated_at = new Date().toISOString();
+  writeAll(rows);
+  return conv;
+}
+
+export async function getOperacionForkPendiente(telefono) {
+  const conv = await getConversacion(telefono);
+  return conv?.operacion_fork_pendiente ?? null;
+}
+
 /** Cliente Corina elegido por el chofer (Cervecería | Eco de los Andes). */
 export async function setCorinaClienteMarca(telefono, marca) {
   if (!telefono) return null;

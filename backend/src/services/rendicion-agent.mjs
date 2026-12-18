@@ -5,9 +5,14 @@ import {
   mensajePedirViajeOHoja,
   mensajeRechazoNoComprobante,
   mensajeDuplicadoGasto,
-  mensajeViajeAsignado,
   mensajeConfirmarAsociacionViaje,
+  mensajeViajeAsignado,
   mensajeViajeAsociacionCancelada,
+  mensajeForkRemitoGastos,
+  mensajePedirMoneda,
+  mensajePedirTipoCambio,
+  mensajeTipoCambioListo,
+  mensajePedirFotoRemitoOperacion,
   pareceRendicionGasto,
   parseAsignacionViaje,
   parseForzarDuplicado,
@@ -16,7 +21,12 @@ import {
   pareceNegacionCorta,
   aplicarReglaCombustibleCtaCte,
   esComprobanteGastoAceptable,
+  interpretarTipoOperacion,
+  interpretarMoneda,
+  extraerTipoCambio,
 } from "../../../lib/rendicion-wa.mjs";
+import { convertirClpAArs } from "../../../lib/tipo-cambio.mjs";
+import { extraerNumeroViajeHoja, pareceDocumentoHojaRuta } from "../../../lib/hoja-ruta.mjs";
 import * as rendicionStore from "../db/rendicion-store.mjs";
 import * as hojaStore from "../db/hoja-ruta-store.mjs";
 import { sendWhatsAppMessage } from "../../../lib/builderbot-send.mjs";
@@ -71,6 +81,151 @@ async function enviar(phone, mensaje, meta = {}) {
     { texto: mensaje, tipo: "text", gasto_id: meta.gasto_id ?? null },
     { dir: "out", from: "bot", agente: "rendicion", nombre: meta.nombre ?? null },
   );
+}
+
+/** Viaje conocido → ¿REMITO o GASTOS? No crea gasto ni remito. */
+export async function abrirForkRemitoGastos({
+  telefono,
+  nombre,
+  nroViaje,
+  hojaId = null,
+  choferNombre = null,
+  choferTelefono = null,
+  esEncargado = false,
+  log,
+} = {}) {
+  const phone = sanitizePhone(telefono);
+  if (!phone || !nroViaje) return null;
+  await convStore.setOperacionForkPendiente(phone, {
+    nro_viaje: String(nroViaje).trim(),
+    hoja_id: hojaId || null,
+    chofer_nombre: choferNombre || null,
+    chofer_telefono: choferTelefono || null,
+    es_encargado: Boolean(esEncargado),
+    fase: "tipo",
+    moneda: null,
+    tipo_cambio: null,
+  });
+  const msg = mensajeForkRemitoGastos({ chofer: choferNombre, viaje: nroViaje });
+  await enviar(phone, msg, { nombre });
+  log?.info?.({ nroViaje, esEncargado }, "Operación: fork REMITO/GASTOS");
+  return { flow: "operacion_fork", mensaje: msg, message: msg, nro_viaje: nroViaje };
+}
+
+export async function continuarForkRemitoGastos({
+  telefono,
+  texto,
+  nombre,
+  log,
+} = {}) {
+  const phone = sanitizePhone(telefono);
+  const pending = phone ? await convStore.getOperacionForkPendiente(phone) : null;
+  if (!phone || !pending?.nro_viaje) return null;
+  const t = String(texto ?? "").trim();
+
+  if (pending.fase === "tipo" || !pending.fase) {
+    const tipo = interpretarTipoOperacion(t);
+    if (!tipo) {
+      const msg = mensajeForkRemitoGastos({
+        chofer: pending.chofer_nombre,
+        viaje: pending.nro_viaje,
+      });
+      await enviar(phone, msg, { nombre });
+      return { flow: "operacion_fork", mensaje: msg, message: msg };
+    }
+    if (tipo === "remito") {
+      await convStore.setOperacionForkPendiente(phone, null);
+      await convStore.clearEsperandoComprobantesRendicion(phone).catch(() => {});
+      await convStore.setDocumentoTipoPreferido(phone, "remito").catch(() => {});
+      const msg = mensajePedirFotoRemitoOperacion();
+      await enviar(phone, msg, { nombre });
+      return { flow: "operacion_remito_pedir_foto", mensaje: msg, message: msg, pasarARemito: true };
+    }
+    if (pending.es_encargado) {
+      pending.tipo = "gastos";
+      pending.fase = "moneda";
+      await convStore.setOperacionForkPendiente(phone, pending);
+      const msg = mensajePedirMoneda();
+      await enviar(phone, msg, { nombre });
+      return { flow: "operacion_moneda", mensaje: msg, message: msg };
+    }
+    await convStore.setOperacionForkPendiente(phone, null);
+    await convStore.setEsperandoComprobantesRendicion(phone, true, {
+      nroViajeDelfos: pending.nro_viaje,
+      hojaRutaId: pending.hoja_id || null,
+    });
+    const msg =
+      `Ok ✅ Viaje *${pending.nro_viaje}* activo para *gastos*.\n\n` +
+      `Mandá las fotos de los tickets. Cuando termines, escribí *listo*.`;
+    await enviar(phone, msg, { nombre });
+    return { flow: "operacion_gastos_foto", mensaje: msg, message: msg };
+  }
+
+  if (pending.fase === "moneda") {
+    const mon = interpretarMoneda(t);
+    if (!mon) {
+      const msg = mensajePedirMoneda();
+      await enviar(phone, msg, { nombre });
+      return { flow: "operacion_moneda", mensaje: msg, message: msg };
+    }
+    pending.moneda = mon;
+    if (mon === "CLP") {
+      pending.fase = "tipo_cambio";
+      await convStore.setOperacionForkPendiente(phone, pending);
+      const msg = mensajePedirTipoCambio({
+        chofer: pending.chofer_nombre,
+        viaje: pending.nro_viaje,
+      });
+      await enviar(phone, msg, { nombre });
+      return { flow: "operacion_tipo_cambio", mensaje: msg, message: msg };
+    }
+    await convStore.setOperacionForkPendiente(phone, null);
+    await convStore.setRendicionEncargadoPendiente(phone, {
+      fase: "foto",
+      nro_viaje: pending.nro_viaje,
+      chofer_nombre: pending.chofer_nombre,
+      chofer_telefono: pending.chofer_telefono || null,
+      imagen_url: null,
+      boletas_cargadas: 0,
+      moneda: "ARS",
+      tipo_cambio: null,
+      tipo: "gastos",
+    });
+    const msg = `Dale, ahora mandame la *foto del ticket* para imputarlo a *${pending.chofer_nombre || "el chofer"}* · viaje *${pending.nro_viaje}*.`;
+    await enviar(phone, msg, { nombre });
+    return { flow: "operacion_foto", mensaje: msg, message: msg };
+  }
+
+  if (pending.fase === "tipo_cambio") {
+    const tc = extraerTipoCambio(t);
+    if (!tc) {
+      const msg = mensajePedirTipoCambio({
+        chofer: pending.chofer_nombre,
+        viaje: pending.nro_viaje,
+      });
+      await enviar(phone, msg, { nombre });
+      return { flow: "operacion_tipo_cambio", mensaje: msg, message: msg };
+    }
+    await convStore.setOperacionForkPendiente(phone, null);
+    await convStore.setRendicionEncargadoPendiente(phone, {
+      fase: "foto",
+      nro_viaje: pending.nro_viaje,
+      chofer_nombre: pending.chofer_nombre,
+      chofer_telefono: pending.chofer_telefono || null,
+      imagen_url: null,
+      boletas_cargadas: 0,
+      moneda: "CLP",
+      tipo_cambio: tc,
+      tipo: "gastos",
+    });
+    const aviso = mensajeTipoCambioListo(tc);
+    const foto = `Dale, ahora mandame la *foto del ticket* para imputarlo a *${pending.chofer_nombre || "el chofer"}* · viaje *${pending.nro_viaje}*.`;
+    const msg = `${aviso}\n${foto}`;
+    await enviar(phone, msg, { nombre });
+    return { flow: "operacion_foto", mensaje: msg, message: msg };
+  }
+
+  return null;
 }
 
 async function crearGastoDesdeInterp({
@@ -508,9 +663,9 @@ const ENCARGADO_MAX_BOLETAS = 10;
 function mensajeEncargadoInicio() {
   return (
     `Esta línea es de *administración*: el gasto no queda a tu nombre.\n\n` +
-    `Mandame la *foto del ticket* (si no la mandaste) y el *nº de viaje* y el *nombre del chofer*.\n` +
-    `Podés cargar *hasta ${ENCARGADO_MAX_BOLETAS} boletas* seguidas, de a una.\n` +
-    `No le avisamos al chofer.`
+    `Mandame el *nº de viaje* (ej. PL-003515) o la foto de la *hoja de ruta*.\n` +
+    `Después te pregunto si es *REMITO* o *GASTOS*.\n` +
+    `Podés cargar *hasta ${ENCARGADO_MAX_BOLETAS} boletas* seguidas. No le avisamos al chofer.`
   );
 }
 
@@ -548,7 +703,8 @@ function mensajeEncargadoOtraBoleta({ nroEnLote, max, chofer, viaje }) {
   return (
     `¿Hay *otra boleta* para *${chofer || "este chofer"}* · viaje *${viaje || "—"}*?\n` +
     `Vas *${nroEnLote}* de hasta *${max}*.\n\n` +
-    `Respondé *sí* / mandá la *foto*, o *no* / *cerramos* para terminar.`
+    `Respondé *sí* / mandá la *foto*, o *no* / *cerramos* para terminar.` +
+    ` Si desea cargar gastos en pesos chilenos escriba *CLP*.`
   );
 }
 
@@ -632,8 +788,45 @@ export async function procesarCargaEncargadoRendicion({
 
   const pareceCancelar = /^(cancel|cancelá|cancelar|olvidate)$/i.test(t);
 
-  // Después de cada boleta: ¿otra o cerramos?
+  // Después de cada boleta: ¿otra, CLP o cerramos?
+  if (pending.fase === "pedir_tc") {
+    const tc = extraerTipoCambio(t);
+    if (!tc) {
+      const msg = mensajePedirTipoCambio({
+        chofer: pending.chofer_nombre,
+        viaje: pending.nro_viaje,
+      });
+      await convStore.setRendicionEncargadoPendiente(phone, pending);
+      await enviar(phone, msg, { nombre });
+      return { flow: "rendicion_encargado_tipo_cambio", mensaje: msg, message: msg };
+    }
+    pending.moneda = "CLP";
+    pending.tipo_cambio = tc;
+    pending.fase = "mas";
+    await convStore.setRendicionEncargadoPendiente(phone, pending);
+    const aviso = mensajeTipoCambioListo(tc);
+    const pregunta = mensajeEncargadoOtraBoleta({
+      nroEnLote: pending.boletas_cargadas,
+      max: ENCARGADO_MAX_BOLETAS,
+      chofer: pending.chofer_nombre,
+      viaje: pending.nro_viaje,
+    });
+    const msg = `${aviso}\n\n${pregunta}`;
+    await enviar(phone, msg, { nombre });
+    return { flow: "rendicion_encargado_mas", mensaje: msg, message: msg };
+  }
+
   if (pending.fase === "mas") {
+    if (interpretarMoneda(t) === "CLP" && !(imageBuffer?.length || imagenUrl)) {
+      pending.fase = "pedir_tc";
+      await convStore.setRendicionEncargadoPendiente(phone, pending);
+      const msg = mensajePedirTipoCambio({
+        chofer: pending.chofer_nombre,
+        viaje: pending.nro_viaje,
+      });
+      await enviar(phone, msg, { nombre });
+      return { flow: "rendicion_encargado_tipo_cambio", mensaje: msg, message: msg };
+    }
     if (pareceCancelar || pareceCerrarLote(t)) {
       const nro = Number(pending.boletas_cargadas) || 0;
       await convStore.setRendicionEncargadoPendiente(phone, null);
@@ -666,6 +859,20 @@ export async function procesarCargaEncargadoRendicion({
 
   if (imageBuffer?.length || imagenUrl) {
     pending.imagen_url = await persistirFotoEncargado({ imageBuffer, mime, imagenUrl });
+    if (!pending.nro_viaje && imageBuffer?.length) {
+      try {
+        const { ocrDocumento } = await import("../../../lib/document-ai.mjs");
+        const ocr = await ocrDocumento(imageBuffer, "admin-hoja.jpg");
+        const ocrTxt = String(ocr?.texto || "");
+        if (pareceDocumentoHojaRuta(ocrTxt)) {
+          const nroHoja = extraerNumeroViajeHoja(ocrTxt);
+          if (nroHoja) pending.nro_viaje = nroHoja;
+          pending.imagen_url = null;
+        }
+      } catch (err) {
+        log?.warn?.({ err: err.message }, "Encargado: OCR hoja falló");
+      }
+    }
   }
 
   if (pareceCancelar || (pareceCerrarLote(t) && !(imageBuffer?.length || imagenUrl))) {
@@ -685,15 +892,15 @@ export async function procesarCargaEncargadoRendicion({
   }
 
   if (!pending.nro_viaje) {
-    const nro = t.replace(/[^\d]/g, "");
-    if (nro.length >= 3 && !imageBuffer) {
+    const nro = parseAsignacionViaje(t) || extraerNumeroViajeHoja(t);
+    if (nro && !imageBuffer) {
       pending.nro_viaje = nro;
     } else if (!pending.imagen_url) {
       const msg = mensajeEncargadoInicio();
       await convStore.setRendicionEncargadoPendiente(phone, pending);
       await enviar(phone, msg, { nombre });
       return { flow: "rendicion_encargado_inicio", mensaje: msg, message: msg };
-    } else if (!nro || nro.length < 3) {
+    } else if (!nro) {
       pending.fase = "viaje";
       await convStore.setRendicionEncargadoPendiente(phone, pending);
       const msg = mensajeEncargadoPedirViaje();
@@ -710,7 +917,15 @@ export async function procesarCargaEncargadoRendicion({
     if (match) {
       pending.chofer_nombre = match.nombre;
       pending.chofer_telefono = match.telefono || match.documento || null;
-    } else if (t && t.length >= 3 && !/^\d+$/.test(t) && pending.nro_viaje && t.replace(/[^\d]/g, "") !== pending.nro_viaje) {
+    } else if (
+      t &&
+      t.length >= 3 &&
+      !/^\d+$/.test(t) &&
+      pending.nro_viaje &&
+      t.replace(/[^\d]/g, "") !== String(pending.nro_viaje).replace(/[^\d]/g, "") &&
+      !interpretarTipoOperacion(t) &&
+      !interpretarMoneda(t)
+    ) {
       pending.chofer_nombre = t;
     } else {
       pending.fase = "chofer";
@@ -719,6 +934,25 @@ export async function procesarCargaEncargadoRendicion({
       await enviar(phone, msg, { nombre });
       return { flow: "rendicion_encargado_chofer", mensaje: msg, message: msg };
     }
+  }
+
+  if (
+    pending.nro_viaje &&
+    pending.chofer_nombre &&
+    !pending.tipo &&
+    !pending.imagen_url &&
+    !(Number(pending.boletas_cargadas) > 0)
+  ) {
+    await convStore.setRendicionEncargadoPendiente(phone, null);
+    return abrirForkRemitoGastos({
+      telefono: phone,
+      nombre,
+      nroViaje: pending.nro_viaje,
+      choferNombre: pending.chofer_nombre,
+      choferTelefono: pending.chofer_telefono,
+      esEncargado: true,
+      log,
+    });
   }
 
   if (!pending.imagen_url) {
@@ -751,6 +985,19 @@ export async function procesarCargaEncargadoRendicion({
         ocrTexto,
         log,
       })) || {};
+  }
+
+  if (pending.moneda === "CLP" && pending.tipo_cambio) {
+    const origen = interp.monto_origen ?? interp.monto;
+    if (origen != null && Number.isFinite(Number(origen))) {
+      interp.moneda_origen = "CLP";
+      interp.monto_origen = Number(origen);
+      interp.tc_clp_ars = pending.tipo_cambio;
+      interp.tc_fuente = "manual";
+      interp.tc_fecha = new Date().toISOString();
+      interp.monto = convertirClpAArs(origen, pending.tipo_cambio);
+      interp.moneda = "ARS";
+    }
   }
 
   const gasto = await rendicionStore.crearGasto({
