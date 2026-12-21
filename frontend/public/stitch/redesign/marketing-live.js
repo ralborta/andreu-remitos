@@ -2830,13 +2830,13 @@
   }
 
   function shortHeadline(p) {
-    if (p && p.headline) return clipText(p.headline, 46);
+    if (p && p.headline) return clipText(p.headline, 34);
     var title = String((p && p.title) || "TransitOne")
       .replace(/[¡!]/g, "")
       .trim();
     var words = title.split(/\s+/).filter(Boolean);
-    if (words.length > 7) title = words.slice(0, 7).join(" ");
-    return clipText(title, 46);
+    if (words.length > 5) title = words.slice(0, 5).join(" ");
+    return clipText(title, 34);
   }
 
   function pieceVisual(p) {
