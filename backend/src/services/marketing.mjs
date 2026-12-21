@@ -149,7 +149,7 @@ export async function getOverview() {
     workspaceName: workspaceName(),
     product: "Cleexs Marketing",
     tagline:
-      "Detectamos oportunidades, creamos tus campañas, las publicamos y medimos si funcionaron.",
+      "Detectamos oportunidades, creamos campañas y medimos resultados.",
     sendingEnabled: false,
     sendingNote: SENDING_NOTE,
     agents: MKT_AGENTS,

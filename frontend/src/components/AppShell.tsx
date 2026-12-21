@@ -35,8 +35,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (stitchFullBleed) {
     const screen = stitchRedesignFor(pathname);
     if (screen) {
-      // Persistent StitchFrame at layout level (never unmounts)
-      return <StitchFrame src={screen.src} title={`${screen.title} — Stitch`} />;
+      // Persistent StitchFrame at layout level (never unmounts).
+      // En Marketing no anexamos "— Stitch": el title nativo del iframe
+      // tapaba la barra de pestañas al hacer hover.
+      const iframeTitle = pathname.startsWith("/marketing")
+        ? screen.title
+        : `${screen.title} — Stitch`;
+      return <StitchFrame src={screen.src} title={iframeTitle} />;
     }
     return <>{children}</>;
   }

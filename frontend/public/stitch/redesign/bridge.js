@@ -663,13 +663,18 @@
       }
       marketing.style.display = "";
       marketing.className =
-        "flex items-center gap-1 overflow-x-auto py-2 px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-200 text-xs";
+        "flex items-center gap-1.5 overflow-x-auto py-2 px-4 sm:px-6 lg:px-8 bg-[#f8fafc] border-b border-slate-200 text-xs";
       marketing.innerHTML =
-        '<span class="font-extrabold uppercase tracking-wider text-[10px] text-slate-400 mr-2 shrink-0">MARKETING</span>' +
+        '<span class="font-extrabold uppercase tracking-wider text-[10px] text-slate-400 mr-1.5 shrink-0">MARKETING</span>' +
         MARKETING_LINKS.map(function (item) {
           return linkHtml(item, isMarketingActive(item.href, path), true);
         }).join("");
       marketing.querySelectorAll("a").forEach(bind);
+      // Evita tooltips nativos del iframe/host que tapan los tabs.
+      marketing.removeAttribute("title");
+      marketing.querySelectorAll("a").forEach(function (a) {
+        a.removeAttribute("title");
+      });
       parkAfter(marketing, agents || chrome);
     } else if (marketing) {
       marketing.style.display = "none";
