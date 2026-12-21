@@ -154,8 +154,8 @@
 
   global.SolDeskChatLocal["marketing-difusion"] = handler("marketing-difusion", "Menciones / difusión", function () {
     return api("/api/marketing/difusion").then(function (data) {
-      var rows = asArr(data, "items");
-      return "Menciones: " + (rows.length || (data && data.total) || 0) + " registradas.";
+      var rows = asArr(data, "opportunities");
+      return "Menciones: " + rows.length + " medios. Pedime un concepto y un criterio en la pantalla y armo las propuestas.";
     });
   });
 

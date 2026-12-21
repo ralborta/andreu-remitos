@@ -134,7 +134,7 @@
   }
 
   function bind(el) {
-    if ((el.id && el.id.indexOf("sol-trk-") === 0) || el.hasAttribute("data-act") || el.hasAttribute("data-go") || el.hasAttribute("data-page") || el.hasAttribute("data-page-next") || el.hasAttribute("data-tone") || el.hasAttribute("data-tracking-center") || el.hasAttribute("data-tracking-zoom") || el.hasAttribute("data-mkt-camp-from-opp") || el.hasAttribute("data-mkt-camp-status") || el.hasAttribute("data-mkt-gen-email") || el.hasAttribute("data-mkt-del-camp") || el.hasAttribute("data-mkt-del-cat") || el.hasAttribute("data-mkt-see-camp") || el.hasAttribute("data-mkt-weak-camp") || el.closest("[data-trip], [data-sol-desk-chat], #sol-inc-body, #sol-inc-tabs, #sol-inc-paginacion, #mkt-propose, #mkt-catalog, #mkt-campaign, #mkt-offer, #mkt-piece, #mkt-reply, #mkt-rankear")) return;
+    if ((el.id && el.id.indexOf("sol-trk-") === 0) || el.hasAttribute("data-act") || el.hasAttribute("data-go") || el.hasAttribute("data-page") || el.hasAttribute("data-page-next") || el.hasAttribute("data-tone") || el.hasAttribute("data-tracking-center") || el.hasAttribute("data-tracking-zoom") || el.hasAttribute("data-mkt-camp-from-opp") || el.hasAttribute("data-mkt-camp-status") || el.hasAttribute("data-mkt-gen-email") || el.hasAttribute("data-mkt-del-camp") || el.hasAttribute("data-mkt-del-cat") || el.hasAttribute("data-mkt-see-camp") || el.hasAttribute("data-mkt-weak-camp") || el.closest("[data-trip], [data-sol-desk-chat], #sol-inc-body, #sol-inc-tabs, #sol-inc-paginacion, #mkt-propose, #mkt-catalog, #mkt-campaign, #mkt-offer, #mkt-piece, #mkt-reply, #mkt-rankear, #mkt-menciones")) return;
     var href = routeFor(el);
     if (!href) return;
     if (el.tagName === "A") {

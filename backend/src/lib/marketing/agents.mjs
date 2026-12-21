@@ -585,3 +585,66 @@ export function buildVisibilityBrief(input) {
     source: "agent",
   };
 }
+
+/**
+ * Menciones pide concepto y criterio.
+ * Arma la propuesta de contacto para un medio, blog o directorio.
+ */
+export function buildMentionPitch(input) {
+  const concept = String(input.concept || "").trim();
+  const criteriaNotes = String(input.criteria || "").trim();
+  const audience =
+    String(input.audience || "").trim() ||
+    "Editores, partners y directorios del sector";
+  const opportunity = input.opportunity || {};
+  const conv = opportunity.conversation || {};
+  const outlet = conv.title || opportunity.title || conv.domain || "el medio";
+  const topic = conv.topic || opportunity.topic || "logística";
+  const workspaceName = input.workspaceName || "el equipo";
+  const product = input.product || null;
+
+  const criterionSummary = [
+    `Público: ${audience}`,
+    `Medio: ${outlet}`,
+    `Tema: ${topic}`,
+    product ? `Servicio: ${product.name}` : null,
+    criteriaNotes ? `Criterio: ${criteriaNotes}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const body = [
+    `Hola, equipo de ${outlet}:`,
+    "",
+    `Les escribimos desde ${workspaceName}. ${concept}`,
+    "",
+    product
+      ? `${product.name}: ${product.description}`
+      : "Trabajamos distribución urbana, tracking y torre de control para operaciones logísticas.",
+    "",
+    `Creemos que puede servirles para una nota o ficha sobre ${topic}.`,
+    criteriaNotes ? `Criterio de esta propuesta: ${criteriaNotes}` : "",
+    "",
+    "Si les interesa, respondan este mensaje y les mandamos datos concretos, sin cifras inventadas.",
+    "",
+    `— ${workspaceName}`,
+  ]
+    .filter((line) => line !== "")
+    .join("\n");
+
+  return {
+    subject: `Propuesta para ${outlet}: ${concept.slice(0, 72)}`,
+    body,
+    concept,
+    criteria: {
+      audience,
+      notes: criteriaNotes || null,
+      outlet,
+      topic,
+    },
+    criterionSummary,
+    rationale: `El agente armó la propuesta para ${outlet} con el concepto y el criterio pedidos.`,
+    source: "agent",
+    status: "draft",
+  };
+}

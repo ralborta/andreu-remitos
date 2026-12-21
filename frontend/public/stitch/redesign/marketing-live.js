@@ -196,6 +196,9 @@
     candidate: "Candidata",
     recommended: "Recomendada",
     ready: "Listo",
+    review: "En revisión",
+    new: "Nuevo",
+    running: "En curso",
     servicio: "Servicio",
     producto: "Producto",
   };
@@ -2657,65 +2660,164 @@
   }
 
   /* ─── Difusión ─── */
+  var mentionFlash = null;
+
+  function refreshDifusion(flash) {
+    if (flash) mentionFlash = flash;
+    return api("/api/marketing/difusion")
+      .then(function (data) {
+        mount(renderDifusion(data), wireDifusion);
+        var targetId = mentionFlash && mentionFlash.opportunityId;
+        if (targetId) {
+          var card = document.querySelector('[data-mkt-mention-card="' + targetId + '"]');
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      })
+      .catch(function (err) {
+        toast((err && err.message) || "No se pudo actualizar Menciones.", "err");
+        throw err;
+      });
+  }
+
+  function mentionConceptFromForm(root) {
+    var form = root.querySelector("#mkt-menciones");
+    if (!form) return {};
+    var fd = new FormData(form);
+    return {
+      concept: String(fd.get("concept") || "").trim(),
+      criteria: String(fd.get("criteria") || "").trim() || undefined,
+      audience: String(fd.get("audience") || "").trim() || undefined,
+      catalogItemId: String(fd.get("catalogItemId") || "").trim() || undefined,
+    };
+  }
+
   function renderDifusion(data) {
     var opps = data.opportunities || [];
     var runs = data.runs || [];
+    var catalog = data.catalog || [];
+    var latest = runs.find(function (r) { return r.concept; }) || runs[0] || null;
+    var drafts = opps.reduce(function (n, o) {
+      return n + ((o.drafts || []).filter(function (d) { return d.status === "draft"; }).length);
+    }, 0);
+
+    var flashHtml = "";
+    if (mentionFlash && mentionFlash.text) {
+      flashHtml =
+        '<div class="rounded-2xl border px-4 py-3 text-[13px] font-semibold ' +
+        (mentionFlash.tone === "err"
+          ? "border-rose-200 bg-rose-50 text-rose-800"
+          : "border-emerald-200 bg-emerald-50 text-emerald-800") +
+        '">' +
+        esc(mentionFlash.text) +
+        "</div>";
+    }
+
+    var catOpts = catalog
+      .map(function (c) {
+        return '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>";
+      })
+      .join("");
 
     var media = opps.length
       ? opps
           .map(function (o) {
             var conv = o.conversation || {};
-            var title =
-              o.title ||
-              conv.title ||
-              o.outlet ||
-              o.name ||
-              conv.domain ||
-              o.domain ||
-              "Medio";
-            var topic = o.type || o.channel || o.category || conv.topic || "";
-            var url = o.url || conv.url || "";
+            var title = o.title || conv.title || conv.domain || "Medio";
+            var topic = conv.topic || o.topic || "";
+            var url = conv.url || o.url || "";
             var domain = conv.domain || o.domain || "";
+            var last = o.lastPitch || ((o.drafts || [])[0] || null);
+            var highlight =
+              mentionFlash && mentionFlash.opportunityId === o.id
+                ? " ring-2 ring-emerald-400 border-emerald-300"
+                : "";
+            var draftActions = "";
+            if (last && last.id && last.status === "draft") {
+              draftActions =
+                '<button type="button" data-act="1" data-mkt-mention-draft="' +
+                esc(o.id) +
+                '" data-draft="' +
+                esc(last.id) +
+                '" data-status="approved" class="' +
+                BTN_PRIMARY +
+                '">Aprobar propuesta</button>' +
+                '<button type="button" data-act="1" data-mkt-mention-draft="' +
+                esc(o.id) +
+                '" data-draft="' +
+                esc(last.id) +
+                '" data-status="discarded" class="' +
+                BTN_SECONDARY +
+                '">Descartar</button>';
+            }
             return (
-              '<div class="flex flex-wrap items-start justify-between gap-2 py-3 border-b border-slate-100 last:border-0">' +
-              "<div>" +
-              '<div class="text-[13px] font-semibold text-slate-900">' +
+              '<article data-mkt-mention-card="' +
+              esc(o.id) +
+              '" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3' +
+              highlight +
+              '">' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+              '<h3 class="text-[15px] font-bold text-slate-900">' +
               esc(title) +
+              "</h3>" +
+              badge(o.editorialStatus || o.status || "new") +
               "</div>" +
-              '<div class="mt-1 text-[11px] text-slate-500">' +
+              '<p class="mt-1 text-[12px] text-slate-500">' +
               esc(topic) +
               (domain ? " · " + esc(domain) : "") +
-              (url ? " · " + esc(url) : "") +
-              (o.opportunityScore != null
-                ? " · score " + esc(String(o.opportunityScore))
+              (o.opportunityScore != null ? " · score " + esc(String(o.opportunityScore)) : "") +
+              "</p>" +
+              (url
+                ? '<a class="mt-1 inline-block text-[12px] text-blue-600 font-semibold" href="' +
+                  esc(url) +
+                  '" target="_blank" rel="noopener">Ver medio</a>'
                 : "") +
               "</div>" +
-              (o.pitch || o.notes
-                ? '<p class="mt-1 text-[12px] text-slate-600">' +
-                  esc(o.pitch || o.notes) +
-                  "</p>"
+              '<button type="button" data-act="1" data-mkt-mention-pitch="' +
+              esc(o.id) +
+              '" class="' +
+              BTN_PRIMARY +
+              ' shrink-0">Generar propuesta</button></div>' +
+              (last && (last.concept || last.criterionSummary)
+                ? '<div class="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Concepto</div><p class="mt-1 text-[13px] text-slate-800">' +
+                  esc(last.concept || "") +
+                  "</p></div>" +
+                  '<div class="rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-blue-700">Criterio</div><p class="mt-1 text-[13px] text-slate-800">' +
+                  esc(last.criterionSummary || "") +
+                  "</p></div>"
                 : "") +
-              "</div>" +
-              badge(o.editorialStatus || o.status || "idea") +
-              "</div>"
+              (last && last.body
+                ? '<pre class="whitespace-pre-wrap text-[13px] leading-6 text-slate-700 bg-slate-50 border border-slate-100 rounded-xl p-4 max-h-56 overflow-auto">' +
+                  esc(last.body) +
+                  "</pre>"
+                : '<p class="text-[12px] text-slate-500">Todavía no hay una propuesta del agente para este medio.</p>') +
+              (draftActions ? '<div class="flex flex-wrap gap-2">' + draftActions + "</div>" : "") +
+              "</article>"
             );
           })
           .join("")
-      : emptyState("Sin oportunidades de difusión.");
+      : emptyState("Sin medios detectados.");
 
     var runsHtml = runs.length
       ? runs
           .map(function (r) {
             return (
-              '<div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-[12px]">' +
-              "<span>" +
+              '<article class="rounded-2xl border border-slate-200 bg-white p-4">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+              "<div>" +
               badge(r.status) +
-              ' <span class="text-slate-600 ml-2">' +
-              esc(String(r.opportunityCount ?? 0)) +
-              " oportunidades</span></span>" +
-              '<span class="text-slate-500">' +
+              '<span class="ml-2 text-[13px] font-semibold text-slate-900">' +
+              esc(r.concept || "Corrida de menciones") +
+              "</span></div>" +
+              '<span class="text-[12px] text-slate-500">' +
               esc(fmtDate(r.createdAt)) +
-              "</span></div>"
+              "</span></div>" +
+              '<p class="mt-2 text-[12px] text-slate-500">' +
+              esc(String(r.opportunityCount ?? 0)) +
+              " medios" +
+              (r.criterionSummary ? " · " + esc(r.criterionSummary) : "") +
+              "</p></article>"
             );
           })
           .join("")
@@ -2726,24 +2828,151 @@
       opsBanner(true, null, data.workspaceName) +
       pageHeader(
         "Menciones",
-        "Medios, blogs y directorios donde posicionar la marca (solo lectura).",
+        "El agente elige medios y arma la propuesta de contacto con un concepto y un criterio.",
         "campaign",
       ) +
-      '<div class="grid grid-cols-2 gap-3">' +
-      statCard("Medios / oportunidades", opps.length) +
-      statCard("Corridas", runs.length) +
+      flashHtml +
+      notice(
+        "Las propuestas quedan en borrador para revisar. El envío al medio se hace cuando el equipo lo aprueba.",
+        "",
+      ) +
+      '<div class="grid sm:grid-cols-3 gap-3">' +
+      statCard("Medios", opps.length, "Directorios, blogs y alianzas") +
+      statCard("Propuestas", drafts, "Borradores para revisar") +
+      statCard("Corridas", runs.length, "Análisis del agente") +
       "</div>" +
-      '<div class="' +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-2">Medios</h2>' +
+      ' border-blue-200 bg-gradient-to-br from-white to-blue-50/40">' +
+      '<div class="flex flex-wrap items-start justify-between gap-3 mb-4">' +
+      "<div>" +
+      '<h2 class="text-[18px] font-bold text-slate-900">Pedirle menciones al agente</h2>' +
+      '<p class="mt-1 text-[13px] text-slate-600">Decile el concepto y el criterio. El agente arma la propuesta para cada medio detectado.</p>' +
+      "</div>" +
+      '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de menciones</span>' +
+      "</div>" +
+      '<form id="mkt-menciones" class="space-y-3.5">' +
+      '<div><label class="' +
+      LABEL +
+      '">Concepto</label><textarea name="concept" class="' +
+      TEXTAREA +
+      '" required minlength="8" placeholder="Ej. Presentar a TransitOne como operador de última milla con tracking para e-commerce"></textarea></div>' +
+      '<div><label class="' +
+      LABEL +
+      '">Criterio</label><textarea name="criteria" class="' +
+      TEXTAREA +
+      '" placeholder="Ej. Tono profesional, sin inventar cifras, y pedir un espacio en el directorio"></textarea></div>' +
+      '<div class="grid sm:grid-cols-2 gap-3">' +
+      '<div><label class="' +
+      LABEL +
+      '">Público</label><input name="audience" class="' +
+      INPUT +
+      '" placeholder="Ej. editores de logística y e-commerce"/></div>' +
+      '<div><label class="' +
+      LABEL +
+      '">Servicio</label><select name="catalogItemId" class="' +
+      SELECT +
+      '"><option value="">Sin servicio puntual</option>' +
+      catOpts +
+      "</select></div>" +
+      "</div>" +
+      '<button type="submit" data-act="1" class="' +
+      BTN_PRIMARY +
+      ' h-10 px-5">' +
+      icon("campaign", 16) +
+      " Generar propuestas</button></form></section>" +
+      (latest && latest.concept
+        ? '<section class="rounded-2xl border border-emerald-200 bg-white p-4"><div class="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Última corrida</div><p class="mt-1 text-[14px] font-semibold text-slate-900">' +
+          esc(latest.concept) +
+          "</p>" +
+          (latest.criterionSummary
+            ? '<p class="mt-1 text-[12px] text-slate-600">' + esc(latest.criterionSummary) + "</p>"
+            : "") +
+          "</section>"
+        : "") +
+      '<section class="space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Medios y propuestas</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Revisá el concepto, el criterio y el texto antes de aprobar.</p></div>' +
       media +
-      "</div>" +
-      '<div class="' +
-      CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-2">Corridas</h2>' +
+      "</section>" +
+      '<section class="space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Corridas</h2></div>' +
       runsHtml +
-      "</div></div>"
+      "</section></div>"
     );
+  }
+
+  function wireDifusion(root) {
+    var form = root.querySelector("#mkt-menciones");
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var brief = mentionConceptFromForm(root);
+        if (!brief.concept || brief.concept.length < 8) {
+          toast("Contá el concepto de la mención.", "err");
+          return;
+        }
+        var btn = form.querySelector('button[type="submit"]');
+        var restore = setBusy(btn, "Generando…");
+        mut(
+          "/api/marketing/difusion",
+          { method: "POST", body: brief },
+          "Propuestas generadas",
+          function (data) {
+            var run = data && data.run;
+            refreshDifusion({
+              tone: "ok",
+              text: run && run.concept ? "Propuestas generadas: " + run.concept : "Propuestas generadas",
+            });
+          },
+        ).then(function (data) {
+          if (!data) restore();
+        });
+      });
+    }
+    root.querySelectorAll("[data-mkt-mention-pitch]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var brief = mentionConceptFromForm(root);
+        if (!brief.concept || brief.concept.length < 8) {
+          toast("Primero completá el concepto del agente.", "err");
+          return;
+        }
+        var restore = setBusy(btn, "Generando…");
+        mut(
+          "/api/marketing/difusion/" +
+            encodeURIComponent(btn.getAttribute("data-mkt-mention-pitch")) +
+            "/pitch",
+          { method: "POST", body: brief },
+          "Propuesta generada",
+          function () {
+            refreshDifusion({
+              tone: "ok",
+              text: "Propuesta generada.",
+              opportunityId: btn.getAttribute("data-mkt-mention-pitch"),
+            });
+          },
+        ).then(function (data) {
+          if (!data) restore();
+        });
+      });
+    });
+    root.querySelectorAll("[data-mkt-mention-draft]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        mut(
+          "/api/marketing/difusion/" +
+            encodeURIComponent(btn.getAttribute("data-mkt-mention-draft")) +
+            "/drafts/" +
+            encodeURIComponent(btn.getAttribute("data-draft")),
+          { method: "PATCH", body: { status: btn.getAttribute("data-status") } },
+          "Propuesta actualizada",
+          function () {
+            refreshDifusion({
+              tone: "ok",
+              text: "Propuesta actualizada.",
+              opportunityId: btn.getAttribute("data-mkt-mention-draft"),
+            });
+          },
+        );
+      });
+    });
   }
 
   /* ─── Resultados ─── */
@@ -2896,11 +3125,7 @@
     }
 
     if (key === "difusion") {
-      api("/api/marketing/difusion")
-        .then(function (data) {
-          mount(renderDifusion(data), null);
-        })
-        .catch(errorMain);
+      refreshDifusion().catch(errorMain);
       return;
     }
 
