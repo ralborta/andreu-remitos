@@ -61,7 +61,9 @@ export function listCapabilities({ agentId } = {}) {
     readOnly: true,
   }));
   if (!agentId) return all;
-  if (agentId === "commander") return all;
+  if (agentId === "commander") {
+    return all.filter((c) => c.domain !== "marketing" && c.agentId !== "marketing" && !String(c.agentId).startsWith("marketing-"));
+  }
   return all.filter((c) => c.agentId === agentId);
 }
 

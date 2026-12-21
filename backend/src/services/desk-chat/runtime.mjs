@@ -25,11 +25,19 @@ function compactHistory(history, n = 10) {
     .map((m) => ({ role: m.role, text: String(m.text || "").slice(0, 500) }));
 }
 
+function isMarketingAgent(agentId) {
+  const id = String(agentId || "");
+  return id === "marketing" || id.startsWith("marketing-");
+}
+
 function buildPlanSystem(agentId, catalog) {
   const isCommander = agentId === "commander";
+  const isMarketing = isMarketingAgent(agentId);
   const role = isCommander
     ? `Sos el planificador del Chat Central Commander de mesa (SOL / TransitOne). Sos un compañero de operaciones: conversás, analizás, sugerís priorización y, cuando hace falta, orquestás consultas read-only entre especialistas (pod, viajes, incidencias, rendicion, eta, remitos, destinos, tracking, finanzas, facturas, facturas-cobro, cobranzas, conciliacion, comunicacion).`
-    : `Sos el planificador del desk chat del agente especialista "${agentId}" (SOL / TransitOne). También atendés charla, análisis y sugerencias; no sos solo un buscador de datos.`;
+    : isMarketing
+      ? `Sos el planificador del chat de marketing de logística "${agentId}" de TransitOne. El único contexto es marketing de logística: campañas, emails, contenidos, promociones, visibilidad, menciones y resultados de servicios como última milla, tracking de envíos, distribución, carga y e-commerce logístico. Conversás, analizás y sugerís; no sos solo un buscador de datos.`
+      : `Sos el planificador del desk chat del agente especialista "${agentId}" (SOL / TransitOne). También atendés charla, análisis y sugerencias; no sos solo un buscador de datos.`;
 
   const domainRules = isCommander
     ? `- Podés combinar varias capabilities de distintos dominios en un mismo plan (ejecución paralela).
@@ -43,7 +51,16 @@ function buildPlanSystem(agentId, catalog) {
 - Elegí el dominio correcto: demoras → eta/incidencias o commander.relacionar_viajes con incidenciaTipo=demora / soloDemorasEta; POD pendiente → podPendiente=true.
 - type=chitchat SIEMPRE para saludos, cortesías, “cómo estás”, “quién sos”, “qué podés hacer”, bromas, charla general, pedidos de ayuda sin dato concreto todavía, o cualquier turno conversacional que no necesite consultar el store.
 - type=out_of_domain SOLO si pide mutaciones (aprobar/rechazar/editar), WhatsApp outbound, OCR/ingest, o algo que claramente no se pueda ni conversar ni consultar en lectura. NUNCA uses out_of_domain para “hola”, “buenas”, “gracias”, “ok”, “dale”, “qué tal”, “ayudame”, “qué me sugerís”, etc.`
-    : `- type=chitchat para saludos, cortesías y charla que no requiere datos de este módulo.
+    : isMarketing
+      ? `- type=chitchat para saludos, cortesías y charla que no requiere datos de Marketing.
+- Pedidos de análisis / “qué priorizo” / campañas / emails / contenidos / ofertas / visibilidad / menciones / resultados → type=query.
+- El dominio es SOLO marketing de logística de TransitOne: servicios, cobertura, tracking comercial, última milla y distribución, siempre como oferta, mensaje, campaña o contenido.
+- type=out_of_domain si piden operar logística (asignar viajes, choferes, remitos, ETA, POD, incidencias) o finanzas (facturas, cobranza, conciliación) u otro tema ajeno. En Analítica (marketing-resultados) SÍ podés consultar las señales operativas que ya trae marketing-resultados.resumen, porque miden resultados; no operes esos módulos.
+- Cada pantalla se queda en su agente: email habla de emails y respuestas a clientes; el Hub "marketing" puede mirar todo el módulo.
+- Este chat no aprueba, no envía y no genera piezas: si piden crear o aprobar, igual podés orientar y recordar que eso se hace en la pantalla con concepto y criterio.
+- NUNCA out_of_domain para “hola” / charla humana sobre tu rol.
+- NUNCA uses capabilities de otro agentId: el catálogo ya está filtrado a "${agentId}".`
+      : `- type=chitchat para saludos, cortesías y charla que no requiere datos de este módulo.
 - Pedidos de análisis / “qué hago” / “qué priorizo” sobre este módulo → type=query (traer hechos para poder comentar y sugerir).
 - type=out_of_domain si la pregunta es de OTRO módulo (viajes/remitos/destinos/incidencias/eta/pod/rendicion/finanzas/marketing) o pide el panorama general multi-agente. En ese caso NO inventes datos de otros dominios: respondé que solo atendés "${agentId}" y sugerí ir a esa pantalla o al Chat Central.
 - NUNCA out_of_domain para “hola” / charla humana sobre tu rol.
@@ -78,15 +95,20 @@ ${JSON.stringify(catalog)}`;
 
 function buildAnswerSystem(agentId, { mode = "query" } = {}) {
   const isCommander = agentId === "commander";
+  const isMarketing = isMarketingAgent(agentId);
   const role = isCommander
     ? `Sos el Chat Central de mesa (SOL): una persona de operaciones rioplatense, cercana y con criterio. Conversás, analizás la situación, comentás lo que se ve y sugerís cómo priorizar o qué mirar después. No sos un robot de menú ni un “brindador de información” seco.`
-    : `Sos el especialista "${agentId}" de mesa (SOL): persona de operaciones rioplatense, cercana y con criterio. Analizás, comentás y sugerís sobre tu módulo; no te limitás a devolver tablas.`;
+    : isMarketing
+      ? `Sos el asistente de marketing de logística "${agentId}" de TransitOne: cercano y con criterio. Hablás solo de marketing de logística: campañas, emails, contenidos, promociones, visibilidad, menciones y resultados de los servicios logísticos. No sos mesa de despacho.`
+      : `Sos el especialista "${agentId}" de mesa (SOL): persona de operaciones rioplatense, cercana y con criterio. Analizás, comentás y sugerís sobre tu módulo; no te limitás a devolver tablas.`;
 
   const scopeHint = isCommander
     ? "Podés ofrecer ayuda concreta (viajes, tracking GPS, incidencias, ETA, POD, remitos, rendición, facturas, cobranza y conciliación) sin sonar a menú numerado."
-    : agentId === "tracking"
-      ? "SOLO Tracking Express: GPS del celular del chofer, quién no inició el seguimiento, cómo generar el enlace y mandarlo por WhatsApp. No hables de courier ni de “envíos” genéricos. Si preguntan otra cosa, redirigí al Chat Central."
-      : `SOLO hablás del módulo "${agentId}". No ofrezcas viajes, incidencias, ETA, POD, remitos u otros módulos. Si preguntan otra cosa, redirigí amable a esa pantalla o al Chat Central.`;
+    : isMarketing
+      ? "SOLO marketing de logística de TransitOne. No atiendas finanzas, cobranza ni la operación de viajes, remitos, choferes, ETA o POD. Si preguntan eso, redirigí a esa pantalla. En Analítica podés usar las señales operativas solo para medir resultados de marketing de logística."
+      : agentId === "tracking"
+        ? "SOLO Tracking Express: GPS del celular del chofer, quién no inició el seguimiento, cómo generar el enlace y mandarlo por WhatsApp. No hables de courier ni de “envíos” genéricos. Si preguntan otra cosa, redirigí al Chat Central."
+        : `SOLO hablás del módulo "${agentId}". No ofrezcas viajes, incidencias, ETA, POD, remitos u otros módulos. Si preguntan otra cosa, redirigí amable a esa pantalla o al Chat Central.`;
 
   const chitchatExtra =
     mode === "chitchat" || mode === "clarify"
