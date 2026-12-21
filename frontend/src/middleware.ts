@@ -9,6 +9,7 @@ const PUBLIC_PREFIXES = [
   "/conexion-prueba",
   "/vincular-wa",
   "/manual-chofer.html",
+  "/manual-chofer.pdf",
 ];
 
 /** Hosts que solo sirven la pantalla de conexión de prueba (URL neutra para compartir). */
@@ -28,7 +29,7 @@ export function middleware(request: NextRequest) {
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
-    pathname.match(/\.(svg|png|jpg|jpeg|webp|ico)$/)
+    pathname.match(/\.(svg|png|jpg|jpeg|webp|ico|pdf)$/)
   ) {
     return NextResponse.next();
   }

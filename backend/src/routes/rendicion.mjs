@@ -34,7 +34,9 @@ import {
 } from "../../../lib/rendicion-periodo.mjs";
 import {
   listPeriodosCerrados,
+  listViajesCerrados,
   cerrarPeriodo,
+  cerrarViaje,
 } from "../db/rendicion-periodo-store.mjs";
 
 function mapGasto(row) {
@@ -163,7 +165,18 @@ export default async function rendicionRoutes(fastify) {
   /** Anticipo (hoja) vs boletas por Nº viaje Delfos — antes de /:id */
   fastify.get("/por-viaje", async (request) => {
     const limit = request.query?.limit ? parseInt(request.query.limit, 10) : 100;
-    return resumenAnticipoPorViaje({ limit });
+    const rows = await resumenAnticipoPorViaje({ limit });
+    const viajesCerrados = await listViajesCerrados();
+    const set = new Set(viajesCerrados.map((v) => String(v.nro_viaje || "").trim()));
+    const puedeCerrar = puedeCerrarPeriodoRendicion(request.user);
+    return rows.map((r) => {
+      const nro = String(r.nroViajeDelfos || "").trim();
+      return {
+        ...r,
+        cerrado: set.has(nro),
+        puedeCerrar: puedeCerrar && !set.has(nro),
+      };
+    });
   });
 
   fastify.get("/", async (request) => {
@@ -212,16 +225,18 @@ export default async function rendicionRoutes(fastify) {
   fastify.get("/periodo", async (request) => {
     const actual = periodoActual21a20();
     const cerrados = await listPeriodosCerrados();
+    const viajesCerrados = await listViajesCerrados();
     return {
       actual,
       cerrados,
+      viajesCerrados,
       puedeCerrar: puedeCerrarPeriodoRendicion(request.user),
     };
   });
 
   fastify.post("/periodo/cerrar", async (request, reply) => {
     if (!puedeCerrarPeriodoRendicion(request.user)) {
-      return reply.code(403).send({ error: "Solo Mayra puede cerrar el período de rendición." });
+      return reply.code(403).send({ error: "Solo el perfil de cierre (Mayra) puede cerrar el período." });
     }
     try {
       const body = request.body ?? {};
@@ -233,6 +248,22 @@ export default async function rendicionRoutes(fastify) {
         cerrado_por: request.user?.username || request.user?.nombre,
       });
       return { ok: true, periodo: row };
+    } catch (err) {
+      return reply.code(err.statusCode || 400).send({ error: err.message });
+    }
+  });
+
+  fastify.post("/periodo/cerrar-viaje", async (request, reply) => {
+    if (!puedeCerrarPeriodoRendicion(request.user)) {
+      return reply.code(403).send({ error: "Solo el perfil de cierre (Mayra) puede cerrar un viaje." });
+    }
+    try {
+      const body = request.body ?? {};
+      const row = await cerrarViaje({
+        nro_viaje: body.nro_viaje || body.nroViajeDelfos,
+        cerrado_por: request.user?.username || request.user?.nombre,
+      });
+      return { ok: true, viaje: row };
     } catch (err) {
       return reply.code(err.statusCode || 400).send({ error: err.message });
     }

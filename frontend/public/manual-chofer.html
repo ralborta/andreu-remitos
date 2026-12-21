@@ -5,13 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Andreu · Cómo rendir por WhatsApp</title>
   <style>
-    body { font: 16px/1.45 system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1.25rem; color: #1e293b; }
-    h1 { font-size: 1.5rem; margin: 0 0 .4rem; }
-    h2 { font-size: 1.1rem; margin: 1.4rem 0 .4rem; }
-    .muted { color: #64748b; font-size: .92rem; }
-    ol { padding-left: 1.2rem; }
-    li { margin: 0 0 .45rem; }
-    code { background: #f1f5f9; padding: .1rem .35rem; border-radius: 4px; }
+    @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+    * { box-sizing: border-box; }
+    body {
+      font: 12pt/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      max-width: 42rem;
+      margin: 0 auto;
+      padding: 8mm 4mm;
+      color: #1c2430;
+    }
+    h1 { font-size: 20pt; margin: 0 0 6px; letter-spacing: -0.02em; }
+    h2 {
+      font-size: 13pt;
+      margin: 16px 0 6px;
+      padding-top: 8px;
+      border-top: 1px solid #d5dbe3;
+      page-break-after: avoid;
+    }
+    p, li { margin: 0 0 7px; }
+    ol, ul { margin: 0 0 10px; padding-left: 20px; }
+    .muted { color: #5b6775; font-size: 10.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    code { background: #f1f5f9; padding: 0.08em 0.35em; border-radius: 4px; font-size: 0.95em; }
   </style>
 </head>
 <body>
@@ -28,7 +42,7 @@
   </ol>
 
   <h2>2. Se te olvidó un ticket</h2>
-  <p>Escribí de nuevo <code>viaje 79042</code> (el mismo número) y mandá la foto. Podés reabrir el viaje las veces que haga falta, <strong>hasta que Mayra cierre el período</strong> (del 21 al 20). Después, lo que falte va a un viaje nuevo.</p>
+  <p>Escribí de nuevo <code>viaje 79042</code> (el mismo número) y mandá la foto. Podés reabrir el viaje las veces que haga falta, <strong>hasta que Mayra cierre ese viaje o el período</strong> (del 21 al 20). Después, lo que falte va a un viaje nuevo.</p>
 
   <h2>3. Duplicados</h2>
   <p>Cada ticket tiene un <strong>Nº T</strong>. Si ya está cargado, no entra otra vez (aunque el importe sea el mismo). Si el bot no lee el número, te lo pide: escribilo.</p>

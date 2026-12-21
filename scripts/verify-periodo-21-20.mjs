@@ -44,4 +44,16 @@ const nuevo = await per.viajeBloqueadoPorCierre("99999");
 assert.equal(nuevo, null, "viaje nuevo sí se puede usar");
 assert.ok(periodoCerradoContiene(await per.listPeriodosCerrados(), "2026-12-30"));
 
+await store.crearGasto({
+  nro_viaje_delfos: "55501",
+  nro_t: "222",
+  monto: 10,
+  fecha_comprobante: "2026-12-22",
+  chofer_nombre: "Y",
+});
+await per.cerrarViaje({ nro_viaje: "55501", cerrado_por: "mduarte" });
+const lockViaje = await per.viajeBloqueadoPorCierre("55501");
+assert.ok(lockViaje, "viaje cerrado por el perfil de Mayra no se reabre");
+assert.equal(puedeCerrarPeriodoRendicion({ username: "admin" }), false);
+
 console.log("OK verify-periodo-21-20");

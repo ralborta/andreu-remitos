@@ -11,6 +11,7 @@ import {
   enviarLiquidacionChofer,
   periodoRendicion,
   cerrarPeriodoRendicion,
+  cerrarViajeRendicion,
   listGastosRendicion,
   listViajesAnticipoRendicion,
   metaRendicion,
@@ -786,6 +787,7 @@ export function RendicionPanel() {
   } | null>(null);
   const [periodoBusy, setPeriodoBusy] = useState(false);
   const [liqBusy, setLiqBusy] = useState<string | null>(null);
+  const [viajeCierreBusy, setViajeCierreBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [foto, setFoto] = useState<FotoPreview | null>(null);
   const [detalle, setDetalle] = useState<GastoRendicion | null>(null);
@@ -1290,6 +1292,26 @@ export function RendicionPanel() {
     }
   }
 
+  async function cerrarViajeUi(nroViaje: string) {
+    const ok = await confirm({
+      title: "Cerrar viaje",
+      message:
+        `Viaje ${nroViaje}: nadie lo reabre.\nLo que falte el chofer lo carga en un viaje nuevo.`,
+      confirmLabel: "Cerrar viaje",
+    });
+    if (!ok) return;
+    setViajeCierreBusy(nroViaje);
+    setError(null);
+    try {
+      await cerrarViajeRendicion(nroViaje);
+      await loadViajes();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pude cerrar el viaje");
+    } finally {
+      setViajeCierreBusy(null);
+    }
+  }
+
   return (
     <div className="space-y-4 pr-2 sm:pr-6 xl:pr-14">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -1425,6 +1447,15 @@ export function RendicionPanel() {
               {vista === "viajes"
                 ? "Por Nº viaje Delfos: anticipo de la hoja vs boletas (pendientes + aprobadas) · usá la pestaña de arriba para volver a la cola"
                 : "Clic en un registro para abrir el detalle · Excel / Excel ERP exportan el filtro (ERP usa aprobados si estás en Pendientes)"}
+              {" · "}
+              <a
+                href="/manual-chofer.pdf"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-indigo-700 hover:underline"
+              >
+                Instructivo chofer (PDF)
+              </a>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1491,19 +1522,19 @@ export function RendicionPanel() {
                   <Send size={14} className={erpBusy ? "animate-pulse" : undefined} />
                   {erpBusy ? "Armando…" : "Preview SAP"}
                 </button>
+              </>
+            )}
                 {canCerrarPeriodoRendicion(user) && periodo?.actual && (
                   <button
                     type="button"
                     disabled={periodoBusy}
                     onClick={() => void cerrarPeriodoUi()}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
-                    title={`Cierra ${periodo.actual.desde} → ${periodo.actual.hasta}. Después nadie reabre viajes de ese ciclo.`}
+                    title={`Perfil de cierre: cierra ${periodo.actual.desde} → ${periodo.actual.hasta}. Después nadie reabre viajes de ese ciclo.`}
                   >
                     {periodoBusy ? "Cerrando…" : `Cerrar período ${periodo.actual.id}`}
                   </button>
                 )}
-              </>
-            )}
           </div>
         </div>
 
@@ -1534,6 +1565,7 @@ export function RendicionPanel() {
                       <th className="py-2 pr-3 font-medium">Saldo (vs rendido)</th>
                       <th className="py-2 font-medium">Gastos</th>
                       <th className="py-2 font-medium">WhatsApp</th>
+                      <th className="py-2 font-medium">Cierre</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1551,6 +1583,11 @@ export function RendicionPanel() {
                       >
                         <td className="py-3 pr-3 font-mono text-xs font-semibold text-emerald-300">
                           {v.nroViajeDelfos}
+                          {v.cerrado ? (
+                            <span className="ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800">
+                              Cerrado
+                            </span>
+                          ) : null}
                         </td>
                         <td className="max-w-[140px] truncate py-3 pr-3 text-[var(--text-dim)]">
                           {v.choferNombre || "—"}
@@ -1593,6 +1630,23 @@ export function RendicionPanel() {
                           >
                             {liqBusy === v.nroViajeDelfos ? "Enviando…" : "Al chofer"}
                           </button>
+                        </td>
+                        <td className="py-3" onClick={(e) => e.stopPropagation()}>
+                          {v.cerrado ? (
+                            <span className="text-[11px] font-semibold text-amber-800">Cerrado</span>
+                          ) : canCerrarPeriodoRendicion(user) ? (
+                            <button
+                              type="button"
+                              disabled={viajeCierreBusy === v.nroViajeDelfos}
+                              onClick={() => void cerrarViajeUi(v.nroViajeDelfos)}
+                              className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                              title="Perfil de cierre: este viaje ya no se reabre"
+                            >
+                              {viajeCierreBusy === v.nroViajeDelfos ? "Cerrando…" : "Cerrar viaje"}
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-slate-400">—</span>
+                          )}
                         </td>
                       </tr>
                     ))}

@@ -627,6 +627,8 @@ export interface ViajeAnticipoRendicion {
   saldoVsAprobadoLabel: string;
   saldoVsRendido: number;
   saldoVsRendidoLabel: string;
+  cerrado?: boolean;
+  puedeCerrar?: boolean;
 }
 
 export function metaRendicion() {
@@ -775,6 +777,13 @@ export function cerrarPeriodoRendicion(body?: { id?: string; desde?: string; has
   return api<{ ok: boolean; periodo: { id: string; desde: string; hasta: string } }>(
     "/api/rendicion/periodo/cerrar",
     { method: "POST", body: JSON.stringify(body ?? {}) },
+  );
+}
+
+export function cerrarViajeRendicion(nroViajeDelfos: string) {
+  return api<{ ok: boolean; viaje: { nro_viaje: string } }>(
+    "/api/rendicion/periodo/cerrar-viaje",
+    { method: "POST", body: JSON.stringify({ nro_viaje: nroViajeDelfos }) },
   );
 }
 
