@@ -6,14 +6,16 @@
   var CARD = "rounded-2xl border border-slate-200 bg-white p-5";
   var BTN =
     "inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-[12px] font-semibold transition-colors";
-  var BTN_PRIMARY = BTN + " bg-blue-600 hover:bg-blue-700 text-white";
+  var BTN_PRIMARY =
+    BTN + " bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-60 disabled:cursor-wait";
   var BTN_SECONDARY = BTN + " border border-slate-200 bg-white hover:bg-slate-50 text-slate-800";
   var BTN_DANGER = BTN + " border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700";
   var INPUT =
-    "w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400";
-  var LABEL = "block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1";
+    "w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400";
+  var SELECT = INPUT + " cursor-pointer";
+  var LABEL = "block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1.5";
   var TEXTAREA =
-    "w-full min-h-[72px] px-3 py-2 rounded-lg border border-slate-200 bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400";
+    "w-full min-h-[84px] px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400";
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -130,11 +132,13 @@
     }
   }
 
-  function mut(path, init, okMsg) {
+  function mut(path, init, okMsg, after) {
     return api(path, init)
-      .then(function () {
+      .then(function (data) {
         toast(okMsg || "Listo", "ok");
-        setTimeout(reload, 350);
+        if (typeof after === "function") after(data);
+        else setTimeout(reload, 350);
+        return data;
       })
       .catch(function (err) {
         toast(err.message || "Error", "err");
@@ -452,32 +456,124 @@
   }
 
   /* ─── Estrategia ─── */
+  var estrategiaFlash = null;
+
+  function campaignForOpportunity(campaigns, opp) {
+    var id = String(opp && opp.id ? opp.id : "");
+    var keyword = String(opp && opp.keyword ? opp.keyword : "").toLowerCase();
+    for (var i = 0; i < campaigns.length; i++) {
+      var c = campaigns[i];
+      if (c.sourceType === "opportunity" && String(c.sourceRefId || "") === id) return c;
+      if (
+        c.sourceType === "opportunity" &&
+        keyword &&
+        String(c.sourceLabel || "").toLowerCase() === keyword
+      )
+        return c;
+    }
+    return null;
+  }
+
+  function scoreTone(score) {
+    var n = Number(score);
+    if (!Number.isFinite(n)) return "bg-slate-100 text-slate-600";
+    if (n >= 80) return "bg-emerald-50 text-emerald-700";
+    if (n >= 70) return "bg-amber-50 text-amber-800";
+    return "bg-slate-100 text-slate-600";
+  }
+
+  function refreshEstrategia(flash) {
+    if (flash) estrategiaFlash = flash;
+    return Promise.all([api("/api/marketing/overview"), api("/api/marketing/catalog")])
+      .then(function (pair) {
+        mount(renderEstrategia(pair[0], pair[1]), wireEstrategia);
+        var targetId = estrategiaFlash && estrategiaFlash.campaignId;
+        if (targetId) {
+          var card = document.querySelector('[data-mkt-camp-card="' + targetId + '"]');
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      })
+      .catch(function (err) {
+        toast((err && err.message) || "No se pudo actualizar el planificador.", "err");
+        throw err;
+      });
+  }
+
+  function afterEstrategia(okText) {
+    return function (data) {
+      var campaign = data && data.campaign;
+      refreshEstrategia({
+        tone: "ok",
+        text: campaign && campaign.title ? okText + ": " + campaign.title : okText,
+        campaignId: campaign && campaign.id,
+      });
+    };
+  }
+
   function renderEstrategia(overview, catalog) {
     var opps = overview.opportunities || [];
     var campaigns = overview.campaigns || [];
     var items = (catalog && catalog.items) || [];
     var goals = (catalog && catalog.goals) || [];
+    var pendingOpps = opps.filter(function (o) {
+      return !campaignForOpportunity(campaigns, o);
+    }).length;
+
+    var flashHtml = "";
+    if (estrategiaFlash && estrategiaFlash.text) {
+      flashHtml =
+        '<div class="rounded-2xl border px-4 py-3 text-[13px] font-semibold ' +
+        (estrategiaFlash.tone === "err"
+          ? "border-rose-200 bg-rose-50 text-rose-800"
+          : "border-emerald-200 bg-emerald-50 text-emerald-800") +
+        '">' +
+        esc(estrategiaFlash.text) +
+        "</div>";
+    }
 
     var oppHtml = opps.length
       ? opps
           .map(function (o) {
+            var existing = campaignForOpportunity(campaigns, o);
+            var score = o.opportunityScore ?? o.priority;
+            var action = existing
+              ? '<button type="button" data-act="1" data-mkt-see-camp="' +
+                esc(existing.id) +
+                '" class="' +
+                BTN_SECONDARY +
+                ' shrink-0">Ver campaña</button>'
+              : '<button type="button" data-act="1" data-mkt-camp-from-opp="' +
+                esc(o.id) +
+                '" class="' +
+                BTN_PRIMARY +
+                ' shrink-0">' +
+                icon("add", 16) +
+                " Crear campaña</button>";
             return (
-              '<div class="flex flex-wrap items-center justify-between gap-2 py-3 border-b border-slate-100 last:border-0">' +
-              "<div class=\"min-w-0 flex-1\">" +
-              '<div class="text-[13px] font-semibold text-slate-900">' +
+              '<article class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center gap-3">' +
+              '<div class="min-w-0 flex-1">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+              '<h3 class="text-[14px] font-semibold text-slate-900">' +
               esc(o.keyword) +
+              "</h3>" +
+              '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ' +
+              scoreTone(score) +
+              '">Score ' +
+              esc(String(score ?? "—")) +
+              "</span>" +
+              (existing ? badge(existing.status) : "") +
               "</div>" +
-              '<div class="text-[11px] text-slate-500">' +
-              esc(o.cluster || "") +
-              " · score " +
-              esc(String(o.opportunityScore ?? o.priority ?? "—")) +
-              (o.monthlySearches != null ? " · " + fmtNum(o.monthlySearches) + "/mes" : "") +
-              "</div></div>" +
-              '<button type="button" data-mkt-camp-from-opp="' +
-              esc(o.id) +
-              '" class="' +
-              BTN_PRIMARY +
-              '">Crear campaña</button></div>'
+              '<p class="mt-1 text-[12px] text-slate-500">' +
+              esc(o.cluster || "Sin cluster") +
+              (o.monthlySearches != null ? " · " + fmtNum(o.monthlySearches) + " búsquedas/mes" : "") +
+              (o.intentLabel ? " · " + esc(o.intentLabel) : "") +
+              "</p>" +
+              (o.scoreReason
+                ? '<p class="mt-1 text-[12px] text-slate-600">' + esc(truncate(o.scoreReason, 140)) + "</p>"
+                : "") +
+              "</div>" +
+              action +
+              "</article>"
             );
           })
           .join("")
@@ -490,9 +586,9 @@
           esc(it.id) +
           '">' +
           esc(it.name) +
-          " (" +
-          esc(it.kind) +
-          ")</option>"
+          " · " +
+          esc(STATUS_ES[it.kind] || it.kind) +
+          "</option>"
         );
       })
       .join("");
@@ -507,16 +603,16 @@
       ? items
           .map(function (it) {
             return (
-              '<div class="flex items-start justify-between gap-3 py-3 border-b border-slate-100 last:border-0">' +
-              "<div>" +
-              '<div class="flex items-center gap-2">' +
+              '<div class="rounded-xl border border-slate-200 bg-white p-3.5 flex items-start justify-between gap-3">' +
+              "<div class=\"min-w-0\">" +
+              '<div class="flex flex-wrap items-center gap-2">' +
               '<span class="text-[13px] font-semibold text-slate-900 break-words">' +
               esc(truncate(it.name, 120)) +
               "</span>" +
               badge(it.kind) +
               "</div>" +
               '<p class="mt-1 text-[12px] text-slate-500 break-words">' +
-              esc(truncate(it.description, 240)) +
+              esc(truncate(it.description, 180)) +
               "</p>" +
               (it.priceText
                 ? '<div class="mt-1 text-[11px] font-semibold text-slate-700">' +
@@ -524,7 +620,7 @@
                   "</div>"
                 : "") +
               "</div>" +
-              '<button type="button" data-mkt-del-cat="' +
+              '<button type="button" data-act="1" data-mkt-del-cat="' +
               esc(it.id) +
               '" class="' +
               BTN_DANGER +
@@ -540,7 +636,7 @@
             var actions = [];
             if (c.status === "proposed") {
               actions.push(
-                '<button type="button" data-mkt-camp-status="' +
+                '<button type="button" data-act="1" data-mkt-camp-status="' +
                   esc(c.id) +
                   '" data-status="approved" class="' +
                   BTN_PRIMARY +
@@ -549,7 +645,7 @@
             }
             if (c.status === "approved") {
               actions.push(
-                '<button type="button" data-mkt-camp-status="' +
+                '<button type="button" data-act="1" data-mkt-camp-status="' +
                   esc(c.id) +
                   '" data-status="active" class="' +
                   BTN_PRIMARY +
@@ -558,7 +654,7 @@
             }
             if (c.status === "active") {
               actions.push(
-                '<button type="button" data-mkt-camp-status="' +
+                '<button type="button" data-act="1" data-mkt-camp-status="' +
                   esc(c.id) +
                   '" data-status="finished" class="' +
                   BTN_SECONDARY +
@@ -566,31 +662,37 @@
               );
             }
             actions.push(
-              '<button type="button" data-mkt-gen-email="' +
+              '<button type="button" data-act="1" data-mkt-gen-email="' +
                 esc(c.id) +
                 '" class="' +
                 BTN_SECONDARY +
                 '">Generar email</button>',
             );
             actions.push(
-              '<button type="button" data-mkt-del-camp="' +
+              '<button type="button" data-act="1" data-mkt-del-camp="' +
                 esc(c.id) +
                 '" class="' +
                 BTN_DANGER +
                 '">Eliminar</button>',
             );
+            var highlight =
+              estrategiaFlash && estrategiaFlash.campaignId === c.id
+                ? " ring-2 ring-emerald-400 border-emerald-300"
+                : "";
             return (
-              '<div class="' +
-              CARD +
-              ' space-y-3">' +
+              '<article data-mkt-camp-card="' +
+              esc(c.id) +
+              '" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3' +
+              highlight +
+              '">' +
               '<div class="flex flex-wrap items-start justify-between gap-2">' +
-              "<div>" +
-              '<div class="text-[14px] font-bold text-slate-900">' +
+              "<div class=\"min-w-0\">" +
+              '<div class="text-[15px] font-bold text-slate-900">' +
               esc(truncate(c.title, 120)) +
               "</div>" +
-              '<div class="mt-1 text-[12px] text-slate-500">' +
-              esc(c.objective || "") +
-              "</div>" +
+              '<p class="mt-1 text-[12px] leading-5 text-slate-500">' +
+              esc(truncate(c.objective || "", 220)) +
+              "</p>" +
               '<div class="mt-2 flex flex-wrap gap-2 items-center">' +
               badge(c.status) +
               (c.sourceLabel
@@ -608,7 +710,7 @@
               "</div></div></div>" +
               '<div class="flex flex-wrap gap-2">' +
               actions.join("") +
-              "</div></div>"
+              "</div></article>"
             );
           })
           .join("")
@@ -638,31 +740,45 @@
       opsBanner(true, null, overview.workspaceName) +
       pageHeader(
         "Planificador de campañas",
-        "Propone campañas desde el catálogo y las oportunidades de Rankear.",
+        "Convertí oportunidades de Rankear o armá una propuesta desde el catálogo.",
         "calendar_month",
       ) +
-      '<div class="grid lg:grid-cols-2 gap-4">' +
-      '<div class="' +
-      CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-2">Oportunidades → campaña</h2>' +
-      oppHtml +
+      flashHtml +
+      '<div class="grid sm:grid-cols-3 gap-3">' +
+      statCard("Oportunidades sin campaña", pendingOpps, "Listas para convertir") +
+      statCard("Campañas", campaigns.length, "Propuestas y activas") +
+      statCard("Catálogo", items.length, "Servicios y productos") +
       "</div>" +
-      '<div class="' +
+      '<div class="grid xl:grid-cols-[1.15fr_0.85fr] gap-4">' +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-3">Proponer desde catálogo</h2>' +
-      '<form id="mkt-propose" class="space-y-3">' +
+      ' space-y-3">' +
+      '<div class="flex items-start justify-between gap-3">' +
+      "<div>" +
+      '<h2 class="text-[16px] font-bold text-slate-900">Oportunidades de Rankear</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Cada oportunidad puede pasar a una campaña con un clic.</p>' +
+      "</div></div>" +
+      '<div class="space-y-3">' +
+      oppHtml +
+      "</div></section>" +
+      '<section class="' +
+      CARD +
+      '">' +
+      '<h2 class="text-[16px] font-bold text-slate-900">Proponer desde catálogo</h2>' +
+      '<p class="mt-1 mb-4 text-[12px] text-slate-500">Elegí el servicio, el objetivo y el público. La propuesta queda abajo, lista para aprobar.</p>' +
+      '<form id="mkt-propose" class="space-y-3.5">' +
       '<div><label class="' +
       LABEL +
       '">Servicio / producto</label><select name="catalogItemId" class="' +
-      INPUT +
-      '" required><option value="">Elegí uno</option>' +
+      SELECT +
+      '" required><option value="">Elegí un servicio o producto</option>' +
       catOpts +
       "</select></div>" +
       '<div><label class="' +
       LABEL +
       '">Objetivo</label><select name="goal" class="' +
-      INPUT +
-      '" required><option value="">Elegí objetivo</option>' +
+      SELECT +
+      '" required><option value="">Elegí el objetivo de la campaña</option>' +
       goalOpts +
       "</select></div>" +
       '<div><label class="' +
@@ -675,18 +791,22 @@
       '">Notas</label><textarea name="notes" class="' +
       TEXTAREA +
       '" placeholder="Contexto adicional"></textarea></div>' +
-      '<button type="submit" class="' +
+      '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
-      '">Proponer campaña</button></form></div></div>' +
+      ' w-full h-10">' +
+      icon("campaign", 16) +
+      " Proponer campaña</button></form></section></div>" +
       '<div class="grid lg:grid-cols-2 gap-4">' +
-      '<div class="' +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-3">Catálogo</h2>' +
-      '<form id="mkt-catalog" class="grid sm:grid-cols-2 gap-3 mb-4" autocomplete="off">' +
+      ' space-y-4">' +
+      '<div><h2 class="text-[16px] font-bold text-slate-900">Catálogo</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Estos ítems alimentan las propuestas.</p></div>' +
+      '<form id="mkt-catalog" class="grid sm:grid-cols-2 gap-3" autocomplete="off">' +
       '<div><label class="' +
       LABEL +
       '">Tipo</label><select name="catKind" class="' +
-      INPUT +
+      SELECT +
       '"><option value="servicio">Servicio</option><option value="producto">Producto</option></select></div>' +
       '<div><label class="' +
       LABEL +
@@ -708,14 +828,16 @@
       '">Audiencia</label><input name="catAudience" class="' +
       INPUT +
       '" maxlength="1000" placeholder="Público típico"/></div>' +
-      '<div class="sm:col-span-2"><button type="submit" class="' +
+      '<div class="sm:col-span-2"><button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
       '">Agregar al catálogo</button></div></form>' +
+      '<div class="space-y-2">' +
       catalogList +
-      "</div>" +
-      '<div class="' +
+      "</div></section>" +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-3">Nueva campaña manual</h2>' +
+      '">' +
+      '<h2 class="text-[16px] font-bold text-slate-900 mb-3">Nueva campaña manual</h2>' +
       '<form id="mkt-campaign" class="space-y-3">' +
       '<div><label class="' +
       LABEL +
@@ -743,17 +865,30 @@
       '">Hasta</label><input type="date" name="endsAt" class="' +
       INPUT +
       '"/></div></div>' +
-      '<button type="submit" class="' +
+      '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
       '">Crear campaña</button></form>' +
       '<h3 class="text-[13px] font-bold text-slate-900 mt-6 mb-2">Calendario</h3>' +
       (calItems || emptyState("Sin fechas de vigencia.")) +
-      "</div></div>" +
-      '<div><h2 class="text-[15px] font-bold text-slate-900 mb-3">Campañas</h2>' +
+      "</section></div>" +
+      '<section class="space-y-3"><div class="flex items-end justify-between gap-3">' +
+      '<div><h2 class="text-[16px] font-bold text-slate-900">Campañas</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Aprobá, activá o generá el email desde acá.</p></div></div>' +
       '<div class="space-y-3">' +
       campList +
-      "</div></div></div>"
+      "</div></section></div>"
     );
+  }
+
+  function setBusy(btn, label) {
+    if (!btn) return function () {};
+    var prev = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = label;
+    return function () {
+      btn.disabled = false;
+      btn.innerHTML = prev;
+    };
   }
 
   function wireEstrategia(root) {
@@ -762,19 +897,30 @@
       propose.addEventListener("submit", function (e) {
         e.preventDefault();
         var fd = new FormData(propose);
+        var catalogItemId = String(fd.get("catalogItemId") || "");
+        var goal = String(fd.get("goal") || "");
+        if (!catalogItemId || !goal) {
+          toast("Elegí servicio y objetivo para proponer la campaña.", "err");
+          return;
+        }
+        var btn = propose.querySelector('button[type="submit"]');
+        var restore = setBusy(btn, "Proponiendo…");
         mut(
           "/api/marketing/campaigns/propose",
           {
             method: "POST",
             body: {
-              catalogItemId: fd.get("catalogItemId"),
-              goal: fd.get("goal"),
+              catalogItemId: catalogItemId,
+              goal: goal,
               audience: fd.get("audience") || undefined,
               notes: fd.get("notes") || undefined,
             },
           },
           "Campaña propuesta",
-        );
+          afterEstrategia("Campaña propuesta"),
+        ).then(function (data) {
+          if (!data) restore();
+        });
       });
     }
     var cat = root.querySelector("#mkt-catalog");
@@ -807,6 +953,9 @@
             },
           },
           "Ítem agregado",
+          function () {
+            refreshEstrategia({ tone: "ok", text: "Ítem agregado al catálogo: " + name });
+          },
         );
       });
     }
@@ -828,16 +977,33 @@
         var ends = dateInputToIso(fd.get("endsAt"));
         if (starts) body.startsAt = starts;
         if (ends) body.endsAt = ends;
-        mut("/api/marketing/campaigns", { method: "POST", body: body }, "Campaña creada");
+        mut(
+          "/api/marketing/campaigns",
+          { method: "POST", body: body },
+          "Campaña creada",
+          afterEstrategia("Campaña creada"),
+        );
       });
     }
     root.querySelectorAll("[data-mkt-camp-from-opp]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        var restore = setBusy(btn, "Creando…");
         mut(
           "/api/marketing/campaigns",
           { method: "POST", body: { opportunityId: btn.getAttribute("data-mkt-camp-from-opp") } },
-          "Campaña desde oportunidad",
+          "Campaña creada",
+          afterEstrategia("Campaña creada"),
+        ).then(function (data) {
+          if (!data) restore();
+        });
+      });
+    });
+    root.querySelectorAll("[data-mkt-see-camp]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var card = document.querySelector(
+          '[data-mkt-camp-card="' + btn.getAttribute("data-mkt-see-camp") + '"]',
         );
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     });
     root.querySelectorAll("[data-mkt-del-cat]").forEach(function (btn) {
@@ -847,6 +1013,9 @@
           "/api/marketing/catalog/" + encodeURIComponent(btn.getAttribute("data-mkt-del-cat")),
           { method: "DELETE" },
           "Eliminado",
+          function () {
+            refreshEstrategia({ tone: "ok", text: "Ítem eliminado del catálogo." });
+          },
         );
       });
     });
@@ -856,6 +1025,13 @@
           "/api/marketing/campaigns/" + encodeURIComponent(btn.getAttribute("data-mkt-camp-status")),
           { method: "PATCH", body: { status: btn.getAttribute("data-status") } },
           "Estado actualizado",
+          function () {
+            refreshEstrategia({
+              tone: "ok",
+              text: "Estado actualizado.",
+              campaignId: btn.getAttribute("data-mkt-camp-status"),
+            });
+          },
         );
       });
     });
@@ -867,6 +1043,9 @@
             "/generate-email",
           { method: "POST" },
           "Borrador de email creado",
+          function () {
+            refreshEstrategia({ tone: "ok", text: "Borrador de email creado." });
+          },
         );
       });
     });
@@ -877,6 +1056,9 @@
           "/api/marketing/campaigns/" + encodeURIComponent(btn.getAttribute("data-mkt-del-camp")),
           { method: "DELETE" },
           "Campaña eliminada",
+          function () {
+            refreshEstrategia({ tone: "ok", text: "Campaña eliminada." });
+          },
         );
       });
     });
@@ -1679,10 +1861,7 @@
     }
 
     if (key === "estrategia") {
-      Promise.all([api("/api/marketing/overview"), api("/api/marketing/catalog")])
-        .then(function (pair) {
-          mount(renderEstrategia(pair[0], pair[1]), wireEstrategia);
-        })
+      refreshEstrategia()
         .catch(errorMain);
       return;
     }
