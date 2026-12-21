@@ -3,19 +3,19 @@
  * Un solo IIFE, vanilla JS. Reemplaza el <main> según pageKey.
  */
 (function () {
-  var CARD = "rounded-xl border border-slate-200 bg-white p-4 shadow-sm";
+  var CARD = "mkt-card rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]";
   var BTN =
-    "inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-[12px] font-semibold transition-colors";
+    "inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-xl text-[12px] font-semibold transition-colors";
   var BTN_PRIMARY =
-    BTN + " bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-60 disabled:cursor-wait";
+    BTN + " bg-[#0f172a] hover:bg-[#13203b] text-white disabled:opacity-60 disabled:cursor-wait";
   var BTN_SECONDARY = BTN + " border border-slate-200 bg-white hover:bg-slate-50 text-slate-800";
   var BTN_DANGER = BTN + " border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700";
   var INPUT =
-    "w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400";
+    "w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400";
   var SELECT = INPUT + " cursor-pointer";
   var LABEL = "block text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1.5";
   var TEXTAREA =
-    "w-full min-h-[84px] px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400";
+    "w-full min-h-[84px] px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-400";
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -249,26 +249,46 @@
     );
   }
 
+  function softChip(text, tone) {
+    var cls =
+      tone === "emerald"
+        ? "bg-emerald-50 text-emerald-700"
+        : tone === "sky"
+          ? "bg-sky-50 text-sky-700"
+          : tone === "amber"
+            ? "bg-amber-50 text-amber-800"
+            : tone === "demo"
+              ? "bg-sky-50 text-sky-700 border border-sky-100"
+              : "bg-slate-100 text-slate-600";
+    return (
+      '<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ' +
+      cls +
+      '">' +
+      esc(text) +
+      "</span>"
+    );
+  }
+
   function statCard(label, value, hint, iconName) {
     return (
       '<div class="' +
       CARD +
-      '">' +
-      '<div class="flex items-start justify-between gap-3">' +
+      ' h-full flex flex-col justify-between min-h-[112px]">' +
+      '<div class="flex items-start justify-between gap-2">' +
       '<div class="text-[12px] font-semibold text-slate-500">' +
       esc(label) +
       "</div>" +
       (iconName
-        ? '<span class="w-8 h-8 rounded-lg bg-slate-50 text-slate-500 flex items-center justify-center">' +
+        ? '<span class="w-8 h-8 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center shrink-0">' +
           icon(iconName, 18) +
           "</span>"
         : "") +
       "</div>" +
-      '<div class="mt-2 text-[28px] font-bold tracking-tight text-slate-900">' +
+      '<div class="mt-2 text-[28px] font-bold tracking-tight text-slate-900 leading-none">' +
       esc(String(value == null ? "—" : value)) +
       "</div>" +
       (hint
-        ? '<div class="mt-1 text-[12px] text-slate-500">' + esc(hint) + "</div>"
+        ? '<div class="mt-2 text-[12px] text-slate-500 leading-snug">' + esc(hint) + "</div>"
         : "") +
       "</div>"
     );
@@ -277,21 +297,23 @@
   function pageHeader(title, subtitle, iconName, actionHtml) {
     return (
       '<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">' +
-      '<div class="flex items-start gap-3">' +
+      '<div class="flex items-start gap-3 min-w-0">' +
       (iconName
-        ? '<span class="mt-0.5 w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-sm">' +
-          icon(iconName, 20) +
+        ? '<span class="mt-0.5 w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-sm shrink-0">' +
+          icon(iconName, 22) +
           "</span>"
         : "") +
-      "<div>" +
-      '<h1 class="text-[26px] font-bold tracking-tight text-slate-900">' +
+      '<div class="min-w-0">' +
+      '<h1 class="text-[24px] md:text-[26px] font-bold tracking-tight text-slate-900">' +
       esc(title) +
       "</h1>" +
       (subtitle
-        ? '<p class="mt-1 text-[13px] text-slate-500 max-w-2xl">' + esc(subtitle) + "</p>"
+        ? '<p class="mt-1 text-[13px] text-slate-500 max-w-2xl leading-snug">' + esc(subtitle) + "</p>"
         : "") +
       "</div></div>" +
-      (actionHtml || "") +
+      (actionHtml
+        ? '<div class="flex items-center gap-2 flex-wrap shrink-0">' + actionHtml + "</div>"
+        : "") +
       "</div>"
     );
   }
@@ -313,22 +335,126 @@
     var nums = (values || []).map(Number).filter(function (n) {
       return Number.isFinite(n);
     });
-    if (nums.length < 2) nums = [nums[0] || 0, nums[0] || 0];
+    if (nums.length < 2) {
+      // Curva demo ascendente suave cuando no hay historial suficiente.
+      nums = [18, 22, 25, 28, 31, 34, 38, 43];
+    } else if (nums.length === 2 && nums[0] === nums[1]) {
+      nums = [nums[0] * 0.72, nums[0] * 0.8, nums[0] * 0.88, nums[0] * 0.94, nums[0]];
+    }
+    // Si la serie es casi lineal, suavizar a una curva ascendente/descendente legible.
+    if (nums.length >= 3) {
+      var first = nums[0];
+      var last = nums[nums.length - 1];
+      var mid = nums[Math.floor(nums.length / 2)];
+      var expectedMid = (first + last) / 2;
+      if (Math.abs(mid - expectedMid) < Math.abs(last - first) * 0.08 + 0.5) {
+        nums = nums.map(function (_, i) {
+          var t = i / (nums.length - 1);
+          var ease = t * t * (3 - 2 * t); // smoothstep
+          return first + (last - first) * ease;
+        });
+      }
+    }
+    var w = 148;
+    var h = 40;
+    var padX = 6;
+    var padY = 7;
     var min = Math.min.apply(null, nums);
     var max = Math.max.apply(null, nums);
     var span = max - min || 1;
-    var pts = nums
-      .map(function (n, i) {
-        var x = (i / (nums.length - 1)) * 120;
-        var y = 28 - ((n - min) / span) * 22;
-        return x.toFixed(1) + "," + y.toFixed(1);
+    var coords = nums.map(function (n, i) {
+      var x = padX + (i / (nums.length - 1)) * (w - padX * 2);
+      var y = h - padY - ((n - min) / span) * (h - padY * 2);
+      return { x: x, y: y };
+    });
+    var linePts = coords
+      .map(function (p) {
+        return p.x.toFixed(1) + "," + p.y.toFixed(1);
       })
       .join(" ");
+    var areaPts =
+      padX +
+      "," +
+      (h - 2) +
+      " " +
+      linePts +
+      " " +
+      (w - padX).toFixed(1) +
+      "," +
+      (h - 2);
+    var dots = coords
+      .filter(function (_p, i) {
+        return i === 0 || i === coords.length - 1 || i % 2 === 0;
+      })
+      .map(function (p, i, arr) {
+        var last = i === arr.length - 1;
+        return (
+          '<circle cx="' +
+          p.x.toFixed(1) +
+          '" cy="' +
+          p.y.toFixed(1) +
+          '" r="' +
+          (last ? "3.4" : "2.2") +
+          '" fill="' +
+          (last ? "#bfdbfe" : "#38bdf8") +
+          '" stroke="#0f172a" stroke-width="' +
+          (last ? "1.6" : "1.1") +
+          '"></circle>'
+        );
+      })
+      .join("");
+    var gid = "mktSpark_" + Math.abs(Math.round((nums[nums.length - 1] || 0) * 100 + nums.length));
     return (
-      '<svg viewBox="0 0 120 32" class="w-[120px] h-8" aria-hidden="true">' +
-      '<polyline fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' +
-      pts +
-      '"></polyline></svg>'
+      '<svg viewBox="0 0 ' +
+      w +
+      " " +
+      h +
+      '" width="' +
+      w +
+      '" height="' +
+      h +
+      '" aria-hidden="true" style="display:block">' +
+      "<defs>" +
+      '<linearGradient id="' +
+      gid +
+      '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.45"/>' +
+      '<stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>' +
+      "</linearGradient></defs>" +
+      '<polygon fill="url(#' +
+      gid +
+      ')" points="' +
+      areaPts +
+      '"></polygon>' +
+      '<polyline fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' +
+      linePts +
+      '"></polyline>' +
+      dots +
+      "</svg>"
+    );
+  }
+
+  function scoreRing(score) {
+    var ring = score == null ? 0 : Math.max(0, Math.min(100, Number(score) || 0));
+    var r = 26;
+    var c = 2 * Math.PI * r;
+    var offset = c * (1 - ring / 100);
+    return (
+      '<svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true" style="display:block;border-radius:9999px;overflow:visible">' +
+      '<circle cx="34" cy="34" r="' +
+      r +
+      '" fill="none" stroke="#1e293b" stroke-width="7"></circle>' +
+      '<circle cx="34" cy="34" r="' +
+      r +
+      '" fill="none" stroke="#60a5fa" stroke-width="7" stroke-linecap="round" ' +
+      'stroke-dasharray="' +
+      c.toFixed(2) +
+      '" stroke-dashoffset="' +
+      offset.toFixed(2) +
+      '" transform="rotate(-90 34 34)"></circle>' +
+      '<text x="34" y="37" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Plus Jakarta Sans,system-ui,sans-serif">' +
+      esc(score == null ? "—" : ring + "/100") +
+      "</text></svg>"
     );
   }
 
@@ -337,11 +463,20 @@
     var style = document.createElement("style");
     style.id = "mkt-hub-style";
     style.textContent =
-      "main{background:transparent}" +
+      "html,body{background:#f4f7fb!important}" +
+      "main{background:transparent!important;max-width:1600px}" +
+      '[data-sol-shell="marketing"]{background:#fff!important;border-bottom:1px solid #e2e8f0!important}' +
+      '[data-sol-shell="marketing"] a{border-radius:10px!important}' +
+      ".mkt-card{border-radius:16px}" +
       ".sol-desk-root{border-radius:16px!important;border-color:#e2e8f0!important;box-shadow:0 1px 2px rgba(15,23,42,.04)!important}" +
       ".sol-desk-root .sol-desk-send,.sol-desk-root [data-sol-desk-nueva]{background:#0f172a!important}" +
-      ".sol-desk-root [data-sol-desk-historial]{background:#f8fafc}";
+      ".sol-desk-root [data-sol-desk-historial]{background:#f8fafc}" +
+      ".sol-desk-root .sol-desk-user{background:#e8f1ff!important;color:#0f172a!important}" +
+      ".mkt-agent-card:hover{border-color:#cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.06)}" +
+      ".mkt-action-row:hover,.mkt-opp-row:hover{background:#f8fafc}";
     document.head.appendChild(style);
+    document.documentElement.style.backgroundColor = "#f4f7fb";
+    document.body.style.backgroundColor = "#f4f7fb";
   }
 
   function emptyState(msg) {
@@ -357,8 +492,8 @@
       return (
         '<div class="' +
         CARD +
-        ' border-amber-200 bg-amber-50/50">' +
-        '<div class="text-[11px] font-semibold uppercase tracking-wide text-amber-700">Cleexs</div>' +
+        ' border-amber-200 bg-amber-50/50 h-full flex flex-col justify-center">' +
+        '<div class="text-[11px] font-semibold uppercase tracking-wide text-amber-700">Cleexs Score</div>' +
         '<p class="mt-1 text-[13px] text-amber-900">' +
         esc((cleexs && cleexs.reason) || "Cleexs no configurado.") +
         "</p></div>"
@@ -370,58 +505,64 @@
     var domain = (snap.brand && snap.brand.domain) || "";
     var latest = snap.latest || {};
     var top3 = latest.brandInTop3Pct != null ? Math.round(latest.brandInTop3Pct) : null;
-    var history = (snap.history || [])
-      .slice()
-      .reverse()
-      .map(function (h) {
-        return h.cleexsScore;
-      });
-    var ring = score == null ? 0 : Math.max(0, Math.min(100, score));
+    var history = (snap.history || []).map(function (h) {
+      return Number(h.cleexsScore);
+    }).filter(function (n) {
+      return Number.isFinite(n);
+    });
+    // Normalizar a cronológico ascendente (viejo → nuevo) para el sparkline.
+    if (history.length >= 2 && history[0] > history[history.length - 1]) {
+      history = history.slice().reverse();
+    }
     return (
-      '<div class="rounded-xl bg-slate-900 text-white p-4 shadow-sm">' +
-      '<div class="flex flex-wrap items-center gap-5">' +
-      "<div>" +
-      '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Cleexs Score</div>' +
+      '<div class="h-full rounded-2xl bg-[#0f172a] text-white px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.08)] flex flex-col justify-center">' +
+      '<div class="flex flex-wrap items-center gap-x-5 gap-y-3">' +
+      '<div class="min-w-[112px]">' +
+      '<div class="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">Cleexs Score</div>' +
       '<div class="mt-1 text-[40px] font-bold tracking-tight leading-none">' +
       esc(score == null ? "—" : String(score)) +
       "</div>" +
-      '<div class="mt-2 text-[12px] text-slate-300">' +
+      '<div class="mt-1.5 text-[12px] text-slate-300 truncate max-w-[180px]">' +
       esc(brand) +
       (domain ? " · " + esc(domain) : "") +
       "</div></div>" +
-      '<div class="relative h-16 w-16 rounded-full" style="background:conic-gradient(#60a5fa ' +
-      ring +
-      '%, #1e293b 0)">' +
-      '<div class="absolute inset-1.5 rounded-full bg-slate-900 flex items-center justify-center text-[12px] font-bold">' +
-      esc(score == null ? "—" : score + "/100") +
-      "</div></div>" +
-      '<div class="min-w-[140px]">' +
+      '<div class="shrink-0">' +
+      scoreRing(score) +
+      "</div>" +
+      '<div class="min-w-[168px] flex-1">' +
       '<div class="text-[11px] text-slate-400 mb-1">Visibilidad de marca</div>' +
       sparkline(history) +
-      "</div>" +
-      '<div class="ml-auto grid grid-cols-2 gap-4 text-right">' +
-      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Cobertura</div><div class="text-[20px] font-bold">' +
+      '<div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] whitespace-nowrap">' +
+      '<div><span class="text-slate-400">Cobertura</span> <span class="font-bold text-white">' +
       esc(top3 == null ? "—" : top3 + "%") +
-      "</div></div>" +
-      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Prompts analizados</div><div class="text-[20px] font-bold">' +
+      "</span></div>" +
+      '<div><span class="text-slate-400">Prompts analizados</span> <span class="font-bold text-white">' +
       esc(String(latest.promptsAnalyzed != null ? latest.promptsAnalyzed : "—")) +
-      "</div></div>" +
-      "</div></div></div>"
+      "</span></div>" +
+      "</div></div></div></div>"
     );
   }
 
-  function opsBanner(ok, errMsg, workspaceName) {
+  function opsBanner(ok, errMsg, workspaceName, opts) {
+    opts = opts || {};
     if (!ok) {
       return notice(
         errMsg || "No se pudo cargar la API de Marketing. Revisá el backend.",
         "err",
       );
     }
-    return notice(
-      "Marketing operativo · datos " +
-        (workspaceName || "TransitOne") +
-        " (API). Envío de email deshabilitado hasta conectar dominio.",
-      "ok",
+    var name = workspaceName || "TransitOne";
+    var sending = opts.sendingEnabled
+      ? "Envío de emails conectado."
+      : "Envío de emails pendiente de conectar dominio.";
+    return (
+      '<div class="rounded-xl border border-emerald-200/80 bg-emerald-50 px-3.5 py-2 text-[12px] font-semibold text-emerald-800 flex items-start gap-2">' +
+      icon("info", 16) +
+      "<span>Datos de demostración · " +
+      esc(name) +
+      " · " +
+      esc(sending) +
+      "</span></div>"
     );
   }
 
@@ -449,106 +590,111 @@
     var agents = data.agents || [];
     var campaigns = (data.campaigns || []).slice(0, 5);
     var opportunities = (data.opportunities || []).slice(0, 4);
+    var firstCamp = campaigns[0];
     var agentIcons = {
       estrategia: "calendar_month",
       email: "mail",
       contenidos: "newspaper",
       ofertas: "percent",
-      visibilidad: "visibility",
+      visibilidad: "monitoring",
       difusion: "campaign",
-      resultados: "monitoring",
+      resultados: "insights",
     };
     var agentMeta = {
       estrategia: {
-        hint: s.campaigns ? s.campaigns + " campañas en el planificador" : "Organiza y propone campañas",
+        hint: "Organiza y propone campañas.",
+        status: firstCamp
+          ? truncate(firstCamp.sourceLabel || firstCamp.title || "Campaña lista", 28)
+          : "Sin campañas todavía",
         chip: s.campaigns ? "Propuesta lista" : "Sin campañas",
         tone: s.campaigns ? "amber" : "slate",
       },
       email: {
         hint: "Redacta y prepara emails.",
+        status: (s.emailsDraft || 0) + " en borrador",
         chip: (s.emailsApproved || 0) + " aprobado" + ((s.emailsApproved || 0) === 1 ? "" : "s"),
         tone: "emerald",
       },
       contenidos: {
         hint: "Genera ideas y piezas de contenido.",
-        chip: (s.pieces || 0) + " piezas",
+        status: (s.pieces || 0) + " piezas en cola",
+        chip: (s.pieces || 0) ? "En revisión" : "Sin piezas",
         tone: "amber",
       },
       ofertas: {
         hint: "Crea y actualiza ofertas comerciales.",
-        chip: (s.offersExpired || 0) ? s.offersExpired + " ofertas requieren actualización" : "Ofertas al día",
+        status: (s.offersExpired || 0)
+          ? s.offersExpired + " requieren actualización"
+          : "Catálogo al día",
+        chip: (s.offersExpired || 0) ? "Atención" : "Listo",
         tone: (s.offersExpired || 0) ? "amber" : "emerald",
       },
       visibilidad: {
         hint: "Analiza la presencia de la marca en IA y Google.",
-        chip: "Visibilidad",
+        status: "Score Cleexs activo",
+        chip: "Aprobado",
         tone: "emerald",
       },
       difusion: {
         hint: "Identifica ideas, blogs y directorios.",
-        chip: (s.diffusionOpportunities || 0) + " oportunidades de contenido",
+        status: (s.diffusionOpportunities || 0) + " oportunidades",
+        chip: "Detectadas",
         tone: "sky",
       },
       resultados: {
         hint: "Mide el desempeño y recomienda mejoras.",
+        status: "Métricas operativas",
         chip: "Lista",
         tone: "emerald",
       },
     };
 
-    function chip(text, tone) {
-      var cls =
-        tone === "emerald"
-          ? "bg-emerald-50 text-emerald-700"
-          : tone === "sky"
-            ? "bg-sky-50 text-sky-700"
-            : tone === "amber"
-              ? "bg-amber-50 text-amber-800"
-              : "bg-slate-100 text-slate-600";
-      return (
-        '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ' +
-        cls +
-        '">' +
-        esc(text) +
-        "</span>"
-      );
-    }
-
     var agentsHtml = agents
       .map(function (a) {
-        var meta = agentMeta[a.key] || { hint: a.description, chip: "Abrir", tone: "slate" };
+        var meta =
+          agentMeta[a.key] || {
+            hint: a.description || "Abrir agente",
+            status: "Disponible",
+            chip: "Abrir",
+            tone: "slate",
+          };
         return (
           '<button type="button" data-act="1" data-mkt-go="' +
           esc(a.route) +
-          '" class="rounded-xl border border-slate-200 bg-white p-3 text-left hover:border-slate-300 hover:shadow-sm transition-all">' +
-          '<div class="flex items-start gap-2">' +
-          '<span class="w-8 h-8 rounded-lg bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">' +
+          '" class="mkt-agent-card rounded-2xl border border-slate-200 bg-white p-3.5 text-left transition-all">' +
+          '<div class="flex items-start gap-2.5">' +
+          '<span class="w-9 h-9 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">' +
           icon(agentIcons[a.key] || "campaign", 18) +
           "</span>" +
           '<div class="min-w-0">' +
-          '<div class="text-[13px] font-bold text-slate-900">' +
+          '<div class="text-[13px] font-bold text-slate-900 leading-tight">' +
           esc(a.name) +
           "</div>" +
-          '<p class="mt-0.5 text-[11px] text-slate-500 leading-snug">' +
+          '<p class="mt-1 text-[11px] text-slate-500 leading-snug">' +
           esc(meta.hint) +
           "</p></div></div>" +
-          '<div class="mt-3 flex items-center justify-end gap-2">' +
-          chip(meta.chip, meta.tone) +
+          '<div class="mt-3 flex items-center justify-between gap-2">' +
+          '<span class="text-[11px] text-slate-500 truncate">' +
+          esc(meta.status) +
+          "</span>" +
+          softChip(meta.chip, meta.tone) +
           "</div></button>"
         );
       })
       .join("");
 
     var actions = [];
-    if (campaigns[0]) {
+    if (firstCamp) {
       actions.push({
-        title: "Revisar campaña de " + (campaigns[0].sourceLabel || campaigns[0].title),
-        hint: "Propuesta lista · " + (campaigns[0].audience || "Planificador"),
+        icon: "campaign",
+        title: "Revisar campaña de " + (firstCamp.sourceLabel || firstCamp.title),
+        hint: "Propuesta lista · " + (firstCamp.audience || "Planificador"),
         route: "/marketing/estrategia",
       });
     }
     if (s.offersExpired) {
       actions.push({
+        icon: "sell",
         title: "Actualizar " + s.offersExpired + " ofertas vencidas",
         hint: "Revisá y renová las ofertas que se vencieron.",
         route: "/marketing/ofertas",
@@ -556,6 +702,7 @@
     }
     if (!data.sendingEnabled) {
       actions.push({
+        icon: "domain",
         title: "Conectar dominio para enviar emails",
         hint: "Configurá tu dominio para habilitar el envío de campañas.",
         route: "/marketing/email",
@@ -566,35 +713,55 @@
         return (
           '<button type="button" data-act="1" data-mkt-go="' +
           esc(a.route) +
-          '" class="w-full flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0 text-left">' +
-          "<div><div class=\"text-[13px] font-semibold text-slate-900\">" +
+          '" class="mkt-action-row w-full flex items-center gap-3 py-2.5 px-1 rounded-lg border-b border-slate-100 last:border-0 text-left">' +
+          '<span class="w-8 h-8 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">' +
+          icon(a.icon || "chevron_right", 16) +
+          "</span>" +
+          '<div class="min-w-0 flex-1"><div class="text-[13px] font-semibold text-slate-900">' +
           esc(truncate(a.title, 54)) +
           '</div><div class="text-[11px] text-slate-500">' +
           esc(truncate(a.hint, 64)) +
-          '</div></div><span class="text-slate-400">' +
-          icon("arrow_forward", 16) +
+          '</div></div><span class="text-slate-400 shrink-0">' +
+          icon("chevron_right", 18) +
           "</span></button>"
         );
       })
       .join("");
 
+    function channelMeta(c) {
+      if (c._count && c._count.emails) return { label: "Email", icon: "mail" };
+      if (c.sourceType === "opportunity") return { label: "Rankear", icon: "monitoring" };
+      if (String(c.channel || "").toLowerCase().indexOf("linkedin") >= 0)
+        return { label: "LinkedIn", icon: "group" };
+      if (String(c.channel || "").toLowerCase().indexOf("web") >= 0)
+        return { label: "Web", icon: "language" };
+      return { label: "Planificador", icon: "calendar_month" };
+    }
+
     var campsHtml = campaigns.length
       ? '<div class="overflow-x-auto"><table class="w-full text-left">' +
         '<thead><tr class="text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-100">' +
-        "<th class=\"py-2 font-semibold\">Campaña</th><th class=\"py-2 font-semibold\">Canal</th><th class=\"py-2 font-semibold\">Estado</th><th class=\"py-2 font-semibold\">Actualización</th><th></th></tr></thead><tbody>" +
+        '<th class="py-2 pr-3 font-semibold">Campaña</th><th class="py-2 pr-3 font-semibold">Canal</th><th class="py-2 pr-3 font-semibold">Estado</th><th class="py-2 pr-3 font-semibold">Actualización</th><th></th></tr></thead><tbody>' +
         campaigns
           .map(function (c) {
-            var channel = (c._count && c._count.emails ? "Email" : c.sourceType === "opportunity" ? "Rankear" : "Planificador");
+            var ch = channelMeta(c);
             return (
               '<tr class="border-b border-slate-50 last:border-0">' +
-              '<td class="py-3 pr-3"><div class="text-[13px] font-semibold text-slate-900">' +
+              '<td class="py-3 pr-3">' +
+              '<div class="flex items-start gap-2.5">' +
+              '<span class="mt-0.5 w-8 h-8 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">' +
+              icon("campaign", 16) +
+              "</span>" +
+              '<div class="min-w-0"><div class="text-[13px] font-semibold text-slate-900">' +
               esc(truncate(c.title, 42)) +
               '</div><div class="text-[11px] text-slate-500">' +
               esc(truncate(c.objective || c.audience || "", 64)) +
+              "</div></div></div></td>" +
+              '<td class="py-3 pr-3">' +
+              '<div class="inline-flex items-center gap-1.5 text-[12px] text-slate-600">' +
+              icon(ch.icon, 15) +
+              esc(ch.label) +
               "</div></td>" +
-              '<td class="py-3 pr-3 text-[12px] text-slate-600">' +
-              esc(channel) +
-              "</td>" +
               '<td class="py-3 pr-3">' +
               badge(c.status) +
               "</td>" +
@@ -602,7 +769,7 @@
               esc(relDay(c.updatedAt || c.createdAt)) +
               "</td>" +
               '<td class="py-3 text-right"><button type="button" data-act="1" data-mkt-go="/marketing/estrategia" class="text-slate-400 hover:text-slate-700">' +
-              icon("arrow_forward", 16) +
+              icon("chevron_right", 18) +
               "</button></td></tr>"
             );
           })
@@ -610,36 +777,46 @@
         "</tbody></table></div>"
       : emptyState("Todavía no hay campañas.");
 
+    var oppIcons = ["local_shipping", "location_on", "inventory_2", "shopping_cart"];
     var oppHtml = opportunities.length
       ? opportunities
-          .map(function (o) {
+          .map(function (o, idx) {
             return (
-              '<button type="button" data-act="1" data-mkt-go="/marketing/estrategia" class="w-full flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0 text-left">' +
-              '<div class="min-w-0"><div class="text-[13px] font-semibold text-slate-900 truncate">' +
+              '<button type="button" data-act="1" data-mkt-go="/marketing/estrategia" class="mkt-opp-row w-full flex items-center gap-3 py-2.5 px-1 rounded-lg border-b border-slate-100 last:border-0 text-left">' +
+              '<span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">' +
+              icon(oppIcons[idx % oppIcons.length], 16) +
+              "</span>" +
+              '<div class="min-w-0 flex-1"><div class="text-[13px] font-semibold text-slate-900 truncate">' +
               esc(o.keyword) +
-              '</div><div class="text-[11px] text-slate-500">Sugerida por Rankear</div></div>' +
+              '</div><div class="text-[11px] text-slate-500">Sugeridas por Rankear</div></div>' +
               '<div class="flex items-center gap-1.5 shrink-0">' +
-              chip("IA", "sky") +
-              chip("Google", "slate") +
-              icon("arrow_forward", 16) +
-              "</div></button>"
+              softChip("IA", "sky") +
+              softChip("Google", "slate") +
+              '<span class="text-slate-400">' +
+              icon("chevron_right", 18) +
+              "</span></div></button>"
             );
           })
           .join("")
       : emptyState("Sin oportunidades abiertas.");
 
     var steps = [
-      ["search", "Detecta"],
-      ["edit_calendar", "Planifica"],
-      ["inventory_2", "Prepara"],
-      ["check_circle", "Aprobás"],
-      ["monitoring", "Mide"],
+      ["search", "Detecta", false],
+      ["edit_calendar", "Planifica", false],
+      ["inventory_2", "Prepara", false],
+      ["check_circle", "Aprobás", true],
+      ["monitoring", "Mide", false],
     ]
       .map(function (step, i) {
+        var tone = step[2]
+          ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+          : "bg-slate-50 border-slate-200 text-slate-600";
         return (
-          (i ? '<span class="text-slate-300">' + icon("arrow_forward", 14) + "</span>" : "") +
+          (i ? '<span class="text-slate-300 shrink-0">' + icon("arrow_forward", 14) + "</span>" : "") +
           '<div class="flex flex-col items-center gap-1 min-w-[52px]">' +
-          '<span class="w-8 h-8 rounded-full bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center">' +
+          '<span class="w-8 h-8 rounded-full border flex items-center justify-center ' +
+          tone +
+          '">' +
           icon(step[0], 16) +
           '</span><span class="text-[10px] font-semibold text-slate-500">' +
           esc(step[1]) +
@@ -648,36 +825,53 @@
       })
       .join("");
 
+    var hubSubtitle =
+      "Detectamos oportunidades, creamos campañas y medimos resultados.";
+
     return (
       '<div class="space-y-4">' +
-      opsBanner(true, null, data.workspaceName) +
+      opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
       pageHeader(
         "Hub de Marketing",
-        data.tagline ||
-          "Detectamos oportunidades, creamos campañas y medimos resultados.",
+        hubSubtitle,
         "campaign",
-        '<div class="flex items-center gap-2">' +
-          chip("Operativo", "sky") +
+        softChip("Datos demo", "demo") +
           '<button type="button" data-act="1" data-mkt-go="/marketing/estrategia" class="' +
           BTN_PRIMARY +
           '">' +
           icon("add", 16) +
-          " Nueva campaña</button></div>",
+          " Nueva campaña</button>",
       ) +
-      '<div class="grid xl:grid-cols-[1.35fr_1fr] gap-3">' +
+      /* Fila superior: CLEEXS compacto + 4 KPIs en UNA sola fila */
+      '<div class="grid grid-cols-1 xl:grid-cols-[minmax(300px,1.15fr)_minmax(0,1.85fr)] gap-3 items-stretch">' +
       cleexsScoreBlock(data.cleexs) +
-      '<div class="grid grid-cols-2 gap-3">' +
-      statCard("Campañas", s.campaigns, (s.campaignsApprovedOrActive || 0) + " activas / aprobadas", "campaign") +
-      statCard("Ofertas", s.offersActive, (s.offersExpired || 0) + " vencidas", "sell") +
-      statCard("Emails", s.emailsDraft, (s.emailsApproved || 0) + " aprobados", "mail") +
-      statCard("Oportunidades", s.opportunitiesOpen, (s.pieces || 0) + " piezas por preparar", "track_changes") +
+      '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
+      statCard(
+        "Campañas",
+        s.campaigns,
+        (s.campaignsApprovedOrActive || 0) + " activas / aprobadas",
+        "calendar_month",
+      ) +
+      statCard("Ofertas", s.offersActive || 0, (s.offersExpired || 0) + " vencidas", "sell") +
+      statCard(
+        "Emails",
+        s.emailsDraft,
+        (s.emailsApproved || 0) + " aprobado" + ((s.emailsApproved || 0) === 1 ? "" : "s"),
+        "mail",
+      ) +
+      statCard(
+        "Oportunidades",
+        s.opportunitiesOpen,
+        (s.pieces || 0) + " piezas por preparar",
+        "track_changes",
+      ) +
       "</div></div>" +
-      '<div class="grid xl:grid-cols-[1.4fr_0.8fr] gap-3">' +
+      '<div class="grid xl:grid-cols-[1.65fr_0.95fr] gap-3">' +
       '<section class="' +
       CARD +
       '"><div class="mb-3"><h2 class="text-[15px] font-bold text-slate-900">Agentes de Marketing</h2>' +
       '<p class="text-[12px] text-slate-500">Agentes especializados que proponen acciones. Vos revisás, aprobás y definís los próximos pasos.</p></div>' +
-      '<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">' +
+      '<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2.5">' +
       agentsHtml +
       "</div></section>" +
       '<div class="space-y-3">' +
@@ -690,10 +884,10 @@
       '<section class="' +
       CARD +
       '"><h2 class="text-[15px] font-bold text-slate-900 mb-3">Cómo trabaja</h2>' +
-      '<div class="flex items-center justify-between gap-1">' +
+      '<div class="flex items-center justify-between gap-1 overflow-x-auto">' +
       steps +
       "</div></section></div></div>" +
-      '<div class="grid xl:grid-cols-[1.4fr_0.8fr] gap-3">' +
+      '<div class="grid xl:grid-cols-[1.65fr_0.95fr] gap-3">' +
       '<section class="' +
       CARD +
       '"><h2 class="text-[15px] font-bold text-slate-900">Últimas campañas</h2>' +
@@ -991,7 +1185,7 @@
 
     return (
       '<div class="space-y-5">' +
-      opsBanner(true, null, overview.workspaceName) +
+      opsBanner(true, null, overview.workspaceName, { sendingEnabled: overview.sendingEnabled }) +
       pageHeader(
         "Planificador de campañas",
         "Convertí oportunidades de Rankear o armá una propuesta desde el catálogo.",
@@ -1491,7 +1685,7 @@
 
     return (
       '<div class="space-y-5">' +
-      opsBanner(true, null, data.workspaceName) +
+      opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
       pageHeader(
         "Email",
         "Armá respuestas para clientes que pidieron contacto, y correos de campaña cuando haga falta.",
@@ -1875,7 +2069,7 @@
 
     return (
       '<div class="space-y-5">' +
-      opsBanner(true, null, data.workspaceName) +
+      opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
       pageHeader(
         "Promociones",
         "El agente arma la oferta con un concepto y un criterio. Después la revisás, aprobás y activás.",
@@ -2285,7 +2479,7 @@
 
     return (
       '<div class="space-y-5">' +
-      opsBanner(true, null, data.workspaceName) +
+      opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
       pageHeader(
         "Rankear",
         "El agente lee la presencia de marca, pide concepto y criterio, y pasa el trabajo a campañas, contenidos y email.",
@@ -2717,7 +2911,7 @@
 
     return (
       '<div class="space-y-5">' +
-      opsBanner(true, null, data.workspaceName) +
+      opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
       pageHeader(
         "Contenidos",
         "El agente genera piezas con un concepto y un criterio. Después las revisás y aprobás.",
@@ -3081,7 +3275,7 @@
 
     return (
       '<div class="space-y-5">' +
-      opsBanner(true, null, data.workspaceName) +
+      opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
       pageHeader(
         "Menciones",
         "El agente elige medios y arma la propuesta de contacto con un concepto y un criterio.",
@@ -3494,7 +3688,7 @@
 
     return (
       '<div class="space-y-5">' +
-      opsBanner(true, null, data.workspaceName) +
+      opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
       pageHeader(
         "Analítica",
         "El agente mide la operación de SOL y el trabajo de marketing, y arma el diagnóstico con concepto y criterio.",

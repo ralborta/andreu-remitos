@@ -113,7 +113,9 @@
       '<aside class="w-full md:w-[240px] lg:w-[260px] shrink-0 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/70 flex flex-col min-h-0">' +
         '<div class="px-3 py-3 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">' +
           '<div class="min-w-0"><p class="text-xs font-extrabold text-slate-800 tracking-tight truncate">Historial</p>' +
-          '<p class="text-[10px] text-slate-400">Chats de ' + esc(label) + "</p></div>" +
+          '<p class="text-[10px] text-slate-400">' +
+          esc(el.getAttribute("data-history-hint") || ("Chats de " + label)) +
+          "</p></div>" +
           '<button type="button" data-sol-desk-nueva class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0e1738] text-white text-[11px] font-semibold hover:bg-[#14214d]" title="Nueva conversación">' +
             '<span class="material-symbols-outlined text-[14px]">add</span> Nueva</button>' +
         "</div>" +
@@ -128,7 +130,13 @@
             '<div class="w-8 h-8 rounded-lg bg-[#0e1738] text-white flex items-center justify-center shrink-0">' +
               '<span class="material-symbols-outlined text-[18px]">' + esc(icon) + "</span></div>" +
             '<div class="min-w-0"><div class="flex items-center gap-2 flex-wrap">' +
-              '<p class="text-sm font-extrabold text-slate-900">' + esc(label) + "</p></div>" +
+              '<p class="text-sm font-extrabold text-slate-900">' +
+              esc(el.getAttribute("data-assistant-title") || label) +
+              "</p>" +
+              (el.getAttribute("data-demo") === "1"
+                ? '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-100">Demo</span>'
+                : "") +
+              "</div>" +
               '<p data-sol-desk-status class="text-[11px] text-slate-500 truncate">' + esc(subtitle) + "</p>" +
             "</div></div>" +
         "</div>" +
