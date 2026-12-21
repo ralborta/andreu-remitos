@@ -658,7 +658,7 @@ export async function procesarGastoWhatsApp({
   };
 }
 
-const ENCARGADO_MAX_BOLETAS = 10;
+const ENCARGADO_MAX_BOLETAS = 30;
 
 function mensajeEncargadoInicio() {
   return (
