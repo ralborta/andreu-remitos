@@ -183,8 +183,8 @@ export default async function marketingRoutes(fastify) {
   fastify.post("/offers", async (request, reply) => {
     try {
       const body = request.body ?? {};
-      if (!body.title || !body.description) {
-        return reply.code(400).send({ error: "Faltan title y description" });
+      if (!body.concept && (!body.title || !body.description)) {
+        return reply.code(400).send({ error: "Faltan el concepto, o el título y la descripción" });
       }
       return reply.code(201).send(createOffer(body));
     } catch (err) {
