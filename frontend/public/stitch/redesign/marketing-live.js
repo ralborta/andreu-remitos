@@ -2726,25 +2726,31 @@
             var topic = conv.topic || o.topic || "";
             var url = conv.url || o.url || "";
             var domain = conv.domain || o.domain || "";
-            var last = o.lastPitch || ((o.drafts || [])[0] || null);
+            var draftsForOpp = o.drafts || [];
+            var last = o.lastPitch || draftsForOpp[0] || null;
+            var pendingDraft =
+              draftsForOpp.find(function (d) {
+                return d && d.id && d.status === "draft" && (d.body || d.concept);
+              }) || null;
+            if (last && !last.id && pendingDraft) last = pendingDraft;
             var highlight =
               mentionFlash && mentionFlash.opportunityId === o.id
                 ? " ring-2 ring-emerald-400 border-emerald-300"
                 : "";
             var draftActions = "";
-            if (last && last.id && last.status === "draft") {
+            if (pendingDraft) {
               draftActions =
                 '<button type="button" data-act="1" data-mkt-mention-draft="' +
                 esc(o.id) +
                 '" data-draft="' +
-                esc(last.id) +
+                esc(pendingDraft.id) +
                 '" data-status="approved" class="' +
                 BTN_PRIMARY +
                 '">Aprobar propuesta</button>' +
                 '<button type="button" data-act="1" data-mkt-mention-draft="' +
                 esc(o.id) +
                 '" data-draft="' +
-                esc(last.id) +
+                esc(pendingDraft.id) +
                 '" data-status="discarded" class="' +
                 BTN_SECONDARY +
                 '">Descartar</button>';
