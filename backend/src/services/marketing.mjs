@@ -1,7 +1,10 @@
 import {
   CAMPAIGN_GOALS,
   MKT_AGENTS,
+  CONTENT_TONES,
+  CONTENT_TYPES,
   buildCampaignProposal,
+  buildContentDraft,
   buildEmailDraft,
   buildReplyDraft,
   campaignFromOpportunity,
@@ -383,20 +386,32 @@ export async function getVisibilidad() {
   return { workspace: WORKSPACE_SLUG, cleexs, google, opportunities, questions };
 }
 
+function serializePiece(p) {
+  return {
+    id: p.id,
+    title: p.title,
+    type: p.type,
+    status: p.status,
+    slug: p.slug ?? null,
+    keyword: p.keyword ?? null,
+    updatedAt: p.updatedAt,
+    publication: p.publication ?? null,
+    cluster: p.cluster ?? null,
+    concept: p.concept ?? null,
+    criteria: p.criteria ?? null,
+    criterionSummary: p.criterionSummary ?? null,
+    rationale: p.rationale ?? null,
+    body: p.body ?? null,
+    excerpt: p.excerpt ?? null,
+    source: p.source ?? null,
+    catalogItemId: p.catalogItemId ?? null,
+  };
+}
+
 export function getContenidos() {
   ensureSeed();
   const pieces = listCollection("pieces", { take: 60, orderBy: "updatedAt", order: "desc" }).map(
-    (p) => ({
-      id: p.id,
-      title: p.title,
-      type: p.type,
-      status: p.status,
-      slug: p.slug ?? null,
-      keyword: p.keyword ?? null,
-      updatedAt: p.updatedAt,
-      publication: p.publication ?? null,
-      cluster: p.cluster ?? null,
-    }),
+    serializePiece,
   );
   const publications = countCollection(
     "pieces",
@@ -406,7 +421,172 @@ export function getContenidos() {
     (acc, p) => ({ ...acc, [p.status]: (acc[p.status] ?? 0) + 1 }),
     {},
   );
-  return { workspace: WORKSPACE_SLUG, pieces, byStatus, publications };
+  const catalog = listCollection("catalog", { orderBy: "createdAt", order: "desc" });
+  const questions = listCollection("questions", {
+    take: 12,
+    orderBy: "priority",
+    order: "desc",
+  });
+  const opportunities = listCollection("opportunities", {
+    take: 8,
+    orderBy: "opportunityScore",
+    order: "desc",
+  });
+  return {
+    workspace: WORKSPACE_SLUG,
+    workspaceName: workspaceName(),
+    agent: MKT_AGENTS.find((a) => a.key === "contenidos"),
+    pieces,
+    byStatus,
+    publications,
+    catalog,
+    questions,
+    opportunities,
+    types: CONTENT_TYPES,
+    tones: CONTENT_TONES,
+    goals: CAMPAIGN_GOALS,
+    publishingNote:
+      "La publicación en la web se habilita cuando el sitio esté conectado. Por ahora el agente deja piezas aprobables.",
+  };
+}
+
+function relatedContentSignals(keyword, concept) {
+  const hay = `${keyword || ""} ${concept || ""}`.toLowerCase();
+  const questions = listCollection("questions", {
+    take: 30,
+    orderBy: "priority",
+    order: "desc",
+  });
+  const opportunities = listCollection("opportunities", {
+    take: 30,
+    orderBy: "opportunityScore",
+    order: "desc",
+  });
+  const question =
+    questions.find((q) => hay && String(q.question || "").toLowerCase().includes(hay.slice(0, 24))) ||
+    questions.find((q) =>
+      hay
+        .split(/\s+/)
+        .filter((w) => w.length > 4)
+        .some((w) => String(q.question || "").toLowerCase().includes(w)),
+    ) ||
+    null;
+  const opportunity =
+    opportunities.find((o) => keyword && String(o.keyword || "").toLowerCase() === keyword.toLowerCase()) ||
+    opportunities.find((o) =>
+      hay
+        .split(/\s+/)
+        .filter((w) => w.length > 4)
+        .some((w) => `${o.keyword} ${o.cluster}`.toLowerCase().includes(w)),
+    ) ||
+    null;
+  return { question, opportunity };
+}
+
+export function createPiece(body) {
+  ensureSeed();
+  const concept = String(body?.concept || body?.question || "").trim();
+  if (concept.length < 8) {
+    const err = new Error("Contá el concepto de la pieza (mínimo 8 caracteres)");
+    err.statusCode = 400;
+    throw err;
+  }
+  const type = String(body?.type || "article");
+  if (!CONTENT_TYPES.some((t) => t.key === type)) {
+    const err = new Error("Tipo de contenido inválido");
+    err.statusCode = 400;
+    throw err;
+  }
+  const goal = String(body?.goal || "consultas");
+  if (!CAMPAIGN_GOALS.some((g) => g.key === goal)) {
+    const err = new Error("Objetivo de contenido inválido");
+    err.statusCode = 400;
+    throw err;
+  }
+  const tone = String(body?.tone || "claro");
+  if (!CONTENT_TONES.some((t) => t.key === tone)) {
+    const err = new Error("Tono de contenido inválido");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  let product = null;
+  if (body?.catalogItemId) {
+    product = getItem("catalog", body.catalogItemId);
+    if (!product) {
+      const err = new Error("Servicio/producto no encontrado");
+      err.statusCode = 404;
+      throw err;
+    }
+  }
+
+  const keyword = String(body?.keyword || "").trim();
+  const signals = relatedContentSignals(keyword, concept);
+  const draft = buildContentDraft({
+    workspaceName: workspaceName(),
+    concept,
+    criteria: body?.criteria,
+    audience: body?.audience,
+    type,
+    goal,
+    tone,
+    keyword,
+    product,
+    question: body?.questionText || signals.question?.question || null,
+    opportunity: signals.opportunity,
+  });
+
+  const piece = insertItem("pieces", {
+    id: mktId("pce"),
+    catalogItemId: product?.id ?? null,
+    questionId: body?.questionId || signals.question?.id || null,
+    ...draft,
+    status: "draft",
+  });
+  return {
+    ok: true,
+    piece: serializePiece(piece),
+    published: false,
+    note: "Pieza generada con el concepto y el criterio pedidos. Queda en borrador para revisar.",
+  };
+}
+
+const PIECE_STATUSES = new Set(["draft", "approved", "discarded", "published"]);
+
+export function patchPiece(id, body) {
+  const existing = getItem("pieces", id);
+  if (!existing) {
+    const err = new Error("Pieza no encontrada");
+    err.statusCode = 404;
+    throw err;
+  }
+  if (body.status !== undefined && !PIECE_STATUSES.has(body.status)) {
+    const err = new Error("Estado de pieza inválido");
+    err.statusCode = 400;
+    throw err;
+  }
+  if (body.status === "published") {
+    const err = new Error(
+      "La publicación en la web todavía no está conectada. Aprobá la pieza y queda lista.",
+    );
+    err.statusCode = 400;
+    throw err;
+  }
+  const patch = {};
+  if (body.status !== undefined) patch.status = body.status;
+  const piece = updateItem("pieces", id, patch);
+  return { ok: true, piece: serializePiece(piece) };
+}
+
+export function deletePiece(id) {
+  const existing = getItem("pieces", id);
+  if (!existing) {
+    const err = new Error("Pieza no encontrada");
+    err.statusCode = 404;
+    throw err;
+  }
+  removeItem("pieces", id);
+  return { ok: true };
 }
 
 export function getDifusion() {

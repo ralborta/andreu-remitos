@@ -1778,21 +1778,114 @@
   }
 
   /* ─── Contenidos ─── */
+  var contentFlash = null;
+  var CONTENT_TYPE_ES = {
+    article: "Artículo",
+    landing: "Landing",
+    case_study: "Caso",
+    news: "Nota",
+    social: "Redes",
+  };
+
+  function refreshContenidos(flash) {
+    if (flash) contentFlash = flash;
+    return api("/api/marketing/contenidos")
+      .then(function (data) {
+        mount(renderContenidos(data), wireContenidos);
+        var targetId = contentFlash && contentFlash.pieceId;
+        if (targetId) {
+          var card = document.querySelector('[data-mkt-piece-card="' + targetId + '"]');
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      })
+      .catch(function (err) {
+        toast((err && err.message) || "No se pudo actualizar Contenidos.", "err");
+        throw err;
+      });
+  }
+
+  function afterContenidos(okText) {
+    return function (data) {
+      var piece = data && data.piece;
+      refreshContenidos({
+        tone: "ok",
+        text: piece && piece.title ? okText + ": " + piece.title : okText,
+        pieceId: piece && piece.id,
+      });
+    };
+  }
+
   function renderContenidos(data) {
     var pieces = data.pieces || [];
-    var byStatus = data.byStatus || {};
-    var statusKeys = Object.keys(byStatus);
-    var stats =
-      '<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">' +
-      statCard("Piezas", pieces.length) +
-      statCard("Publicadas", data.publications || 0) +
-      statusKeys
-        .slice(0, 2)
-        .map(function (k) {
-          return statCard(k, byStatus[k]);
-        })
-        .join("") +
-      "</div>";
+    var catalog = data.catalog || [];
+    var questions = data.questions || [];
+    var types = data.types || [];
+    var tones = data.tones || [];
+    var goals = data.goals || [];
+    var drafts = pieces.filter(function (p) { return p.status === "draft"; }).length;
+    var approved = pieces.filter(function (p) {
+      return p.status === "approved" || p.status === "published";
+    }).length;
+
+    var flashHtml = "";
+    if (contentFlash && contentFlash.text) {
+      flashHtml =
+        '<div class="rounded-2xl border px-4 py-3 text-[13px] font-semibold ' +
+        (contentFlash.tone === "err"
+          ? "border-rose-200 bg-rose-50 text-rose-800"
+          : "border-emerald-200 bg-emerald-50 text-emerald-800") +
+        '">' +
+        esc(contentFlash.text) +
+        "</div>";
+    }
+
+    var catOpts = catalog
+      .map(function (c) {
+        return '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>";
+      })
+      .join("");
+    var typeOpts = types
+      .map(function (t) {
+        return '<option value="' + esc(t.key) + '">' + esc(t.label) + "</option>";
+      })
+      .join("");
+    var goalOpts = goals
+      .map(function (g) {
+        return '<option value="' + esc(g.key) + '">' + esc(g.label) + "</option>";
+      })
+      .join("");
+    var toneOpts = tones
+      .map(function (t) {
+        return '<option value="' + esc(t.key) + '">' + esc(t.label) + "</option>";
+      })
+      .join("");
+
+    var questionHtml = questions.length
+      ? questions
+          .map(function (q) {
+            var text = q.question || "";
+            return (
+              '<article class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center gap-3">' +
+              '<div class="min-w-0 flex-1">' +
+              '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Consulta real</div>' +
+              '<p class="mt-1 text-[14px] font-semibold text-slate-900">' +
+              esc(text) +
+              "</p></div>" +
+              '<button type="button" data-act="1" data-mkt-piece-question="' +
+              esc(q.id || "") +
+              '" data-concept="' +
+              esc(text) +
+              '" data-keyword="' +
+              esc(q.cluster || "") +
+              '" class="' +
+              BTN_PRIMARY +
+              ' shrink-0">' +
+              icon("newspaper", 16) +
+              " Generar contenido</button></article>"
+            );
+          })
+          .join("")
+      : emptyState("No hay consultas abiertas. Pedile la pieza al agente con concepto y criterio.");
 
     var list = pieces.length
       ? pieces
@@ -1803,47 +1896,279 @@
                 : p.cluster && p.cluster.name
                   ? p.cluster.name
                   : "";
+            var actions = [];
+            if (p.status === "draft") {
+              actions.push(
+                '<button type="button" data-act="1" data-mkt-piece-status="' +
+                  esc(p.id) +
+                  '" data-status="approved" class="' +
+                  BTN_PRIMARY +
+                  '">Aprobar</button>',
+              );
+              actions.push(
+                '<button type="button" data-act="1" data-mkt-piece-status="' +
+                  esc(p.id) +
+                  '" data-status="discarded" class="' +
+                  BTN_SECONDARY +
+                  '">Descartar</button>',
+              );
+            }
+            actions.push(
+              '<button type="button" data-act="1" data-mkt-del-piece="' +
+                esc(p.id) +
+                '" class="' +
+                BTN_DANGER +
+                '">Eliminar</button>',
+            );
+            var highlight =
+              contentFlash && contentFlash.pieceId === p.id
+                ? " ring-2 ring-emerald-400 border-emerald-300"
+                : "";
             return (
-              '<div class="flex flex-wrap items-start justify-between gap-2 py-3 border-b border-slate-100 last:border-0">' +
-              "<div>" +
-              '<div class="text-[13px] font-semibold text-slate-900">' +
+              '<article data-mkt-piece-card="' +
+              esc(p.id) +
+              '" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3' +
+              highlight +
+              '">' +
+              '<div class="flex flex-wrap items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+              '<h3 class="text-[15px] font-bold text-slate-900">' +
               esc(p.title) +
-              "</div>" +
-              '<div class="mt-1 text-[11px] text-slate-500">' +
-              esc(p.type || "") +
-              (p.keyword ? " · " + esc(p.keyword) : "") +
+              "</h3>" +
+              badge(p.status) +
+              '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold border border-slate-200 bg-slate-50 text-slate-600">' +
+              esc(CONTENT_TYPE_ES[p.type] || p.type || "Pieza") +
+              "</span></div>" +
+              '<p class="mt-1 text-[12px] text-slate-500">' +
+              esc(p.keyword || "Sin tema") +
               (clusterLabel ? " · " + esc(clusterLabel) : "") +
               " · " +
               esc(fmtDate(p.updatedAt)) +
-              "</div>" +
+              "</p></div></div>" +
+              (p.concept
+                ? '<div class="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Concepto</div><p class="mt-1 text-[13px] text-slate-800">' +
+                  esc(p.concept) +
+                  "</p></div>"
+                : "") +
+              (p.criterionSummary
+                ? '<div class="rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-blue-700">Criterio</div><p class="mt-1 text-[13px] text-slate-800">' +
+                  esc(p.criterionSummary) +
+                  "</p></div>"
+                : "") +
+              (p.rationale
+                ? '<p class="text-[12px] text-slate-600">' + esc(p.rationale) + "</p>"
+                : "") +
+              (p.body
+                ? '<pre class="whitespace-pre-wrap text-[13px] leading-6 text-slate-700 bg-slate-50 border border-slate-100 rounded-xl p-4 max-h-64 overflow-auto">' +
+                  esc(p.body) +
+                  "</pre>"
+                : '<p class="text-[12px] text-slate-500">Esta pieza ya estaba cargada. El agente ahora deja concepto, criterio y texto en las nuevas.</p>') +
               (p.publication && p.publication.url
-                ? '<a class="mt-1 inline-block text-[12px] text-blue-600 font-semibold" href="' +
+                ? '<a class="inline-block text-[12px] text-blue-600 font-semibold" href="' +
                   esc(p.publication.url) +
                   '" target="_blank" rel="noopener">Ver publicación</a>'
                 : "") +
-              "</div>" +
-              badge(p.status) +
-              "</div>"
+              '<div class="flex flex-wrap gap-2">' +
+              actions.join("") +
+              "</div></article>"
             );
           })
           .join("")
-      : emptyState("Sin piezas de contenido.");
+      : emptyState("Todavía no hay piezas. Pedile al agente que genere la primera.");
 
     return (
       '<div class="space-y-5">' +
       opsBanner(true, null, data.workspaceName) +
       pageHeader(
         "Contenidos",
-        "Piezas generadas y publicadas (solo lectura en esta vista).",
+        "El agente genera piezas con un concepto y un criterio. Después las revisás y aprobás.",
         "newspaper",
       ) +
-      stats +
-      '<div class="' +
+      flashHtml +
+      notice(
+        data.publishingNote ||
+          "La publicación en la web se habilita cuando el sitio esté conectado. Por ahora el agente deja piezas aprobables.",
+        "",
+      ) +
+      '<div class="grid sm:grid-cols-3 gap-3">' +
+      statCard("Piezas", pieces.length, "En el agente") +
+      statCard("Borradores", drafts, "Para revisar") +
+      statCard("Listas", approved, "Aprobadas o publicadas") +
+      "</div>" +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-2">Piezas</h2>' +
+      ' border-blue-200 bg-gradient-to-br from-white to-blue-50/40">' +
+      '<div class="flex flex-wrap items-start justify-between gap-3 mb-4">' +
+      "<div>" +
+      '<h2 class="text-[18px] font-bold text-slate-900">Pedirle una pieza al agente</h2>' +
+      '<p class="mt-1 text-[13px] text-slate-600">Decile el concepto y el criterio. El agente usa el catálogo y las consultas reales para armar el borrador.</p>' +
+      "</div>" +
+      '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de contenidos</span>' +
+      "</div>" +
+      '<form id="mkt-piece" class="space-y-3.5">' +
+      '<div><label class="' +
+      LABEL +
+      '">Concepto</label><textarea name="concept" class="' +
+      TEXTAREA +
+      '" required minlength="8" placeholder="Ej. Explicar cómo elegir un operador de última milla sin perder el tracking"></textarea></div>' +
+      '<div><label class="' +
+      LABEL +
+      '">Criterio</label><textarea name="criteria" class="' +
+      TEXTAREA +
+      '" placeholder="Ej. Hablarle a e-commerces de AMBA, sin inventar números, y cerrar invitando a consultar"></textarea></div>' +
+      '<div class="grid sm:grid-cols-2 gap-3">' +
+      '<div><label class="' +
+      LABEL +
+      '">Público</label><input name="audience" class="' +
+      INPUT +
+      '" placeholder="Ej. e-commerces en AMBA"/></div>' +
+      '<div><label class="' +
+      LABEL +
+      '">Tema o keyword</label><input name="keyword" class="' +
+      INPUT +
+      '" placeholder="Ej. última milla buenos aires"/></div>' +
+      "</div>" +
+      '<div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">' +
+      '<div><label class="' +
+      LABEL +
+      '">Servicio</label><select name="catalogItemId" class="' +
+      SELECT +
+      '"><option value="">Sin servicio puntual</option>' +
+      catOpts +
+      "</select></div>" +
+      '<div><label class="' +
+      LABEL +
+      '">Formato</label><select name="type" class="' +
+      SELECT +
+      '">' +
+      typeOpts +
+      "</select></div>" +
+      '<div><label class="' +
+      LABEL +
+      '">Objetivo</label><select name="goal" class="' +
+      SELECT +
+      '">' +
+      goalOpts +
+      "</select></div>" +
+      '<div><label class="' +
+      LABEL +
+      '">Tono</label><select name="tone" class="' +
+      SELECT +
+      '">' +
+      toneOpts +
+      "</select></div>" +
+      "</div>" +
+      '<button type="submit" data-act="1" class="' +
+      BTN_PRIMARY +
+      ' h-10 px-5">' +
+      icon("newspaper", 16) +
+      " Generar contenido</button></form></section>" +
+      '<section class="' +
+      CARD +
+      ' space-y-3">' +
+      '<div><h2 class="text-[16px] font-bold text-slate-900">Desde una consulta real</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Si ya hay una pregunta de clientes, el agente puede armar la pieza desde ahí.</p></div>' +
+      '<div class="space-y-3">' +
+      questionHtml +
+      "</div></section>" +
+      '<section class="space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Piezas del agente</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Revisá concepto, criterio y texto antes de aprobar.</p></div>' +
+      '<div class="space-y-3">' +
       list +
-      "</div></div>"
+      "</div></section></div>"
     );
+  }
+
+  function wireContenidos(root) {
+    var form = root.querySelector("#mkt-piece");
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var fd = new FormData(form);
+        var concept = String(fd.get("concept") || "").trim();
+        if (concept.length < 8) {
+          toast("Contá el concepto de la pieza.", "err");
+          return;
+        }
+        var btn = form.querySelector('button[type="submit"]');
+        var restore = setBusy(btn, "Generando…");
+        mut(
+          "/api/marketing/contenidos",
+          {
+            method: "POST",
+            body: {
+              concept: concept,
+              criteria: String(fd.get("criteria") || "").trim() || undefined,
+              audience: String(fd.get("audience") || "").trim() || undefined,
+              keyword: String(fd.get("keyword") || "").trim() || undefined,
+              catalogItemId: String(fd.get("catalogItemId") || "").trim() || undefined,
+              type: String(fd.get("type") || "article"),
+              goal: String(fd.get("goal") || "consultas"),
+              tone: String(fd.get("tone") || "claro"),
+            },
+          },
+          "Contenido generado",
+          afterContenidos("Contenido generado"),
+        ).then(function (data) {
+          if (!data) restore();
+        });
+      });
+    }
+    root.querySelectorAll("[data-mkt-piece-question]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var restore = setBusy(btn, "Generando…");
+        mut(
+          "/api/marketing/contenidos",
+          {
+            method: "POST",
+            body: {
+              concept: btn.getAttribute("data-concept") || "",
+              questionId: btn.getAttribute("data-mkt-piece-question") || undefined,
+              questionText: btn.getAttribute("data-concept") || "",
+              keyword: btn.getAttribute("data-keyword") || undefined,
+              type: "article",
+              goal: "consultas",
+              tone: "claro",
+              criteria: "Responder la consulta con claridad, sin inventar datos, e invitar a contactarse.",
+            },
+          },
+          "Contenido generado",
+          afterContenidos("Contenido generado"),
+        ).then(function (data) {
+          if (!data) restore();
+        });
+      });
+    });
+    root.querySelectorAll("[data-mkt-piece-status]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        mut(
+          "/api/marketing/contenidos/" + encodeURIComponent(btn.getAttribute("data-mkt-piece-status")),
+          { method: "PATCH", body: { status: btn.getAttribute("data-status") } },
+          "Pieza actualizada",
+          function () {
+            refreshContenidos({
+              tone: "ok",
+              text: "Pieza actualizada.",
+              pieceId: btn.getAttribute("data-mkt-piece-status"),
+            });
+          },
+        );
+      });
+    });
+    root.querySelectorAll("[data-mkt-del-piece]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (!confirm("¿Eliminar esta pieza?")) return;
+        mut(
+          "/api/marketing/contenidos/" + encodeURIComponent(btn.getAttribute("data-mkt-del-piece")),
+          { method: "DELETE" },
+          "Pieza eliminada",
+          function () {
+            refreshContenidos({ tone: "ok", text: "Pieza eliminada." });
+          },
+        );
+      });
+    });
   }
 
   /* ─── Difusión ─── */
@@ -2089,11 +2414,7 @@
     }
 
     if (key === "contenidos") {
-      api("/api/marketing/contenidos")
-        .then(function (data) {
-          mount(renderContenidos(data), null);
-        })
-        .catch(errorMain);
+      refreshContenidos().catch(errorMain);
       return;
     }
 

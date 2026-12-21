@@ -118,8 +118,12 @@
     "Contenidos",
     function () {
       return api("/api/marketing/contenidos").then(function (data) {
-        var rows = asArr(data, "items");
-        return "Contenidos: " + (rows.length || (data && data.total) || 0) + " ítems en cola/publicados.";
+        var rows = asArr(data, "pieces");
+        return (
+          "Contenidos: " +
+          rows.length +
+          " piezas. Pedime un concepto y un criterio en la pantalla y genero el borrador."
+        );
       });
     }
   );

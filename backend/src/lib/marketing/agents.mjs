@@ -252,3 +252,128 @@ export function buildCampaignProposal(input) {
     },
   };
 }
+
+export const CONTENT_TYPES = [
+  { key: "article", label: "Artículo para la web" },
+  { key: "landing", label: "Landing de servicio" },
+  { key: "case_study", label: "Caso de cliente" },
+  { key: "news", label: "Nota o novedad" },
+  { key: "social", label: "Post para redes" },
+];
+
+export const CONTENT_TONES = [
+  { key: "claro", label: "Claro y directo" },
+  { key: "cercano", label: "Cercano" },
+  { key: "experto", label: "Experto, como referente" },
+];
+
+function slugifyContent(text) {
+  return String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+/**
+ * El agente de Contenidos pide concepto y criterio.
+ * Con eso, el catálogo y las señales de Rankear, arma una pieza aprobable.
+ */
+export function buildContentDraft(input) {
+  const type = CONTENT_TYPES.find((t) => t.key === input.type) ?? CONTENT_TYPES[0];
+  const goal =
+    CAMPAIGN_GOALS.find((g) => g.key === input.goal) ??
+    CAMPAIGN_GOALS.find((g) => g.key === "consultas");
+  const tone = CONTENT_TONES.find((t) => t.key === input.tone) ?? CONTENT_TONES[0];
+  const concept = String(input.concept || "").trim();
+  const audience =
+    String(input.audience || "").trim() ||
+    input.product?.audience ||
+    "Clientes y prospectos interesados";
+  const keyword = String(input.keyword || input.opportunity?.keyword || "").trim();
+  const criteriaNotes = String(input.criteria || "").trim();
+  const product = input.product || null;
+  const question = input.question || null;
+  const opportunity = input.opportunity || null;
+  const workspaceName = input.workspaceName || "el equipo";
+
+  const title = concept.length <= 90 ? concept : `${concept.slice(0, 87)}…`;
+  const criterionSummary = [
+    `Público: ${audience}`,
+    `Formato: ${type.label}`,
+    `Objetivo: ${goal.label}`,
+    `Tono: ${tone.label}`,
+    keyword ? `Tema: ${keyword}` : null,
+    product ? `Servicio: ${product.name}` : null,
+    criteriaNotes ? `Criterio: ${criteriaNotes}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const obtained = [
+    product ? `Usó el servicio ${product.name} del catálogo.` : null,
+    question ? `Respondió la consulta real: ${question}` : null,
+    opportunity
+      ? `Se apoyó en la oportunidad de Rankear "${opportunity.keyword}".`
+      : null,
+  ].filter(Boolean);
+
+  const body = [
+    concept,
+    "",
+    `Esta pieza está pensada para ${audience}.`,
+    "",
+    product
+      ? `${product.name}: ${product.description}`
+      : "La pieza se apoya en lo que la marca ya ofrece y en las consultas reales.",
+    product?.priceText ? `Referencia comercial: ${product.priceText}.` : "",
+    "",
+    question ? `Una consulta frecuente es: ${question}` : "",
+    question
+      ? "La respuesta tiene que ser concreta, usable y sin inventar datos."
+      : "",
+    "",
+    criteriaNotes ? `Criterio a respetar: ${criteriaNotes}` : "",
+    "",
+    goal.key === "consultas" || goal.key === "ventas"
+      ? "Si te sirve, escribinos y vemos si encaja con tu operación."
+      : "Si querés profundizar, el equipo puede contarte cómo lo resolvemos en la práctica.",
+    "",
+    `— ${workspaceName}`,
+  ]
+    .filter((line) => line !== "")
+    .join("\n");
+
+  return {
+    title,
+    type: type.key,
+    slug: slugifyContent(title) || "pieza-contenido",
+    keyword: keyword || null,
+    cluster: opportunity?.cluster
+      ? { name: opportunity.cluster }
+      : keyword
+        ? { name: keyword }
+        : null,
+    concept,
+    criteria: {
+      audience,
+      goal: goal.key,
+      goalLabel: goal.label,
+      tone: tone.key,
+      toneLabel: tone.label,
+      channel: type.key,
+      channelLabel: type.label,
+      notes: criteriaNotes || null,
+    },
+    criterionSummary,
+    rationale:
+      obtained.join(" ") ||
+      "El agente armó la pieza con el concepto y el criterio pedidos.",
+    body,
+    excerpt: body.replace(/\s+/g, " ").slice(0, 180),
+    source: "agent",
+    publication: null,
+  };
+}

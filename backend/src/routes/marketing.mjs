@@ -7,6 +7,8 @@ import {
   deleteEmail,
   deleteOffer,
   createEmail,
+  createPiece,
+  deletePiece,
   generateEmail,
   getCatalog,
   getContenidos,
@@ -18,6 +20,7 @@ import {
   patchCatalogItem,
   patchEmail,
   patchOffer,
+  patchPiece,
   proposeCampaign,
 } from "../services/marketing.mjs";
 
@@ -82,6 +85,30 @@ export default async function marketingRoutes(fastify) {
   fastify.get("/contenidos", async (_request, reply) => {
     try {
       return getContenidos();
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  fastify.post("/contenidos", async (request, reply) => {
+    try {
+      return reply.code(201).send(createPiece(request.body ?? {}));
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  fastify.patch("/contenidos/:id", async (request, reply) => {
+    try {
+      return patchPiece(request.params.id, request.body ?? {});
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  fastify.delete("/contenidos/:id", async (request, reply) => {
+    try {
+      return deletePiece(request.params.id);
     } catch (err) {
       return sendError(reply, err);
     }
