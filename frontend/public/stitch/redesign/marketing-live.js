@@ -2844,7 +2844,7 @@
       .replace(/\s+/g, " ")
       .trim();
     return {
-      kicker: clipText(String((p && p.kicker) || "Logística para tu negocio").trim(), 32),
+      kicker: String((p && p.kicker) || "Logística para tu negocio").trim(),
       headline: shortHeadline(p),
       subtitle: clipText(excerpt, 78) || "Conectá tu operación con cada entrega.",
       cta: clipText(
