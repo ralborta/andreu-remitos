@@ -32,6 +32,13 @@ import { resumenReclamos } from "../db/reclamos-store.mjs";
 import { resumenIncidencias } from "../db/incidencias-store.mjs";
 import { resumenEvidence } from "../db/evidence-store.mjs";
 import { resumenEta } from "./eta-agent.mjs";
+import {
+  generateCampaignCopy,
+  generateContentDraft,
+  generateEmailDraft,
+  generateMentionPitch,
+  generateOfferDraft,
+} from "./marketing-generate.mjs";
 
 const WORKSPACE_SLUG = "sol";
 const SENDING_NOTE =
@@ -358,21 +365,46 @@ export async function proposeCampaign(body) {
     brief = { ...brief, cleexs: { configured: false, reason: cleexs.reason } };
   }
 
+  const generated = await generateCampaignCopy(
+    {
+      workspaceName: workspaceName(),
+      product: {
+        name: product.name,
+        description: product.description,
+        priceText: product.priceText,
+      },
+      audience: proposal.audience,
+      goalLabel: goal.label,
+      notes: body.notes ?? null,
+      obtained: proposal.brief?.obtained,
+      concept: proposal.title,
+    },
+    {
+      title: proposal.title,
+      objective,
+      audience: proposal.audience,
+    },
+  );
+
   const campaign = insertItem("campaigns", {
     id: mktId("cmp"),
-    title: proposal.title,
-    objective,
-    audience: proposal.audience,
+    title: generated.title,
+    objective: generated.objective,
+    audience: generated.audience,
     sourceType: "catalog",
     sourceLabel: product.name,
     sourceRefId: product.id,
     status: "proposed",
     startsAt: null,
     endsAt: null,
-    brief,
+    brief: { ...brief, source: generated.source || "template" },
   });
 
-  return { ok: true, campaign, proposal: { ...proposal, objective } };
+  return {
+    ok: true,
+    campaign,
+    proposal: { ...proposal, title: generated.title, objective: generated.objective, audience: generated.audience },
+  };
 }
 
 export async function getVisibilidad() {
@@ -547,7 +579,7 @@ function relatedContentSignals(keyword, concept) {
   return { question, opportunity };
 }
 
-export function createPiece(body) {
+export async function createPiece(body) {
   ensureSeed();
   const concept = String(body?.concept || body?.question || "").trim();
   if (concept.length < 8) {
@@ -586,7 +618,7 @@ export function createPiece(body) {
 
   const keyword = String(body?.keyword || "").trim();
   const signals = relatedContentSignals(keyword, concept);
-  const draft = buildContentDraft({
+  const draftInput = {
     workspaceName: workspaceName(),
     concept,
     criteria: body?.criteria,
@@ -598,7 +630,8 @@ export function createPiece(body) {
     product,
     question: body?.questionText || signals.question?.question || null,
     opportunity: signals.opportunity,
-  });
+  };
+  const draft = await generateContentDraft(draftInput, buildContentDraft(draftInput));
 
   const piece = insertItem("pieces", {
     id: mktId("pce"),
@@ -692,7 +725,7 @@ function applyMentionPitch(opportunity, pitch) {
   });
 }
 
-export function createMentionPitch(id, body) {
+export async function createMentionPitch(id, body) {
   ensureSeed();
   const opportunity = getItem("growthOpportunities", id);
   if (!opportunity) {
@@ -715,19 +748,20 @@ export function createMentionPitch(id, body) {
       throw err;
     }
   }
-  const pitch = buildMentionPitch({
+  const pitchInput = {
     workspaceName: workspaceName(),
     concept,
     criteria: body?.criteria,
     audience: body?.audience,
     opportunity,
     product,
-  });
+  };
+  const pitch = await generateMentionPitch(pitchInput, buildMentionPitch(pitchInput));
   const saved = applyMentionPitch(opportunity, pitch);
   return { ok: true, opportunity: saved, pitch };
 }
 
-export function analyzeDifusion(body) {
+export async function analyzeDifusion(body) {
   ensureSeed();
   const concept = String(body?.concept || "").trim();
   if (concept.length < 8) {
@@ -749,15 +783,21 @@ export function analyzeDifusion(body) {
     orderBy: "opportunityScore",
     order: "desc",
   });
-  const pitches = opportunities.map((opportunity) => {
-    const pitch = buildMentionPitch({
-      workspaceName: workspaceName(),
-      concept,
-      criteria: body?.criteria,
-      audience: body?.audience,
-      opportunity,
-      product,
-    });
+  const generatedPitches = await Promise.all(
+    opportunities.map(async (opportunity) => {
+      const pitchInput = {
+        workspaceName: workspaceName(),
+        concept,
+        criteria: body?.criteria,
+        audience: body?.audience,
+        opportunity,
+        product,
+      };
+      const pitch = await generateMentionPitch(pitchInput, buildMentionPitch(pitchInput));
+      return { opportunity, pitch };
+    }),
+  );
+  const pitches = generatedPitches.map(({ opportunity, pitch }) => {
     applyMentionPitch(opportunity, pitch);
     return {
       opportunityId: opportunity.id,
@@ -1042,7 +1082,7 @@ export async function analyzeResultados(body) {
   };
 }
 
-export function createCampaign(body) {
+export async function createCampaign(body) {
   let title = body?.title;
   let objective = body?.objective;
   let audience = body?.audience;
@@ -1062,9 +1102,19 @@ export function createCampaign(body) {
     );
     if (existing) return { ok: true, campaign: existing, existed: true };
     const built = campaignFromOpportunity(opp);
-    title = title ?? built.title;
-    objective = objective ?? built.objective;
-    audience = audience ?? built.audience;
+    const generated = await generateCampaignCopy(
+      {
+        workspaceName: workspaceName(),
+        concept: built.title,
+        audience: built.audience,
+        opportunity: { keyword: opp.keyword, cluster: opp.cluster },
+        notes: built.objective,
+      },
+      built,
+    );
+    title = title ?? generated.title;
+    objective = objective ?? generated.objective;
+    audience = audience ?? generated.audience;
     sourceType = "opportunity";
     sourceLabel = opp.keyword;
     sourceRefId = opp.id;
@@ -1152,7 +1202,7 @@ function normalizeOfferChannels(channels) {
   return clean.length ? [...new Set(clean)] : ["email", "web"];
 }
 
-export function createOffer(body) {
+export async function createOffer(body) {
   ensureSeed();
   const concept = String(body?.concept || "").trim();
   let title = String(body?.title || "").trim().slice(0, 200);
@@ -1184,7 +1234,8 @@ export function createOffer(body) {
       err.statusCode = 400;
       throw err;
     }
-    draft = buildOfferDraft({
+    const offerInput = {
+      workspaceName: workspaceName(),
       concept,
       criteria: body?.criteria,
       audience: body?.audience,
@@ -1193,7 +1244,8 @@ export function createOffer(body) {
       discountText: body?.discountText,
       product,
       campaign,
-    });
+    };
+    draft = await generateOfferDraft(offerInput, buildOfferDraft(offerInput));
     title = draft.title;
     description = draft.description;
   }
@@ -1289,7 +1341,7 @@ export function deleteOffer(id) {
   return { ok: true };
 }
 
-export function createEmail(body) {
+export async function createEmail(body) {
   ensureSeed();
   const kind = body?.kind === "campaign" || body?.campaignId ? "campaign" : "reply";
   if (kind === "campaign") {
@@ -1308,12 +1360,14 @@ export function createEmail(body) {
     throw err;
   }
 
-  const draft = buildReplyDraft({
+  const replyInput = {
+    kind: "reply",
     workspaceName: workspaceName(),
     contactName: body?.contactName,
     requestText,
     channel: body?.channel || "email",
-  });
+  };
+  const draft = await generateEmailDraft(replyInput, buildReplyDraft(replyInput));
   const email = insertItem("emails", {
     id: mktId("eml"),
     campaignId: null,
@@ -1330,7 +1384,7 @@ export function createEmail(body) {
   };
 }
 
-export function generateEmail(campaignId) {
+export async function generateEmail(campaignId) {
   const campaign = getItem("campaigns", campaignId);
   if (!campaign) {
     const err = new Error("Campaña no encontrada");
@@ -1346,13 +1400,16 @@ export function generateEmail(campaignId) {
         (o.status === "approved" || o.status === "active"),
     })[0] ?? null;
 
-  const draft = buildEmailDraft({
+  const emailInput = {
+    kind: "campaign",
     workspaceName: workspaceName(),
     campaignTitle: campaign.title,
     objective: campaign.objective,
     audience: campaign.audience,
     offer,
-  });
+    campaign,
+  };
+  const draft = await generateEmailDraft(emailInput, buildEmailDraft(emailInput));
   const email = insertItem("emails", {
     id: mktId("eml"),
     campaignId: campaign.id,
