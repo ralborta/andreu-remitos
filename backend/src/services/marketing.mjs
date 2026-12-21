@@ -499,6 +499,10 @@ function serializePiece(p) {
     rationale: p.rationale ?? null,
     body: p.body ?? null,
     excerpt: p.excerpt ?? null,
+    kicker: p.kicker ?? null,
+    headline: p.headline ?? null,
+    subtitle: p.subtitle ?? null,
+    cta: p.cta ?? null,
     source: p.source ?? null,
     catalogItemId: p.catalogItemId ?? null,
   };

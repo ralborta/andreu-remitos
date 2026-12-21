@@ -373,6 +373,10 @@ export function buildContentDraft(input) {
       "El agente armó la pieza con el concepto y el criterio pedidos.",
     body,
     excerpt: body.replace(/\s+/g, " ").slice(0, 180),
+    kicker: "Logística para tu negocio",
+    headline: title.length <= 72 ? title : `${title.slice(0, 69)}…`,
+    subtitle: concept.replace(/\s+/g, " ").slice(0, 90) || body.replace(/\s+/g, " ").slice(0, 90),
+    cta: "Hablemos de tus envíos",
     source: "agent",
     publication: null,
   };

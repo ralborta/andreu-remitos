@@ -76,7 +76,8 @@ export async function generateContentDraft(input, fallback) {
       lengthHint,
       briefLines(input),
       `Formato: ${type}. Objetivo: ${input.goal || ""}. Tono: ${input.tone || ""}.`,
-      'JSON: {"title":"...","body":"...","excerpt":"..."}',
+      "Además armá el texto corto del post visual: kicker de 3 a 6 palabras, titular de 4 a 10 palabras, bajada de una línea y un llamado a la acción corto.",
+      'JSON: {"title":"...","body":"...","excerpt":"...","kicker":"...","headline":"...","subtitle":"...","cta":"..."}',
     ].join("\n"),
     type === "social" ? 700 : 1600,
   );
@@ -89,6 +90,10 @@ export async function generateContentDraft(input, fallback) {
     title,
     body,
     excerpt: pick(parsed, "excerpt", 20, body.replace(/\s+/g, " ").slice(0, 180)),
+    kicker: pick(parsed, "kicker", 4, "Logística para tu negocio"),
+    headline: pick(parsed, "headline", 8, title),
+    subtitle: pick(parsed, "subtitle", 8, body.replace(/\s+/g, " ").slice(0, 90)),
+    cta: pick(parsed, "cta", 4, "Hablemos de tus envíos"),
     source: "llm",
   };
 }

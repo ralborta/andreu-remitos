@@ -473,7 +473,51 @@
       ".sol-desk-root [data-sol-desk-historial]{background:#f8fafc}" +
       ".sol-desk-root .sol-desk-user{background:#e8f1ff!important;color:#0f172a!important}" +
       ".mkt-agent-card:hover{border-color:#cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.06)}" +
-      ".mkt-action-row:hover,.mkt-opp-row:hover{background:#f8fafc}";
+      ".mkt-action-row:hover,.mkt-opp-row:hover{background:#f8fafc}" +
+      ".mkt-post{width:100%;max-width:280px;aspect-ratio:4/5;border-radius:18px;overflow:hidden;box-shadow:0 12px 28px rgba(15,23,42,.14);background:#fff;display:flex;flex-direction:column;position:relative}" +
+      ".mkt-post-lg{max-width:380px}" +
+      ".mkt-post-kicker{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}" +
+      ".mkt-post-kicker i{width:3px;height:14px;border-radius:2px;display:inline-block;flex:0 0 auto}" +
+      ".mkt-post-headline{font-weight:800;letter-spacing:-.03em;line-height:1.05}" +
+      ".mkt-post-sub{line-height:1.35}" +
+      ".mkt-post-photo{background:#dbe4ee center/cover no-repeat;flex:1;min-height:0}" +
+      ".mkt-post-brand{font-weight:800;letter-spacing:-.03em}" +
+      ".mkt-post-cta{border-radius:12px;font-weight:700;white-space:nowrap}" +
+      ".mkt-post-driver{background:#fff;color:#0b1b3a}" +
+      ".mkt-post-driver .mkt-post-head{padding:16px 16px 12px}" +
+      ".mkt-post-driver .mkt-post-kicker{color:#0f172a}" +
+      ".mkt-post-driver .mkt-post-kicker i{background:#22c55e}" +
+      ".mkt-post-driver .mkt-post-headline{margin-top:10px;font-size:24px;color:#0b1b3a}" +
+      ".mkt-post-lg.mkt-post-driver .mkt-post-headline{font-size:32px}" +
+      ".mkt-post-driver .mkt-post-sub{margin-top:8px;font-size:13px;color:#475569}" +
+      ".mkt-post-driver .mkt-post-foot{background:#071433;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px}" +
+      ".mkt-post-driver .mkt-post-brand{font-size:16px}" +
+      ".mkt-post-driver .mkt-post-cta{border:1.5px solid #fff;padding:7px 10px;font-size:11px}" +
+      ".mkt-post-warehouse .mkt-post-photo{flex:1.15}" +
+      ".mkt-post-warehouse .mkt-post-head{padding:14px 16px 12px;background:#fff}" +
+      ".mkt-post-warehouse .mkt-post-kicker{color:#1d4ed8}" +
+      ".mkt-post-warehouse .mkt-post-kicker i{background:#22c55e}" +
+      ".mkt-post-warehouse .mkt-post-headline{margin-top:8px;font-size:22px;color:#0b1b3a}" +
+      ".mkt-post-lg.mkt-post-warehouse .mkt-post-headline{font-size:30px}" +
+      ".mkt-post-warehouse .mkt-post-sub{margin-top:6px;font-size:13px;color:#475569}" +
+      ".mkt-post-warehouse .mkt-post-foot{background:#071433;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px}" +
+      ".mkt-post-warehouse .mkt-post-cta{background:#fff;color:#071433;padding:8px 10px;font-size:11px}" +
+      ".mkt-post-tracking{background:#071433;color:#fff}" +
+      ".mkt-post-tracking .mkt-post-split{display:flex;flex:1;min-height:0}" +
+      ".mkt-post-tracking .mkt-post-head{width:52%;padding:16px 12px 12px 16px;display:flex;flex-direction:column}" +
+      ".mkt-post-tracking .mkt-post-brand{font-size:18px;margin-bottom:18px}" +
+      ".mkt-post-tracking .mkt-post-kicker{color:#60a5fa}" +
+      ".mkt-post-tracking .mkt-post-kicker i{display:none}" +
+      ".mkt-post-tracking .mkt-post-headline{margin-top:10px;font-size:24px;color:#fff}" +
+      ".mkt-post-lg.mkt-post-tracking .mkt-post-headline{font-size:30px}" +
+      ".mkt-post-tracking .mkt-post-sub{margin-top:10px;font-size:12px;color:#cbd5e1}" +
+      ".mkt-post-tracking .mkt-post-photo{width:48%;border-top-left-radius:42px;border-bottom-left-radius:42px}" +
+      ".mkt-post-tracking .mkt-post-foot{padding:12px 14px 14px}" +
+      ".mkt-post-tracking .mkt-post-cta{display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;padding:10px 12px;font-size:12px;width:100%;white-space:normal;text-align:center}" +
+      ".mkt-post-modal{position:fixed;inset:0;z-index:10080;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.62)}" +
+      ".mkt-post-modal.is-open{display:flex}" +
+      ".mkt-post-dialog{width:min(460px,100%);background:#fff;border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(15,23,42,.28)}" +
+      ".mkt-post-dialog .mkt-post{margin:0 auto}";
     document.head.appendChild(style);
     document.documentElement.style.backgroundColor = "#f4f7fb";
     document.body.style.backgroundColor = "#f4f7fb";
@@ -2769,6 +2813,195 @@
 
   /* ─── Contenidos ─── */
   var contentFlash = null;
+  var lastContenidosPieces = [];
+  var postPreviewChoice = {};
+  var POST_TEMPLATES = ["driver", "warehouse", "tracking"];
+  var POST_PHOTOS = {
+    driver: "/stitch/redesign/mkt-posts/driver.webp",
+    warehouse: "/stitch/redesign/mkt-posts/warehouse.webp",
+    tracking: "/stitch/redesign/mkt-posts/tracking.webp",
+  };
+
+  function clipText(value, max) {
+    var text = String(value || "").replace(/\s+/g, " ").trim();
+    if (text.length <= max) return text;
+    return text.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
+  }
+
+  function pieceVisual(p) {
+    var title = String((p && (p.headline || p.title)) || "TransitOne").trim();
+    var excerpt = String((p && (p.subtitle || p.excerpt || p.body)) || "")
+      .replace(/\s+/g, " ")
+      .trim();
+    return {
+      kicker: String((p && p.kicker) || "Logística para tu negocio").trim(),
+      headline: clipText(title, 72),
+      subtitle: clipText(excerpt, 110) || "Conectá tu operación con cada entrega.",
+      cta: String((p && p.cta) || "Hablemos de tus envíos")
+        .replace(/\s*→\s*$/, "")
+        .trim(),
+    };
+  }
+
+  function pickPostTemplate(p) {
+    if (p && postPreviewChoice[p.id]) return postPreviewChoice[p.id];
+    var text = [p && p.keyword, p && p.concept, p && p.title, p && p.headline, p && p.kicker]
+      .join(" ")
+      .toLowerCase();
+    if (/visib|track|seguim|informaci/.test(text)) return "tracking";
+    if (/distrib|dep[oó]sito|almac[eé]n|carga|empres/.test(text)) return "warehouse";
+    if (/milla|[uú]ltima|entrega|repart|chofer|domicilio/.test(text)) return "driver";
+    var id = String((p && p.id) || "");
+    var n = 0;
+    for (var i = 0; i < id.length; i++) n += id.charCodeAt(i);
+    return POST_TEMPLATES[n % POST_TEMPLATES.length];
+  }
+
+  function renderPostPreview(p, large) {
+    var visual = pieceVisual(p);
+    var tpl = pickPostTemplate(p);
+    var photo = POST_PHOTOS[tpl] || POST_PHOTOS.driver;
+    var size = large ? " mkt-post-lg" : "";
+    var cta = esc(visual.cta) + " →";
+    if (tpl === "warehouse") {
+      return (
+        '<div class="mkt-post mkt-post-warehouse' +
+        size +
+        '">' +
+        '<div class="mkt-post-photo" style="background-image:url(\'' +
+        photo +
+        "')\"></div>" +
+        '<div class="mkt-post-head">' +
+        '<div class="mkt-post-kicker"><i></i>' +
+        esc(visual.kicker) +
+        "</div>" +
+        '<div class="mkt-post-headline">' +
+        esc(visual.headline) +
+        "</div>" +
+        '<div class="mkt-post-sub">' +
+        esc(visual.subtitle) +
+        "</div></div>" +
+        '<div class="mkt-post-foot"><div class="mkt-post-brand">TransitOne</div><div class="mkt-post-cta">' +
+        cta +
+        "</div></div></div>"
+      );
+    }
+    if (tpl === "tracking") {
+      return (
+        '<div class="mkt-post mkt-post-tracking' +
+        size +
+        '">' +
+        '<div class="mkt-post-split">' +
+        '<div class="mkt-post-head">' +
+        '<div class="mkt-post-brand">TransitOne</div>' +
+        '<div class="mkt-post-kicker">' +
+        esc(visual.kicker) +
+        "</div>" +
+        '<div class="mkt-post-headline">' +
+        esc(visual.headline) +
+        "</div>" +
+        '<div class="mkt-post-sub">' +
+        esc(visual.subtitle) +
+        "</div></div>" +
+        '<div class="mkt-post-photo" style="background-image:url(\'' +
+        photo +
+        "')\"></div></div>" +
+        '<div class="mkt-post-foot"><div class="mkt-post-cta">' +
+        cta +
+        "</div></div></div>"
+      );
+    }
+    return (
+      '<div class="mkt-post mkt-post-driver' +
+      size +
+      '">' +
+      '<div class="mkt-post-head">' +
+      '<div class="mkt-post-kicker"><i></i>' +
+      esc(visual.kicker) +
+      "</div>" +
+      '<div class="mkt-post-headline">' +
+      esc(visual.headline) +
+      "</div>" +
+      '<div class="mkt-post-sub">' +
+      esc(visual.subtitle) +
+      "</div></div>" +
+      '<div class="mkt-post-photo" style="background-image:url(\'' +
+      photo +
+      "')\"></div>" +
+      '<div class="mkt-post-foot"><div class="mkt-post-brand">TransitOne</div><div class="mkt-post-cta">' +
+      cta +
+      "</div></div></div>"
+    );
+  }
+
+  function ensurePostModal() {
+    var modal = document.getElementById("mkt-post-modal");
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = "mkt-post-modal";
+    modal.className = "mkt-post-modal";
+    modal.setAttribute("data-act", "1");
+    modal.innerHTML =
+      '<div class="mkt-post-dialog" role="dialog" aria-modal="true" aria-labelledby="mkt-post-title">' +
+      '<div class="flex items-start justify-between gap-3 mb-3">' +
+      '<div><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Vista de demo</div>' +
+      '<h2 id="mkt-post-title" class="text-[16px] font-bold text-slate-900">Así se vería el post</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Es una vista previa. La publicación real se habilita cuando el canal esté conectado.</p></div>' +
+      '<button type="button" data-act="1" data-mkt-close-post class="' +
+      BTN_SECONDARY +
+      '">Cerrar</button></div>' +
+      '<div id="mkt-post-stage"></div>' +
+      '<div class="mt-4 flex flex-wrap gap-2">' +
+      '<button type="button" data-act="1" data-mkt-cycle-post class="' +
+      BTN_SECONDARY +
+      '">Otro diseño</button>' +
+      '<button type="button" data-act="1" data-mkt-close-post class="' +
+      BTN_PRIMARY +
+      '">Listo</button></div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener("click", function (ev) {
+      if (ev.target === modal) closePostPreview();
+    });
+    modal.querySelectorAll("[data-mkt-close-post]").forEach(function (btn) {
+      btn.addEventListener("click", closePostPreview);
+    });
+    modal.querySelector("[data-mkt-cycle-post]").addEventListener("click", function () {
+      var id = modal.getAttribute("data-piece-id");
+      var piece = lastContenidosPieces.filter(function (p) {
+        return p.id === id;
+      })[0];
+      if (!piece) return;
+      var current = pickPostTemplate(piece);
+      var idx = POST_TEMPLATES.indexOf(current);
+      postPreviewChoice[id] = POST_TEMPLATES[(idx + 1) % POST_TEMPLATES.length];
+      openPostPreview(id);
+      var cardPreview = document.querySelector('[data-mkt-piece-card="' + id + '"] [data-mkt-post-preview]');
+      if (cardPreview) cardPreview.innerHTML = renderPostPreview(piece, false);
+    });
+    return modal;
+  }
+
+  function closePostPreview() {
+    var modal = document.getElementById("mkt-post-modal");
+    if (modal) modal.classList.remove("is-open");
+  }
+
+  function openPostPreview(id) {
+    var piece = lastContenidosPieces.filter(function (p) {
+      return p.id === id;
+    })[0];
+    if (!piece) {
+      toast("No encontré esa pieza para mostrarla.", "err");
+      return;
+    }
+    var modal = ensurePostModal();
+    modal.setAttribute("data-piece-id", id);
+    var title = document.getElementById("mkt-post-title");
+    if (title) title.textContent = piece.title || "Así se vería el post";
+    var stage = document.getElementById("mkt-post-stage");
+    if (stage) stage.innerHTML = renderPostPreview(piece, true);
+    modal.classList.add("is-open");
+  }
   var CONTENT_TYPE_ES = {
     article: "Artículo",
     landing: "Landing",
@@ -2781,11 +3014,13 @@
     if (flash) contentFlash = flash;
     return api("/api/marketing/contenidos")
       .then(function (data) {
+        lastContenidosPieces = data.pieces || [];
         mount(renderContenidos(data), wireContenidos);
         var targetId = contentFlash && contentFlash.pieceId;
         if (targetId) {
           var card = document.querySelector('[data-mkt-piece-card="' + targetId + '"]');
           if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (contentFlash && contentFlash.openPreview) openPostPreview(targetId);
         }
       })
       .catch(function (err) {
@@ -2801,6 +3036,7 @@
         tone: "ok",
         text: piece && piece.title ? okText + ": " + piece.title : okText,
         pieceId: piece && piece.id,
+        openPreview: true,
       });
     };
   }
@@ -2903,6 +3139,13 @@
                   '">Descartar</button>',
               );
             }
+            actions.unshift(
+              '<button type="button" data-act="1" data-mkt-see-post="' +
+                esc(p.id) +
+                '" class="' +
+                BTN_SECONDARY +
+                '">Ver post</button>',
+            );
             actions.push(
               '<button type="button" data-act="1" data-mkt-del-piece="' +
                 esc(p.id) +
@@ -2920,6 +3163,11 @@
               '" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3' +
               highlight +
               '">' +
+              '<div class="grid lg:grid-cols-[280px_1fr] gap-4 items-start">' +
+              '<div data-mkt-post-preview class="flex justify-center lg:justify-start">' +
+              renderPostPreview(p, false) +
+              "</div>" +
+              '<div class="min-w-0 space-y-3">' +
               '<div class="flex flex-wrap items-start justify-between gap-2">' +
               '<div class="min-w-0">' +
               '<div class="flex flex-wrap items-center gap-2">' +
@@ -2961,7 +3209,7 @@
                 : "") +
               '<div class="flex flex-wrap gap-2">' +
               actions.join("") +
-              "</div></article>"
+              "</div></div></div></article>"
             );
           })
           .join("")
@@ -2972,7 +3220,7 @@
       opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
       pageHeader(
         "Contenidos",
-        "El agente genera piezas con un concepto y un criterio. Después las revisás y aprobás.",
+        "El agente genera piezas con un concepto y un criterio. Cada una se puede ver como post de demo.",
         "newspaper",
       ) +
       flashHtml +
@@ -3146,6 +3394,11 @@
             });
           },
         );
+      });
+    });
+    root.querySelectorAll("[data-mkt-see-post]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openPostPreview(btn.getAttribute("data-mkt-see-post"));
       });
     });
     root.querySelectorAll("[data-mkt-del-piece]").forEach(function (btn) {
