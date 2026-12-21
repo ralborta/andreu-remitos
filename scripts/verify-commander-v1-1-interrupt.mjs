@@ -1,5 +1,5 @@
 /**
- * Tests SOL Commander v1.1 Interrupt & Resume — C1–C8 + edge cases.
+ * Tests Empliados Commander v1.1 Interrupt & Resume — C1–C8 + edge cases.
  * No activa TransitOne. Usa DATA_DIR temporal.
  *
  * Usage: node scripts/verify-commander-v1-1-interrupt.mjs
@@ -13,14 +13,14 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "commander-v11-"));
 process.env.DATA_DIR = TMP;
-process.env.SOL_COMMANDER_V1 = "true";
-process.env.SOL_COMMANDER_SHADOW = "true";
-process.env.SOL_COMMANDER_V1_1_INTERRUPT = "true";
-process.env.SOL_COMMANDER_V1_1_MAX_DEPTH = "2";
-process.env.SOL_COMMANDER_V1_1_ALLOWLIST = "5491100001001,5491100001002,5491100001003,5491100001004,5491100001005,5491100001505,5491100001006,5491100001606,5491100001007,5491100001008,5491100001009,5491100001010,5491100001011,5491100001012,5491100001013";
+process.env.EMPLIADOS_COMMANDER_V1 = "true";
+process.env.EMPLIADOS_COMMANDER_SHADOW = "true";
+process.env.EMPLIADOS_COMMANDER_V1_1_INTERRUPT = "true";
+process.env.EMPLIADOS_COMMANDER_V1_1_MAX_DEPTH = "2";
+process.env.EMPLIADOS_COMMANDER_V1_1_ALLOWLIST = "5491100001001,5491100001002,5491100001003,5491100001004,5491100001005,5491100001505,5491100001006,5491100001606,5491100001007,5491100001008,5491100001009,5491100001010,5491100001011,5491100001012,5491100001013";
 // TTL corto para C8 / expire (override por tipo)
-process.env.SOL_COMMANDER_V1_1_PAUSED_TTL_MS = String(60 * 60 * 1000); // 1h default test
-process.env.SOL_COMMANDER_V1_1_TTL_REMITO_REVISION_MS = "50"; // 50ms para expire rápido
+process.env.EMPLIADOS_COMMANDER_V1_1_PAUSED_TTL_MS = String(60 * 60 * 1000); // 1h default test
+process.env.EMPLIADOS_COMMANDER_V1_1_TTL_REMITO_REVISION_MS = "50"; // 50ms para expire rápido
 
 const {
   decide,
@@ -98,7 +98,7 @@ function seedActive(subjectId, processType, agentId, domainRef = null) {
 // Allowlist: sujeto fuera → decideV1 (sin push)
 try {
   reset();
-  process.env.SOL_COMMANDER_V1_1_ALLOWLIST = "5491100001001";
+  process.env.EMPLIADOS_COMMANDER_V1_1_ALLOWLIST = "5491100001001";
   const sid = "5491999888777";
   interrupt.ensureActiveFromDomain({
     subjectId: sid,
@@ -116,11 +116,11 @@ try {
   });
   assert.notEqual(d.interrupt?.op, "push");
   assert.equal(interrupt.stackDepth(sid), 0);
-  process.env.SOL_COMMANDER_V1_1_ALLOWLIST =
+  process.env.EMPLIADOS_COMMANDER_V1_1_ALLOWLIST =
     "5491100001001,5491100001002,5491100001003,5491100001004,5491100001005,5491100001505,5491100001006,5491100001606,5491100001007,5491100001008,5491100001009,5491100001010,5491100001011,5491100001012,5491100001013";
   ok("allowlist: sujeto fuera → V1 sin interrupt");
 } catch (e) {
-  process.env.SOL_COMMANDER_V1_1_ALLOWLIST =
+  process.env.EMPLIADOS_COMMANDER_V1_1_ALLOWLIST =
     "5491100001001,5491100001002,5491100001003,5491100001004,5491100001005,5491100001505,5491100001006,5491100001606,5491100001007,5491100001008,5491100001009,5491100001010,5491100001011,5491100001012,5491100001013";
   fail("allowlist off-subject", e);
 }
@@ -429,7 +429,7 @@ try {
 // ─── Parity V1 con flag OFF ─────────────────────────────────────
 try {
   reset();
-  process.env.SOL_COMMANDER_V1_1_INTERRUPT = "false";
+  process.env.EMPLIADOS_COMMANDER_V1_1_INTERRUPT = "false";
   assert.equal(isCommanderV11InterruptEnabled(), false);
 
   const sid = "5491100001011";
@@ -452,10 +452,10 @@ try {
   assert.equal(interrupt.stackDepth(sid), 0);
 
   // Re-enable for leftover assertions
-  process.env.SOL_COMMANDER_V1_1_INTERRUPT = "true";
-  ok("rollback: SOL_COMMANDER_V1_1_INTERRUPT=false → parity decideV1");
+  process.env.EMPLIADOS_COMMANDER_V1_1_INTERRUPT = "true";
+  ok("rollback: EMPLIADOS_COMMANDER_V1_1_INTERRUPT=false → parity decideV1");
 } catch (e) {
-  process.env.SOL_COMMANDER_V1_1_INTERRUPT = "true";
+  process.env.EMPLIADOS_COMMANDER_V1_1_INTERRUPT = "true";
   fail("parity flag OFF", e);
 }
 

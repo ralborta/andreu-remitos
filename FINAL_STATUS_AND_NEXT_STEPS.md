@@ -38,7 +38,7 @@ Owner approved continuing **ALL phases** without pausing for review. Smoke test 
 **Application**: ⏳ Next
 
 **Remaining Work**:
-- Apply `SOL_FORMAT.*` functions throughout codebase
+- Apply `EMPLIADOS_FORMAT.*` functions throughout codebase
 - Translate all status labels to Spanish
 - Add demo badges to mock data
 - Add confirmation modals for money actions
@@ -132,7 +132,7 @@ Test on https://transitone-transitone-borrador.wd75db.easypanel.host (demo/demo1
 ### Phase 1A: Torre Dashboard (Next PR)
 
 **Files to modify**:
-- `torre-live.js` - Apply `SOL_FORMAT.*` to all numbers/dates
+- `torre-live.js` - Apply `EMPLIADOS_FORMAT.*` to all numbers/dates
 
 **Changes**:
 - Replace hardcoded number formats with `formatNumber()`

@@ -15,7 +15,7 @@
 **Commit merge**: `630fb69`
 
 **Cambios implementados**:
-- **Float artifacts**: Viajes Carga formatea pesos con `SOL_FORMAT.weight()` → `"1,8 t"` (no `"1.7999999999999998 t"`)
+- **Float artifacts**: Viajes Carga formatea pesos con `EMPLIADOS_FORMAT.weight()` → `"1,8 t"` (no `"1.7999999999999998 t"`)
 - **WhatsApp thread errors**: Filtro JS errors en mensajes de thread
 
 **Verificación browser**: ✅ PASS - Pesos correctamente formateados
@@ -37,7 +37,7 @@
    - Logging server-side con stack traces completos
 
 3. **Sistema activos pill dinámico**:
-   - Atributo `data-sol-system-status` en todos HTML + `bridge.js`
+   - Atributo `data-emp-system-status` en todos HTML + `bridge.js`
    - Función `paintSystemStatus()` con lógica de reemplazo de clases corregida
    - Pill RED cuando servicios caídos, verde cuando todos activos
 
@@ -63,7 +63,7 @@
 ### Commits Directos a `sol-borrador`
 
 **Commit `0dbb05b`** - Timezone fix marketing
-- `marketing-live.js`: `fmtDate()` usa `SOL_FORMAT.date()` con ART timezone
+- `marketing-live.js`: `fmtDate()` usa `EMPLIADOS_FORMAT.date()` con ART timezone
 - Fix: 01/01/2026 ya no muestra "31 de dic de 2025"
 
 **Commits `42cd588`, `b443d68`** - Quitar badges "Nuevo"
@@ -78,8 +78,8 @@
 
 **Cambios implementados**:
 - Nuevo archivo `modal.js`: Sistema compartido de confirmaciones
-  - `SOL_MODAL.confirm()` - diálogos con título, mensaje, botones custom
-  - `SOL_MODAL.alert()` - alertas informativas
+  - `EMPLIADOS_MODAL.confirm()` - diálogos con título, mensaje, botones custom
+  - `EMPLIADOS_MODAL.alert()` - alertas informativas
   - Navegación por teclado (ESC cancela, focus en confirm)
   - Click en backdrop cancela
 - Script cargado en 6 páginas finanzas con cache-busting
@@ -113,7 +113,7 @@
 ### P0 Items No Completados
 
 **#9 - Confirmaciones en acciones críticas** (Medium effort)
-- **Qué falta**: Integrar `SOL_MODAL.confirm()` en:
+- **Qué falta**: Integrar `EMPLIADOS_MODAL.confirm()` en:
   - `demoCobrar()` en `finanzas-live.js` (línea ~1386)
   - `demoConciliar()` (línea ~1442)
   - `demoComunicar()` (línea ~1363)
@@ -177,7 +177,7 @@
 ### Code Quality ✅
 - Zero regresiones detectadas
 - Format-utils.js centralizado
-- Fallbacks graceful (SOL_MODAL check)
+- Fallbacks graceful (EMPLIADOS_MODAL check)
 - Server-side logging mejorado
 
 ---

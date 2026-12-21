@@ -74,11 +74,11 @@ async function main() {
       }
       
       // 4. Verificar pill (debería existir pero sin createSidebar)
-      const pills = await frame.locator('[data-sol-system-status]').count().catch(() => 0);
+      const pills = await frame.locator('[data-emp-system-status]').count().catch(() => 0);
       console.log(`  💊 Pills de status encontradas: ${pills}`);
       
       if (pills > 0) {
-        const pillText = await frame.locator('[data-sol-system-status]').first().textContent().catch(() => '');
+        const pillText = await frame.locator('[data-emp-system-status]').first().textContent().catch(() => '');
         console.log(`  📊 Texto del pill: "${pillText?.trim()}"`);
         
         // Verificar si hay overlap (múltiples textos juntos)
@@ -90,7 +90,7 @@ async function main() {
       }
       
       // 5. Verificar que NO existe la sidebar del PR #13
-      const sidebar = await frame.locator('[data-sol-sidebar]').count().catch(() => 0);
+      const sidebar = await frame.locator('[data-emp-sidebar]').count().catch(() => 0);
       if (sidebar === 0) {
         console.log(`  ✅ Sidebar del PR #13 NO presente (correcto después de revert)`);
       } else {

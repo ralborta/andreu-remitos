@@ -1,5 +1,5 @@
 /**
- * SOL Modal System - Shared confirmation dialogs
+ * Empliados Modal System - Shared confirmation dialogs
  * Usado para confirmaciones críticas: Cobrar, Conciliar, Recordatorios WhatsApp
  */
 
@@ -23,7 +23,7 @@
 
       var overlay = document.createElement("div");
       overlay.className = "fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4";
-      overlay.setAttribute("data-sol-modal", "1");
+      overlay.setAttribute("data-emp-modal", "1");
 
       var modal = document.createElement("div");
       modal.className = "bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden";
@@ -100,7 +100,7 @@
 
       var overlay = document.createElement("div");
       overlay.className = "fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4";
-      overlay.setAttribute("data-sol-modal", "1");
+      overlay.setAttribute("data-emp-modal", "1");
 
       var modal = document.createElement("div");
       modal.className = "bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden";
@@ -163,7 +163,7 @@
   }
 
   if (typeof window !== "undefined") {
-    window.SOL_MODAL = {
+    window.EMPLIADOS_MODAL = {
       confirm: showConfirm,
       alert: showAlert,
       close: closeModal,

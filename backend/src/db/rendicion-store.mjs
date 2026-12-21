@@ -1,5 +1,5 @@
 /**
- * Store de gastos / rendición (SOL + Andreu).
+ * Store de gastos / rendición (Empliados + Andreu).
  * Archivo: DATA_DIR/rendicion-gastos.json
  *
  * Reglas Andreu (nº viaje Delfos al aprobar) vía lib/rendicion-rules.mjs.
@@ -138,7 +138,7 @@ export async function crearGasto(body = {}) {
     proveedor: normStr(body.proveedor),
     fecha_comprobante: body.fecha_comprobante || null,
     descripcion: normStr(body.descripcion),
-    /** Referencia libre / legacy SOL */
+    /** Referencia libre / legacy Empliados */
     viaje_ref: normStr(body.viaje_ref),
     /**
      * Nº viaje Delfos confirmado por mesa (Andreu).

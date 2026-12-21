@@ -1,5 +1,5 @@
 /**
- * Envío WhatsApp + reglas de recordatorio — SOL Tracking Express.
+ * Envío WhatsApp + reglas de recordatorio — Empliados Tracking Express.
  */
 import { sendWhatsAppMessage } from "../../../lib/builderbot-send.mjs";
 import { sanitizePhone } from "../../../lib/builderbot-webhook.mjs";

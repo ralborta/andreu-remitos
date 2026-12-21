@@ -126,7 +126,7 @@
     return g && (g.estado === "pendiente" || g.estado === "observado");
   }
   function enPeriodo(g) {
-    var sel = $("sol-pod-cuando");
+    var sel = $("emp-pod-cuando");
     var idx = sel ? sel.selectedIndex : 0;
     var iso = g.createdAt || g.updatedAt;
     var t = new Date(iso || 0).getTime();
@@ -150,7 +150,7 @@
     else if (filtro === "diff" && !(g.estado === "observado" || g.observed)) return false;
     else if (filtro === "approved" && g.estado !== "ok") return false;
     else if (filtro === "rejected" && g.estado !== "rechazado") return false;
-    var q = fold(($("sol-pod-buscar") || {}).value);
+    var q = fold(($("emp-pod-buscar") || {}).value);
     if (!q) return true;
     return fold([g.codigo, g.viaje, g.chofer, g.receptor, g.destino, g.origen, g.estadoLabel, g.type, g.telefono].join(" ")).indexOf(q) >= 0;
   }
@@ -162,91 +162,91 @@
     var base = "POP y POD de la mesa. La foto la manda el chofer por WhatsApp.";
     if (rows.length >= 500) base += " Se muestran las últimas 500.";
     if (usarColaCompleta()) base = "No hay evidencias en el período elegido. Se muestra la cola completa, con la fecha real de cada fila.";
-    setText("sol-pod-cola", base);
+    setText("emp-pod-cola", base);
   }
 
   function mapaVacio() {
-    var mapa = $("sol-pod-mapa");
+    var mapa = $("emp-pod-mapa");
     if (mapa) mapa.style.backgroundImage = "none";
-    setText("sol-pod-geo", "Sin coordenadas");
+    setText("emp-pod-geo", "Sin coordenadas");
   }
   function inspectorVacio(texto) {
-    setText("sol-pod-viaje", "Sin viaje seleccionado");
-    setText("sol-pod-cliente", "sin destino");
-    setText("sol-pod-valida", "Sin comparación");
-    setImg("sol-pod-img-pop", "");
-    setImg("sol-pod-img-pod", "");
-    setText("sol-pod-pop-hora", "—");
-    setText("sol-pod-pod-hora", "—");
-    setText("sol-pod-pop-lugar", "Sin evidencia");
-    setText("sol-pod-pod-lugar", "Sin evidencia");
-    setText("sol-pod-pop-estado", "Sin evidencia");
-    setText("sol-pod-pod-estado", "Sin evidencia");
-    setText("sol-pod-pop-chofer", "—");
-    setText("sol-pod-pop-carga", "—");
-    setText("sol-pod-pop-precinto", "sin dato");
-    setText("sol-pod-pop-sello", "sin verificación");
-    setText("sol-pod-pod-receptor", "—");
-    setText("sol-pod-pod-bultos", "—");
-    setText("sol-pod-pod-precinto", "sin dato");
-    setText("sol-pod-pod-canal", "—");
-    setText("sol-pod-dictamen", texto || "Elegí una evidencia de la cola.");
-    setText("sol-pod-elapsed", "—");
-    setText("sol-pod-m1", "— · Llegada a origen");
-    setText("sol-pod-m1s", "sin dato");
-    setText("sol-pod-m1p", "Sin geocerca ni hora de llegada.");
-    setText("sol-pod-m2", "— · POP");
-    setText("sol-pod-m2s", "sin evidencia");
-    setText("sol-pod-m2p", "Este viaje no tiene POP.");
-    setText("sol-pod-m3", "— · Tránsito");
-    setText("sol-pod-m3s", "sin dato");
-    setText("sol-pod-m3p", "Sin recorrido ni paradas.");
-    setText("sol-pod-m4", "— · POD");
-    setText("sol-pod-m4s", "sin evidencia");
-    setText("sol-pod-m4p", "Este viaje no tiene POD.");
-    setText("sol-pod-m5", "— · Comparación");
-    setText("sol-pod-m5s", "sin dato");
-    setText("sol-pod-m5p", "Sin cantidades para comparar.");
-    setText("sol-pod-tel-precinto", "sin dato");
-    setText("sol-pod-tel-gps", "sin dato");
-    setText("sol-pod-tel-receptor", "—");
+    setText("emp-pod-viaje", "Sin viaje seleccionado");
+    setText("emp-pod-cliente", "sin destino");
+    setText("emp-pod-valida", "Sin comparación");
+    setImg("emp-pod-img-pop", "");
+    setImg("emp-pod-img-pod", "");
+    setText("emp-pod-pop-hora", "—");
+    setText("emp-pod-pod-hora", "—");
+    setText("emp-pod-pop-lugar", "Sin evidencia");
+    setText("emp-pod-pod-lugar", "Sin evidencia");
+    setText("emp-pod-pop-estado", "Sin evidencia");
+    setText("emp-pod-pod-estado", "Sin evidencia");
+    setText("emp-pod-pop-chofer", "—");
+    setText("emp-pod-pop-carga", "—");
+    setText("emp-pod-pop-precinto", "sin dato");
+    setText("emp-pod-pop-sello", "sin verificación");
+    setText("emp-pod-pod-receptor", "—");
+    setText("emp-pod-pod-bultos", "—");
+    setText("emp-pod-pod-precinto", "sin dato");
+    setText("emp-pod-pod-canal", "—");
+    setText("emp-pod-dictamen", texto || "Elegí una evidencia de la cola.");
+    setText("emp-pod-elapsed", "—");
+    setText("emp-pod-m1", "— · Llegada a origen");
+    setText("emp-pod-m1s", "sin dato");
+    setText("emp-pod-m1p", "Sin geocerca ni hora de llegada.");
+    setText("emp-pod-m2", "— · POP");
+    setText("emp-pod-m2s", "sin evidencia");
+    setText("emp-pod-m2p", "Este viaje no tiene POP.");
+    setText("emp-pod-m3", "— · Tránsito");
+    setText("emp-pod-m3s", "sin dato");
+    setText("emp-pod-m3p", "Sin recorrido ni paradas.");
+    setText("emp-pod-m4", "— · POD");
+    setText("emp-pod-m4s", "sin evidencia");
+    setText("emp-pod-m4p", "Este viaje no tiene POD.");
+    setText("emp-pod-m5", "— · Comparación");
+    setText("emp-pod-m5s", "sin dato");
+    setText("emp-pod-m5p", "Sin cantidades para comparar.");
+    setText("emp-pod-tel-precinto", "sin dato");
+    setText("emp-pod-tel-gps", "sin dato");
+    setText("emp-pod-tel-receptor", "—");
     mapaVacio();
   }
   function dash() {
-    setText("sol-pod-kpi-pop", "—");
-    setText("sol-pod-kpi-pop-hint", "sin comparación");
-    setText("sol-pod-kpi-pop-sub", "sin proceso medido");
-    setText("sol-pod-kpi-pop-sub2", "sin promedio");
-    setText("sol-pod-kpi-pod", "—");
-    setText("sol-pod-kpi-pod-hint", "sin autoverificación");
-    setText("sol-pod-kpi-pod-sub", "sin recepciones de hoy");
-    setText("sol-pod-kpi-pod-sub2", "sin SLA");
-    setText("sol-pod-kpi-diff", "—");
-    setText("sol-pod-kpi-diff-hint", "sin desglose");
-    setText("sol-pod-kpi-diff-sub", "—");
-    setText("sol-pod-kpi-diff-sub2", "sin desglose de bultos");
-    setText("sol-pod-kpi-ia", "—");
-    setText("sol-pod-kpi-ia-hint", "sin medición");
-    setText("sol-pod-kpi-ia-sub", "sin lectura medida");
-    setText("sol-pod-kpi-ia-sub2", "sin latencia");
+    setText("emp-pod-kpi-pop", "—");
+    setText("emp-pod-kpi-pop-hint", "sin comparación");
+    setText("emp-pod-kpi-pop-sub", "sin proceso medido");
+    setText("emp-pod-kpi-pop-sub2", "sin promedio");
+    setText("emp-pod-kpi-pod", "—");
+    setText("emp-pod-kpi-pod-hint", "sin autoverificación");
+    setText("emp-pod-kpi-pod-sub", "sin recepciones de hoy");
+    setText("emp-pod-kpi-pod-sub2", "sin SLA");
+    setText("emp-pod-kpi-diff", "—");
+    setText("emp-pod-kpi-diff-hint", "sin desglose");
+    setText("emp-pod-kpi-diff-sub", "—");
+    setText("emp-pod-kpi-diff-sub2", "sin desglose de bultos");
+    setText("emp-pod-kpi-ia", "—");
+    setText("emp-pod-kpi-ia-hint", "sin medición");
+    setText("emp-pod-kpi-ia-sub", "sin lectura medida");
+    setText("emp-pod-kpi-ia-sub2", "sin latencia");
     document.querySelectorAll("[data-filtro]").forEach(function (btn) {
       var badge = btn.querySelector("span:last-child");
       if (badge) badge.textContent = "—";
     });
-    setText("sol-pod-volumen", "—");
-    setText("sol-pod-tasa", "Sin tasa");
-    setText("sol-pod-clientes", "Sin destinos en la cola.");
-    setText("sol-pod-rechazo-tit", "Sin rechazo");
-    setText("sol-pod-rechazo", "Sin motivo cargado.");
-    setText("sol-pod-reintento", "Sin reintento programado");
+    setText("emp-pod-volumen", "—");
+    setText("emp-pod-tasa", "Sin tasa");
+    setText("emp-pod-clientes", "Sin destinos en la cola.");
+    setText("emp-pod-rechazo-tit", "Sin rechazo");
+    setText("emp-pod-rechazo", "Sin motivo cargado.");
+    setText("emp-pod-reintento", "Sin reintento programado");
   }
   function vacio(texto) {
-    var body = $("sol-pod-body");
+    var body = $("emp-pod-body");
     if (!body) return;
     body.innerHTML = '<tr><td class="py-6 px-4 text-on-surface-variant" colspan="8">' + esc(texto) + "</td></tr>";
-    setText("sol-pod-n", "0");
-    setText("sol-pod-de", "0");
-    setText("sol-pod-pag", "Página 0 de 0");
+    setText("emp-pod-n", "0");
+    setText("emp-pod-de", "0");
+    setText("emp-pod-pag", "Página 0 de 0");
   }
 
   function parDe(g) {
@@ -303,22 +303,22 @@
     var obs = resumen ? Number(resumen.observados) : rows.filter(function (g) { return g.estado === "observado" || g.observed; }).length;
     var hoy = new Date();
     var conformes = rows.filter(function (g) { return g.type === "POD" && g.estado === "ok" && mismoDia(g.createdAt, hoy); }).length;
-    setText("sol-pod-kpi-pop", String(popPend));
-    setText("sol-pod-kpi-pop-hint", "sin comparación vs ayer");
-    setText("sol-pod-kpi-pop-sub", "pendientes de mesa");
-    setText("sol-pod-kpi-pop-sub2", "sin promedio");
-    setText("sol-pod-kpi-pod", String(podPend));
-    setText("sol-pod-kpi-pod-hint", "sin autoverificación");
-    setText("sol-pod-kpi-pod-sub", conformes + " conformes hoy");
-    setText("sol-pod-kpi-pod-sub2", "sin SLA");
-    setText("sol-pod-kpi-diff", String(obs));
-    setText("sol-pod-kpi-diff-hint", obs ? "en la cola" : "sin diferencias");
-    setText("sol-pod-kpi-diff-sub", obs ? "la mesa las revisa" : "sin casos observados");
-    setText("sol-pod-kpi-diff-sub2", "sin desglose de bultos");
-    setText("sol-pod-kpi-ia", "—");
-    setText("sol-pod-kpi-ia-hint", "sin medición");
-    setText("sol-pod-kpi-ia-sub", "sin lectura medida");
-    setText("sol-pod-kpi-ia-sub2", "sin latencia");
+    setText("emp-pod-kpi-pop", String(popPend));
+    setText("emp-pod-kpi-pop-hint", "sin comparación vs ayer");
+    setText("emp-pod-kpi-pop-sub", "pendientes de mesa");
+    setText("emp-pod-kpi-pop-sub2", "sin promedio");
+    setText("emp-pod-kpi-pod", String(podPend));
+    setText("emp-pod-kpi-pod-hint", "sin autoverificación");
+    setText("emp-pod-kpi-pod-sub", conformes + " conformes hoy");
+    setText("emp-pod-kpi-pod-sub2", "sin SLA");
+    setText("emp-pod-kpi-diff", String(obs));
+    setText("emp-pod-kpi-diff-hint", obs ? "en la cola" : "sin diferencias");
+    setText("emp-pod-kpi-diff-sub", obs ? "la mesa las revisa" : "sin casos observados");
+    setText("emp-pod-kpi-diff-sub2", "sin desglose de bultos");
+    setText("emp-pod-kpi-ia", "—");
+    setText("emp-pod-kpi-ia-hint", "sin medición");
+    setText("emp-pod-kpi-ia-sub", "sin lectura medida");
+    setText("emp-pod-kpi-ia-sub2", "sin latencia");
   }
   function pintarFiltros() {
     var base = rows.filter(delPeriodo);
@@ -347,11 +347,11 @@
     var ok = deHoy.filter(function (g) { return g.estado === "ok"; }).length;
     var pend = deHoy.filter(function (g) { return g.estado === "pendiente"; }).length;
     var obs = deHoy.filter(function (g) { return g.estado === "observado" || g.observed; }).length;
-    setText("sol-pod-volumen", deHoy.length + " recibidos hoy · " + ok + " aprobados · " + pend + " pendientes · " + obs + " observados");
+    setText("emp-pod-volumen", deHoy.length + " recibidos hoy · " + ok + " aprobados · " + pend + " pendientes · " + obs + " observados");
     var decididosOk = rows.filter(function (g) { return g.estado === "ok"; }).length;
     var decididosNo = rows.filter(function (g) { return g.estado === "rechazado"; }).length;
     var den = decididosOk + decididosNo;
-    setText("sol-pod-tasa", den ? ("Tasa de aprobación: " + Math.round((decididosOk / den) * 1000) / 10 + "%") : "Sin tasa");
+    setText("emp-pod-tasa", den ? ("Tasa de aprobación: " + Math.round((decididosOk / den) * 1000) / 10 + "%") : "Sin tasa");
     var dest = {};
     rows.forEach(function (g) {
       var d = g.destino && g.destino !== "—" ? g.destino : "";
@@ -359,109 +359,109 @@
       dest[d] = (dest[d] || 0) + 1;
     });
     var top = Object.keys(dest).sort(function (a, b) { return dest[b] - dest[a]; }).slice(0, 4);
-    setText("sol-pod-clientes", top.length ? top.map(function (d) { return d + " (" + dest[d] + ")"; }).join(", ") : "Sin destinos en la cola.");
+    setText("emp-pod-clientes", top.length ? top.map(function (d) { return d + " (" + dest[d] + ")"; }).join(", ") : "Sin destinos en la cola.");
     var rech = rows.filter(function (g) { return g.estado === "rechazado"; }).sort(function (a, b) {
       return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
     })[0];
     if (!rech) {
-      setText("sol-pod-rechazo-tit", "Sin rechazo");
-      setText("sol-pod-rechazo", "No hay evidencias rechazadas en la cola.");
+      setText("emp-pod-rechazo-tit", "Sin rechazo");
+      setText("emp-pod-rechazo", "No hay evidencias rechazadas en la cola.");
     } else {
-      setText("sol-pod-rechazo-tit", rech.codigo || "Rechazo");
-      setText("sol-pod-rechazo", "Causa: " + (rech.notaBackoffice || rech.differenceNotes || "sin motivo cargado") + ".");
+      setText("emp-pod-rechazo-tit", rech.codigo || "Rechazo");
+      setText("emp-pod-rechazo", "Causa: " + (rech.notaBackoffice || rech.differenceNotes || "sin motivo cargado") + ".");
     }
-    setText("sol-pod-reintento", "Sin reintento programado");
+    setText("emp-pod-reintento", "Sin reintento programado");
   }
   function lado(g, prefix) {
     var esPop = prefix === "pop";
     if (!g) {
-      setText("sol-pod-" + prefix + "-hora", "—");
-      setText("sol-pod-" + prefix + "-lugar", "Sin evidencia");
-      setText("sol-pod-" + prefix + "-estado", "Sin evidencia");
-      setImg("sol-pod-img-" + prefix, "");
+      setText("emp-pod-" + prefix + "-hora", "—");
+      setText("emp-pod-" + prefix + "-lugar", "Sin evidencia");
+      setText("emp-pod-" + prefix + "-estado", "Sin evidencia");
+      setImg("emp-pod-img-" + prefix, "");
       if (esPop) {
-        setText("sol-pod-pop-chofer", "—");
-        setText("sol-pod-pop-carga", "—");
-        setText("sol-pod-pop-precinto", "sin dato");
-        setText("sol-pod-pop-sello", "sin verificación");
+        setText("emp-pod-pop-chofer", "—");
+        setText("emp-pod-pop-carga", "—");
+        setText("emp-pod-pop-precinto", "sin dato");
+        setText("emp-pod-pop-sello", "sin verificación");
       } else {
-        setText("sol-pod-pod-receptor", "—");
-        setText("sol-pod-pod-bultos", "—");
-        setText("sol-pod-pod-precinto", "sin dato");
-        setText("sol-pod-pod-canal", "—");
+        setText("emp-pod-pod-receptor", "—");
+        setText("emp-pod-pod-bultos", "—");
+        setText("emp-pod-pod-precinto", "sin dato");
+        setText("emp-pod-pod-canal", "—");
       }
       return;
     }
-    setText("sol-pod-" + prefix + "-hora", hora(g.createdAt));
-    setText("sol-pod-" + prefix + "-lugar", lugar(g));
-    setText("sol-pod-" + prefix + "-estado", g.estadoLabel || g.estado || "—");
-    setImg("sol-pod-img-" + prefix, g.imagenUrl);
+    setText("emp-pod-" + prefix + "-hora", hora(g.createdAt));
+    setText("emp-pod-" + prefix + "-lugar", lugar(g));
+    setText("emp-pod-" + prefix + "-estado", g.estadoLabel || g.estado || "—");
+    setImg("emp-pod-img-" + prefix, g.imagenUrl);
     if (esPop) {
-      setText("sol-pod-pop-chofer", g.chofer || "—");
-      setText("sol-pod-pop-carga", qty(g.reportedQuantities) || "sin cantidades");
-      setText("sol-pod-pop-precinto", "sin dato");
-      setText("sol-pod-pop-sello", "sin verificación");
+      setText("emp-pod-pop-chofer", g.chofer || "—");
+      setText("emp-pod-pop-carga", qty(g.reportedQuantities) || "sin cantidades");
+      setText("emp-pod-pop-precinto", "sin dato");
+      setText("emp-pod-pop-sello", "sin verificación");
     } else {
-      setText("sol-pod-pod-receptor", g.receptor || "—");
-      setText("sol-pod-pod-bultos", qty(g.reportedQuantities) || "sin cantidades");
-      setText("sol-pod-pod-precinto", g.condition ? String(g.condition) : "sin dato");
-      setText("sol-pod-pod-canal", canal(g));
+      setText("emp-pod-pod-receptor", g.receptor || "—");
+      setText("emp-pod-pod-bultos", qty(g.reportedQuantities) || "sin cantidades");
+      setText("emp-pod-pod-precinto", g.condition ? String(g.condition) : "sin dato");
+      setText("emp-pod-pod-canal", canal(g));
     }
   }
   function ver(g) {
     if (!g) {
       selectedId = null;
       inspectorVacio();
-      setText("sol-pod-estado", "Elegí una evidencia de la cola.");
+      setText("emp-pod-estado", "Elegí una evidencia de la cola.");
       return;
     }
     selectedId = g.id;
     var par = parDe(g);
     var cmp = comparar(par.pop, par.pod);
-    setText("sol-pod-viaje", g.viaje && g.viaje !== "—" ? g.viaje : "Sin código de viaje");
-    setText("sol-pod-cliente", (g.destino && g.destino !== "—" ? g.destino : "sin destino"));
-    setText("sol-pod-valida", cmp);
+    setText("emp-pod-viaje", g.viaje && g.viaje !== "—" ? g.viaje : "Sin código de viaje");
+    setText("emp-pod-cliente", (g.destino && g.destino !== "—" ? g.destino : "sin destino"));
+    setText("emp-pod-valida", cmp);
     lado(par.pop, "pop");
     lado(par.pod, "pod");
-    setText("sol-pod-dictamen", dictamen(par.pop, par.pod));
-    setText("sol-pod-elapsed", entre(par.pop, par.pod));
-    setText("sol-pod-m1", "— · Llegada a origen");
-    setText("sol-pod-m1s", "sin dato");
-    setText("sol-pod-m1p", "Sin geocerca ni hora de llegada.");
+    setText("emp-pod-dictamen", dictamen(par.pop, par.pod));
+    setText("emp-pod-elapsed", entre(par.pop, par.pod));
+    setText("emp-pod-m1", "— · Llegada a origen");
+    setText("emp-pod-m1s", "sin dato");
+    setText("emp-pod-m1p", "Sin geocerca ni hora de llegada.");
     if (par.pop) {
-      setText("sol-pod-m2", hora(par.pop.createdAt) + " · POP");
-      setText("sol-pod-m2s", par.pop.estadoLabel || par.pop.estado || "—");
-      setText("sol-pod-m2p", (par.pop.chofer || "Sin chofer") + (qty(par.pop.reportedQuantities) ? " · " + qty(par.pop.reportedQuantities) : ""));
+      setText("emp-pod-m2", hora(par.pop.createdAt) + " · POP");
+      setText("emp-pod-m2s", par.pop.estadoLabel || par.pop.estado || "—");
+      setText("emp-pod-m2p", (par.pop.chofer || "Sin chofer") + (qty(par.pop.reportedQuantities) ? " · " + qty(par.pop.reportedQuantities) : ""));
     } else {
-      setText("sol-pod-m2", "— · POP");
-      setText("sol-pod-m2s", "sin evidencia");
-      setText("sol-pod-m2p", "Este viaje no tiene POP.");
+      setText("emp-pod-m2", "— · POP");
+      setText("emp-pod-m2s", "sin evidencia");
+      setText("emp-pod-m2p", "Este viaje no tiene POP.");
     }
-    setText("sol-pod-m3", "— · Tránsito");
-    setText("sol-pod-m3s", "sin dato");
-    setText("sol-pod-m3p", "Sin recorrido ni paradas.");
+    setText("emp-pod-m3", "— · Tránsito");
+    setText("emp-pod-m3s", "sin dato");
+    setText("emp-pod-m3p", "Sin recorrido ni paradas.");
     if (par.pod) {
-      setText("sol-pod-m4", hora(par.pod.createdAt) + " · POD");
-      setText("sol-pod-m4s", par.pod.estadoLabel || par.pod.estado || "—");
-      setText("sol-pod-m4p", (par.pod.receptor || par.pod.destino || "Sin receptor") + (qty(par.pod.reportedQuantities) ? " · " + qty(par.pod.reportedQuantities) : ""));
+      setText("emp-pod-m4", hora(par.pod.createdAt) + " · POD");
+      setText("emp-pod-m4s", par.pod.estadoLabel || par.pod.estado || "—");
+      setText("emp-pod-m4p", (par.pod.receptor || par.pod.destino || "Sin receptor") + (qty(par.pod.reportedQuantities) ? " · " + qty(par.pod.reportedQuantities) : ""));
     } else {
-      setText("sol-pod-m4", "— · POD");
-      setText("sol-pod-m4s", "sin evidencia");
-      setText("sol-pod-m4p", "Este viaje no tiene POD.");
+      setText("emp-pod-m4", "— · POD");
+      setText("emp-pod-m4s", "sin evidencia");
+      setText("emp-pod-m4p", "Este viaje no tiene POD.");
     }
-    setText("sol-pod-m5", "— · Comparación");
-    setText("sol-pod-m5s", par.pop && par.pod ? "en la cola" : "sin dato");
-    setText("sol-pod-m5p", cmp);
-    setText("sol-pod-tel-precinto", "sin dato");
+    setText("emp-pod-m5", "— · Comparación");
+    setText("emp-pod-m5s", par.pop && par.pod ? "en la cola" : "sin dato");
+    setText("emp-pod-m5p", cmp);
+    setText("emp-pod-tel-precinto", "sin dato");
     var gps = coords(g) || coords(par.pod) || coords(par.pop);
-    setText("sol-pod-tel-gps", gps || "sin dato");
-    setText("sol-pod-tel-receptor", (par.pod && par.pod.receptor) || g.receptor || "—");
+    setText("emp-pod-tel-gps", gps || "sin dato");
+    setText("emp-pod-tel-receptor", (par.pod && par.pod.receptor) || g.receptor || "—");
     mapaVacio();
-    if (gps) setText("sol-pod-geo", gps);
+    if (gps) setText("emp-pod-geo", gps);
     if (decidirAbierta(g)) {
-      setText("sol-pod-estado", (g.codigo || g.type) + " pendiente de mesa. Confirmar avisa por WhatsApp.");
+      setText("emp-pod-estado", (g.codigo || g.type) + " pendiente de mesa. Confirmar avisa por WhatsApp.");
     } else {
-      setText("sol-pod-estado", (g.codigo || "Evidencia") + " ya está " + (g.estadoLabel || g.estado || "cerrada") + ".");
+      setText("emp-pod-estado", (g.codigo || "Evidencia") + " ya está " + (g.estadoLabel || g.estado || "cerrada") + ".");
     }
   }
 
@@ -477,7 +477,7 @@
     return '<span class="inline-flex items-center gap-1 ' + color + ' font-bold font-label-md"><span class="w-1.5 h-1.5 rounded-full ' + dot + '"></span> ' + esc(g.estadoLabel || g.estado || "—") + "</span>";
   }
   function pintarTabla() {
-    var body = $("sol-pod-body");
+    var body = $("emp-pod-body");
     if (!body) return;
     var list = rows.filter(pasa);
     var pages = Math.max(1, Math.ceil(list.length / PAGE));
@@ -506,11 +506,11 @@
         '<button type="button" data-act="aprobar" class="p-1 rounded hover:bg-surface-container text-emerald-600" title="Aprobación rápida"><span class="material-symbols-outlined text-base">check_circle</span></button>' +
         "</div></td></tr>";
     }).join("");
-    setText("sol-pod-n", String(slice.length));
-    setText("sol-pod-de", String(list.length));
-    setText("sol-pod-pag", "Página " + (page + 1) + " de " + pages);
+    setText("emp-pod-n", String(slice.length));
+    setText("emp-pod-de", String(list.length));
+    setText("emp-pod-pag", "Página " + (page + 1) + " de " + pages);
     notaCola();
-    var nav = $("sol-pod-paginacion");
+    var nav = $("emp-pod-paginacion");
     if (nav) {
       var btns = nav.querySelectorAll("button");
       if (btns[0]) btns[0].disabled = page <= 0;
@@ -522,9 +522,9 @@
     live = false;
     dash();
     inspectorVacio(SESION);
-    setText("sol-pod-estado", SESION);
-    setText("sol-pod-chat", SESION);
-    setText("sol-pod-cola", SESION);
+    setText("emp-pod-estado", SESION);
+    setText("emp-pod-chat", SESION);
+    setText("emp-pod-cola", SESION);
     vacio(SESION);
   }
   function load() {
@@ -548,7 +548,7 @@
         if (primero) ver(primero);
         else {
           inspectorVacio(rows.length ? "Ninguna evidencia coincide con el filtro." : "No hay evidencias en la cola.");
-          setText("sol-pod-estado", rows.length ? "Probá otro filtro o la búsqueda." : "No hay evidencias para confirmar.");
+          setText("emp-pod-estado", rows.length ? "Probá otro filtro o la búsqueda." : "No hay evidencias para confirmar.");
         }
       } else if (selectedId && byId[selectedId]) ver(byId[selectedId]);
       else ver(null);
@@ -558,8 +558,8 @@
       else {
         live = false;
         vacio((err && err.message) || "No pude leer las evidencias.");
-        setText("sol-pod-estado", (err && err.message) || "No pude leer las evidencias.");
-        setText("sol-pod-chat", (err && err.message) || "No pude consultar.");
+        setText("emp-pod-estado", (err && err.message) || "No pude leer las evidencias.");
+        setText("emp-pod-chat", (err && err.message) || "No pude consultar.");
       }
     });
   }
@@ -567,11 +567,11 @@
   function decidir(estado) {
     var g = byId[selectedId];
     if (!g || busy) {
-      setText("sol-pod-estado", "Elegí una evidencia de la cola.");
+      setText("emp-pod-estado", "Elegí una evidencia de la cola.");
       return;
     }
     if (!decidirAbierta(g)) {
-      setText("sol-pod-estado", (g.codigo || "Esta evidencia") + " ya está " + (g.estadoLabel || g.estado) + ".");
+      setText("emp-pod-estado", (g.codigo || "Esta evidencia") + " ya está " + (g.estadoLabel || g.estado) + ".");
       return;
     }
     var verbo = estado === "ok" ? "Aprobar" : estado === "rechazado" ? "Rechazar" : "Marcar con diferencia";
@@ -580,19 +580,19 @@
       : "La evidencia queda " + (estado === "rechazado" ? "rechazada" : "observada") + ".";
     var ok = window.confirm(verbo + " " + (g.type || "") + " " + (g.codigo || "") + "\n" + (g.viaje || "sin viaje") + " · " + (g.chofer || "sin chofer") + "\n\nSe intenta avisar por WhatsApp si hay teléfono.\n" + extra);
     if (!ok) {
-      setText("sol-pod-estado", "No se cambió la evidencia.");
+      setText("emp-pod-estado", "No se cambió la evidencia.");
       return;
     }
     busy = true;
-    setText("sol-pod-estado", "Guardando…");
+    setText("emp-pod-estado", "Guardando…");
     api("/api/evidence/" + encodeURIComponent(g.id) + "/decidir", {
       method: "POST",
       body: JSON.stringify({ estado: estado, notificar: true }),
     }).then(function () {
-      setText("sol-pod-estado", verbo + " registrado. El aviso por WhatsApp se intenta si hay teléfono; esta pantalla no confirma el envío.");
+      setText("emp-pod-estado", verbo + " registrado. El aviso por WhatsApp se intenta si hay teléfono; esta pantalla no confirma el envío.");
       return load();
     }).catch(function (err) {
-      setText("sol-pod-estado", err && err.status === 401 ? SESION : ("No se guardó. " + ((err && err.message) || "")));
+      setText("emp-pod-estado", err && err.status === 401 ? SESION : ("No se guardó. " + ((err && err.message) || "")));
     }).then(function () { busy = false; });
   }
 
@@ -601,16 +601,16 @@
     if (!q) return;
     var input = $("ai-evidence-query");
     if (input) input.value = q;
-    setText("sol-pod-chat", "Consultando…");
+    setText("emp-pod-chat", "Consultando…");
     api("/api/agents/chat", {
       method: "POST",
       body: JSON.stringify({ agentId: "pod", tenant: "tsb", message: q, conversationId: conv || undefined }),
     }).then(function (res) {
       conv = res.conversationId || conv;
-      setText("sol-pod-chat", (res.message && res.message.text) || "Sin respuesta.");
+      setText("emp-pod-chat", (res.message && res.message.text) || "Sin respuesta.");
       if (input) input.value = "";
     }).catch(function (err) {
-      setText("sol-pod-chat", err && err.status === 401 ? SESION : ((err && err.message) || "No pude consultar."));
+      setText("emp-pod-chat", err && err.status === 401 ? SESION : ((err && err.message) || "No pude consultar."));
     });
   }
 
@@ -626,8 +626,8 @@
 
   dash();
   inspectorVacio("Cargando evidencias…");
-  setText("sol-pod-estado", "Cargando la cola…");
-  setText("sol-pod-chat", "Preguntame por pendientes, rechazos o los últimos del día.");
+  setText("emp-pod-estado", "Cargando la cola…");
+  setText("emp-pod-chat", "Preguntame por pendientes, rechazos o los últimos del día.");
   vacio("Cargando la cola…");
   load();
   setInterval(function () { if (!busy) load(); }, 12000);
@@ -637,50 +637,50 @@
     if (!t || !t.closest) return;
     var pill = t.closest("[data-filtro]");
     var act = t.closest("[data-act]");
-    var row = t.closest("#sol-pod-body tr[data-id]");
+    var row = t.closest("#emp-pod-body tr[data-id]");
     var textoBtn = t.closest("button");
     var texto = textoBtn ? labelOf(textoBtn) : "";
     var oc = textoBtn && textoBtn.getAttribute ? (textoBtn.getAttribute("onclick") || "") : "";
     var chatChip = oc.indexOf("triggerEvidencePrompt") >= 0 ? textoBtn : null;
     var input = $("ai-evidence-query");
     var consultar = input && textoBtn && textoBtn.parentElement === input.parentElement;
-    var nav = t.closest("#sol-pod-paginacion");
-    var handled = pill || act || row || chatChip || consultar || t.closest("#sol-pod-ok") || t.closest("#sol-pod-rechazar") || t.closest("#sol-pod-diff");
+    var nav = t.closest("#emp-pod-paginacion");
+    var handled = pill || act || row || chatChip || consultar || t.closest("#emp-pod-ok") || t.closest("#emp-pod-rechazar") || t.closest("#emp-pod-diff");
     if (texto.indexOf("sincronizar") >= 0 || texto.indexOf("cargar evidencia") >= 0 || texto.indexOf("exportar") >= 0) handled = textoBtn;
     if (nav && (texto === "anterior" || texto.indexOf("siguiente") >= 0)) handled = textoBtn;
     if (!handled) return;
     ev.preventDefault();
     ev.stopPropagation();
 
-    if (t.closest("#sol-pod-ok") || (act && act.getAttribute("data-act") === "aprobar")) {
+    if (t.closest("#emp-pod-ok") || (act && act.getAttribute("data-act") === "aprobar")) {
       var idOk = act && row ? row.getAttribute("data-id") : selectedId;
       if (idOk && byId[idOk]) ver(byId[idOk]);
       decidir("ok");
       return;
     }
-    if (t.closest("#sol-pod-rechazar")) { decidir("rechazado"); return; }
-    if (t.closest("#sol-pod-diff")) { decidir("observado"); return; }
+    if (t.closest("#emp-pod-rechazar")) { decidir("rechazado"); return; }
+    if (t.closest("#emp-pod-diff")) { decidir("observado"); return; }
     if (act && act.getAttribute("data-act") === "ver") {
       var idVer = row && row.getAttribute("data-id");
       if (idVer && byId[idVer]) ver(byId[idVer]);
       var foto = media(byId[idVer] && byId[idVer].imagenUrl);
       if (foto) window.open(foto, "_blank", "noopener");
-      else setText("sol-pod-estado", "Esta evidencia no tiene foto.");
+      else setText("emp-pod-estado", "Esta evidencia no tiene foto.");
       pintarTabla();
       return;
     }
     if (texto.indexOf("sincronizar") >= 0) {
-      setText("sol-pod-estado", "Actualizando…");
-      load().then(function () { if (live) setText("sol-pod-estado", "Cola actualizada."); });
+      setText("emp-pod-estado", "Actualizando…");
+      load().then(function () { if (live) setText("emp-pod-estado", "Cola actualizada."); });
       return;
     }
     if (texto.indexOf("cargar evidencia") >= 0) {
-      setText("sol-pod-estado", "La foto la carga el chofer por WhatsApp. Esta pantalla no abre un formulario.");
+      setText("emp-pod-estado", "La foto la carga el chofer por WhatsApp. Esta pantalla no abre un formulario.");
       return;
     }
     if (texto.indexOf("exportar") >= 0) {
-      setText("sol-pod-cola", "Esta pantalla no exporta el reporte.");
-      setText("sol-pod-estado", "No hay exportación de evidencias.");
+      setText("emp-pod-cola", "Esta pantalla no exporta el reporte.");
+      setText("emp-pod-estado", "No hay exportación de evidencias.");
       return;
     }
     if (pill) {
@@ -704,9 +704,9 @@
     }
   }, true);
 
-  var buscar = $("sol-pod-buscar");
+  var buscar = $("emp-pod-buscar");
   if (buscar) buscar.addEventListener("input", function () { page = 0; pintarTabla(); });
-  var cuando = $("sol-pod-cuando");
+  var cuando = $("emp-pod-cuando");
   if (cuando) cuando.addEventListener("change", function () { page = 0; pintarFiltros(); pintarTabla(); });
   var pregunta = $("ai-evidence-query");
   if (pregunta) pregunta.addEventListener("keydown", function (ev) {

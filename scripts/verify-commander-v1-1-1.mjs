@@ -1,5 +1,5 @@
 /**
- * Tests unitarios SOL Commander v1.1.1 — resume semántico + AgentExecutionResult.
+ * Tests unitarios Empliados Commander v1.1.1 — resume semántico + AgentExecutionResult.
  * Usage: node scripts/verify-commander-v1-1-1.mjs
  */
 import assert from "node:assert/strict";
@@ -9,11 +9,11 @@ import path from "node:path";
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "commander-v111-"));
 process.env.DATA_DIR = TMP;
-process.env.SOL_COMMANDER_V1 = "true";
-process.env.SOL_COMMANDER_SHADOW = "true";
-process.env.SOL_COMMANDER_V1_1_INTERRUPT = "true";
-process.env.SOL_COMMANDER_V1_1_ALLOWLIST = "*"; // unitarios: all subjects
-process.env.SOL_COMMANDER_V1_1_MAX_DEPTH = "2";
+process.env.EMPLIADOS_COMMANDER_V1 = "true";
+process.env.EMPLIADOS_COMMANDER_SHADOW = "true";
+process.env.EMPLIADOS_COMMANDER_V1_1_INTERRUPT = "true";
+process.env.EMPLIADOS_COMMANDER_V1_1_ALLOWLIST = "*"; // unitarios: all subjects
+process.env.EMPLIADOS_COMMANDER_V1_1_MAX_DEPTH = "2";
 
 const {
   decide,
@@ -362,7 +362,7 @@ try {
 // ─── flag OFF parity ────────────────────────────────────────────
 try {
   reset();
-  process.env.SOL_COMMANDER_V1_1_INTERRUPT = "false";
+  process.env.EMPLIADOS_COMMANDER_V1_1_INTERRUPT = "false";
   const sid = "5491100002007";
   const input = {
     message: msg(sid, "ok"),
@@ -375,10 +375,10 @@ try {
   const b = await decide(input);
   assert.equal(a.action, b.action);
   assert.equal(a.executorHints?.executorKey, b.executorHints?.executorKey);
-  process.env.SOL_COMMANDER_V1_1_INTERRUPT = "true";
+  process.env.EMPLIADOS_COMMANDER_V1_1_INTERRUPT = "true";
   ok("parity V1 con interrupt OFF");
 } catch (e) {
-  process.env.SOL_COMMANDER_V1_1_INTERRUPT = "true";
+  process.env.EMPLIADOS_COMMANDER_V1_1_INTERRUPT = "true";
   fail("parity", e);
 }
 

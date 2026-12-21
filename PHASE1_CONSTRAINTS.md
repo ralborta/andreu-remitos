@@ -7,21 +7,21 @@
 ## Allowed Changes (Visual/Display Only)
 
 ### ✅ SAFE - Display Formatting
-- **Number display**: Replace `1234567` with `SOL_FORMAT.number(1234567)` → `1.234.567`
-- **Currency display**: Replace `"$" + amount` with `SOL_FORMAT.currency(amount)` → `$1.234.567,00`
-- **Weight display**: Replace `tons + " t"` with `SOL_FORMAT.weight(tons)` → `1,8 t`
-- **Date display**: Replace `new Date().toString()` with `SOL_FORMAT.date(date)` → `04/11/2026`
+- **Number display**: Replace `1234567` with `EMPLIADOS_FORMAT.number(1234567)` → `1.234.567`
+- **Currency display**: Replace `"$" + amount` with `EMPLIADOS_FORMAT.currency(amount)` → `$1.234.567,00`
+- **Weight display**: Replace `tons + " t"` with `EMPLIADOS_FORMAT.weight(tons)` → `1,8 t`
+- **Date display**: Replace `new Date().toString()` with `EMPLIADOS_FORMAT.date(date)` → `04/11/2026`
 
 **Rule**: Only change the **final rendering** step. Do NOT touch the data fetching, calculations, or storage.
 
 ### ✅ SAFE - Label Translations
-- **Status badges**: Replace `<span>{status}</span>` with `SOL_FORMAT.statusBadge(status)`
+- **Status badges**: Replace `<span>{status}</span>` with `EMPLIADOS_FORMAT.statusBadge(status)`
 - **Dropdown options**: Translate labels while keeping values unchanged
 
 **Rule**: Only change **displayed text**. Backend values stay in English/snake_case.
 
 ### ✅ SAFE - UI Additions
-- **Demo badges**: Add `SOL_FORMAT.demoBadge()` next to hardcoded numbers
+- **Demo badges**: Add `EMPLIADOS_FORMAT.demoBadge()` next to hardcoded numbers
 - **Confirmation modals**: Add modal BEFORE action, action itself unchanged
 
 **Rule**: Add UI elements without modifying existing behavior.
@@ -52,7 +52,7 @@ var total = items.reduce((sum, item) => sum + item.price, 0) * 1.21; // Added ta
 
 // ✅ RIGHT - Only formats display
 var total = items.reduce((sum, item) => sum + item.price, 0);
-displayTotal.textContent = SOL_FORMAT.currency(total);
+displayTotal.textContent = EMPLIADOS_FORMAT.currency(total);
 ```
 
 ### ❌ NO Logic Refactors
@@ -86,7 +86,7 @@ function renderAmount(amount) {
 ```javascript
 function renderAmount(amount) {
   var el = document.getElementById("total");
-  el.textContent = SOL_FORMAT.currency(amount); // Only changed display
+  el.textContent = EMPLIADOS_FORMAT.currency(amount); // Only changed display
 }
 ```
 
@@ -95,7 +95,7 @@ function renderAmount(amount) {
 function renderAmount(amount) {
   var el = document.getElementById("total");
   var withTax = amount * 1.21; // DON'T ADD LOGIC!
-  el.textContent = SOL_FORMAT.currency(withTax);
+  el.textContent = EMPLIADOS_FORMAT.currency(withTax);
 }
 ```
 
@@ -111,7 +111,7 @@ function showStatus(status) {
 **✅ SAFE Change**:
 ```javascript
 function showStatus(status) {
-  badge.innerHTML = SOL_FORMAT.statusBadge(status); // Shows "Sin iniciar" with color
+  badge.innerHTML = EMPLIADOS_FORMAT.statusBadge(status); // Shows "Sin iniciar" with color
 }
 ```
 
@@ -119,7 +119,7 @@ function showStatus(status) {
 ```javascript
 function showStatus(status) {
   // DON'T change the status value being sent to backend!
-  var translated = SOL_FORMAT.status(status);
+  var translated = EMPLIADOS_FORMAT.status(status);
   api.updateTrip(tripId, { status: translated }); // WRONG - breaks backend
 }
 ```
@@ -190,7 +190,7 @@ Instead of changing all files at once:
 function showConfirmModal(action, amount, callback) {
   var modal = document.getElementById("confirm-modal");
   modal.querySelector(".action").textContent = action;
-  modal.querySelector(".amount").textContent = SOL_FORMAT.currency(amount);
+  modal.querySelector(".amount").textContent = EMPLIADOS_FORMAT.currency(amount);
   modal.classList.remove("hidden");
   
   modal.querySelector(".confirm-btn").onclick = function() {

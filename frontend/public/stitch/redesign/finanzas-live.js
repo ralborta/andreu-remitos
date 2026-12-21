@@ -3,7 +3,7 @@
  * Menú ⋮, detalle, filtros, búsqueda, comunicar/conciliar/cobrar/pagar en modo demo.
  */
 (function () {
-  var STORE_KEY = "sol-finanzas-demo-v1";
+  var STORE_KEY = "emp-finanzas-demo-v1";
   var filter = "todas";
   var query = "";
   var live = false;
@@ -98,10 +98,10 @@
   }
 
   function toast(msg, tone) {
-    var el = document.getElementById("sol-fin-toast");
+    var el = document.getElementById("emp-fin-toast");
     if (!el) {
       el = document.createElement("div");
-      el.id = "sol-fin-toast";
+      el.id = "emp-fin-toast";
       el.setAttribute("role", "status");
       el.style.cssText =
         "position:fixed;bottom:24px;right:24px;z-index:10050;max-width:380px;padding:12px 14px;border-radius:12px;font:600 12px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 12px 32px rgba(15,23,42,.2);border:1px solid #e2e8f0;background:#fff;color:#0f172a;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none;";
@@ -440,9 +440,9 @@
   }
 
   function rowFromEl(el) {
-    var tr = el && el.closest ? el.closest("tr[data-sol-fin-cliente], tr[data-sol-fin-id], tr") : null;
+    var tr = el && el.closest ? el.closest("tr[data-emp-fin-cliente], tr[data-emp-fin-id], tr") : null;
     if (!tr) return null;
-    var ck = tr.getAttribute("data-sol-fin-cliente");
+    var ck = tr.getAttribute("data-emp-fin-cliente");
     if (ck) {
       var prof = buildClienteProfile(ck);
       return Object.assign({}, prof.facturas[0] || {}, {
@@ -452,7 +452,7 @@
         id: (prof.facturas[0] && prof.facturas[0].id) || ck,
       });
     }
-    var id = tr.getAttribute("data-sol-fin-id");
+    var id = tr.getAttribute("data-emp-fin-id");
     if (id) return findRow(id);
     return {
       id: null,
@@ -469,7 +469,7 @@
   function ensureMenu() {
     if (menuEl) return menuEl;
     menuEl = document.createElement("div");
-    menuEl.id = "sol-fin-menu";
+    menuEl.id = "emp-fin-menu";
     menuEl.className = "hidden fixed z-[10040] w-56 rounded-xl border border-slate-200 bg-white shadow-xl py-1 overflow-hidden";
     menuEl.setAttribute("role", "menu");
     document.body.appendChild(menuEl);
@@ -530,7 +530,7 @@
     menu.innerHTML = items
       .map(function (it) {
         return (
-          '<button type="button" role="menuitem" data-sol-fin-menu-act="' +
+          '<button type="button" role="menuitem" data-emp-fin-menu-act="' +
           esc(it.id) +
           '" class="w-full text-left px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">' +
           esc(it.label) +
@@ -538,11 +538,11 @@
         );
       })
       .join("");
-    menu.querySelectorAll("[data-sol-fin-menu-act]").forEach(function (btn) {
+    menu.querySelectorAll("[data-emp-fin-menu-act]").forEach(function (btn) {
       btn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
-        var act = btn.getAttribute("data-sol-fin-menu-act");
+        var act = btn.getAttribute("data-emp-fin-menu-act");
         closeMenu();
         handleAction(act, anchor, row);
       });
@@ -559,22 +559,22 @@
   function ensureDrawer() {
     if (drawerEl) return drawerEl;
     drawerEl = document.createElement("div");
-    drawerEl.id = "sol-fin-drawer";
+    drawerEl.id = "emp-fin-drawer";
     drawerEl.className = "hidden fixed inset-0 z-[10030]";
     drawerEl.innerHTML =
-      '<div data-sol-fin-drawer-bg class="absolute inset-0 bg-slate-900/30"></div>' +
+      '<div data-emp-fin-drawer-bg class="absolute inset-0 bg-slate-900/30"></div>' +
       '<aside class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col">' +
       '<div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">' +
       '<div><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Detalle</p>' +
-      '<h2 class="text-base font-extrabold text-slate-900" data-sol-fin-drawer-title>—</h2></div>' +
-      '<button type="button" data-sol-fin-drawer-close class="p-2 rounded-lg hover:bg-slate-100 text-slate-500"><span class="material-symbols-outlined text-[20px]">close</span></button>' +
+      '<h2 class="text-base font-extrabold text-slate-900" data-emp-fin-drawer-title>—</h2></div>' +
+      '<button type="button" data-emp-fin-drawer-close class="p-2 rounded-lg hover:bg-slate-100 text-slate-500"><span class="material-symbols-outlined text-[20px]">close</span></button>' +
       "</div>" +
-      '<div class="flex-1 overflow-y-auto px-5 py-4 space-y-3 text-sm" data-sol-fin-drawer-body></div>' +
-      '<div class="border-t border-slate-100 p-4 flex flex-wrap gap-2" data-sol-fin-drawer-actions></div>' +
+      '<div class="flex-1 overflow-y-auto px-5 py-4 space-y-3 text-sm" data-emp-fin-drawer-body></div>' +
+      '<div class="border-t border-slate-100 p-4 flex flex-wrap gap-2" data-emp-fin-drawer-actions></div>' +
       "</aside>";
     document.body.appendChild(drawerEl);
-    drawerEl.querySelector("[data-sol-fin-drawer-bg]").addEventListener("click", closeDrawer);
-    drawerEl.querySelector("[data-sol-fin-drawer-close]").addEventListener("click", closeDrawer);
+    drawerEl.querySelector("[data-emp-fin-drawer-bg]").addEventListener("click", closeDrawer);
+    drawerEl.querySelector("[data-emp-fin-drawer-close]").addEventListener("click", closeDrawer);
     return drawerEl;
   }
 
@@ -590,31 +590,31 @@
   function ensureFicha() {
     if (fichaEl) return fichaEl;
     fichaEl = document.createElement("div");
-    fichaEl.id = "sol-fin-ficha";
+    fichaEl.id = "emp-fin-ficha";
     fichaEl.className = "hidden fixed inset-0 z-[10035]";
     fichaEl.innerHTML =
-      '<div data-sol-fin-ficha-bg class="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px]"></div>' +
+      '<div data-emp-fin-ficha-bg class="absolute inset-0 bg-slate-900/40 backdrop-blur-[1px]"></div>' +
       '<aside class="absolute right-0 top-0 h-full w-full max-w-3xl bg-[#f8f9ff] shadow-2xl border-l border-slate-200 flex flex-col">' +
       '<div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 bg-white">' +
       '<div class="min-w-0">' +
-      '<button type="button" data-sol-fin-ficha-back class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 mb-1">' +
+      '<button type="button" data-emp-fin-ficha-back class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 mb-1">' +
       '<span class="material-symbols-outlined text-[16px]">arrow_back</span> Volver</button>' +
-      '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400" data-sol-fin-ficha-eyebrow>Historia clínica</p>' +
-      '<h2 class="text-lg font-extrabold text-slate-900 truncate" data-sol-fin-ficha-title>—</h2>' +
-      '<p class="text-xs text-slate-500 mt-0.5" data-sol-fin-ficha-sub></p>' +
+      '<p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400" data-emp-fin-ficha-eyebrow>Historia clínica</p>' +
+      '<h2 class="text-lg font-extrabold text-slate-900 truncate" data-emp-fin-ficha-title>—</h2>' +
+      '<p class="text-xs text-slate-500 mt-0.5" data-emp-fin-ficha-sub></p>' +
       "</div>" +
       '<div class="flex items-center gap-2 shrink-0">' +
-      '<span data-sol-fin-ficha-crit class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold border"></span>' +
-      '<button type="button" data-sol-fin-ficha-close class="p-2 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Cerrar">' +
+      '<span data-emp-fin-ficha-crit class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold border"></span>' +
+      '<button type="button" data-emp-fin-ficha-close class="p-2 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Cerrar">' +
       '<span class="material-symbols-outlined text-[20px]">close</span></button>' +
       "</div></div>" +
-      '<div class="flex-1 overflow-y-auto px-5 py-4 space-y-4" data-sol-fin-ficha-body></div>' +
-      '<div class="border-t border-slate-200 bg-white p-4 flex flex-wrap gap-2" data-sol-fin-ficha-actions></div>' +
+      '<div class="flex-1 overflow-y-auto px-5 py-4 space-y-4" data-emp-fin-ficha-body></div>' +
+      '<div class="border-t border-slate-200 bg-white p-4 flex flex-wrap gap-2" data-emp-fin-ficha-actions></div>' +
       "</aside>";
     document.body.appendChild(fichaEl);
-    fichaEl.querySelector("[data-sol-fin-ficha-bg]").addEventListener("click", closeFicha);
-    fichaEl.querySelector("[data-sol-fin-ficha-close]").addEventListener("click", closeFicha);
-    fichaEl.querySelector("[data-sol-fin-ficha-back]").addEventListener("click", closeFicha);
+    fichaEl.querySelector("[data-emp-fin-ficha-bg]").addEventListener("click", closeFicha);
+    fichaEl.querySelector("[data-emp-fin-ficha-close]").addEventListener("click", closeFicha);
+    fichaEl.querySelector("[data-emp-fin-ficha-back]").addEventListener("click", closeFicha);
     return fichaEl;
   }
 
@@ -641,22 +641,22 @@
     var el = ensureFicha();
     var m = profile.metrics;
     var ai = buildAiAnalisis(profile, mode);
-    var back = el.querySelector("[data-sol-fin-ficha-back]");
+    var back = el.querySelector("[data-emp-fin-ficha-back]");
     if (back) {
       back.innerHTML =
         '<span class="material-symbols-outlined text-[16px]">arrow_back</span> Volver a ' +
         (pagar ? "facturas" : "clientes");
     }
-    var eyebrow = el.querySelector("[data-sol-fin-ficha-eyebrow]");
+    var eyebrow = el.querySelector("[data-emp-fin-ficha-eyebrow]");
     if (eyebrow) {
       eyebrow.textContent = pagar ? "Historia clínica del proveedor" : "Historia clínica del cliente";
     }
-    el.querySelector("[data-sol-fin-ficha-title]").textContent = profile.razon_social;
-    el.querySelector("[data-sol-fin-ficha-sub]").textContent =
+    el.querySelector("[data-emp-fin-ficha-title]").textContent = profile.razon_social;
+    el.querySelector("[data-emp-fin-ficha-sub]").textContent =
       "CUIT " + (profile.cuit || "—") +
       (profile.email ? " · " + profile.email : "") +
       (profile.telefono ? " · " + profile.telefono : "");
-    var crit = el.querySelector("[data-sol-fin-ficha-crit]");
+    var crit = el.querySelector("[data-emp-fin-ficha-crit]");
     crit.className = "inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold border " + criticidadBadge(m.criticidad);
     crit.textContent = "Criticidad " + m.criticidad;
 
@@ -674,10 +674,10 @@
         var st = estadoFactura(f);
         var label = st.key === "al_dia" && pagar ? "Pagada" : st.label;
         return (
-          '<tr class="border-t border-slate-100 hover:bg-slate-50/80" data-sol-fin-id="' +
+          '<tr class="border-t border-slate-100 hover:bg-slate-50/80" data-emp-fin-id="' +
           esc(f.id) +
           '">' +
-          '<td class="py-2.5 px-3"><button type="button" data-sol-fin-ficha-fac="' +
+          '<td class="py-2.5 px-3"><button type="button" data-emp-fin-ficha-fac="' +
           esc(f.id) +
           '" class="font-semibold text-blue-600 hover:underline text-left">' +
           esc(f.numero || f.id) +
@@ -727,7 +727,7 @@
           .join("")
       : '<p class="py-6 text-center text-sm text-slate-500">Sin gestiones registradas todavía.</p>';
 
-    el.querySelector("[data-sol-fin-ficha-body]").innerHTML =
+    el.querySelector("[data-emp-fin-ficha-body]").innerHTML =
       '<div class="grid gap-3 sm:grid-cols-4">' +
       '<div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">' +
       (pagar ? "Saldo a pagar" : "Saldo pendiente") +
@@ -819,26 +819,26 @@
     var unpaid = profile.facturas.find(function (f) {
       return saldo(f) > 0.009;
     }) || first;
-    var acts = el.querySelector("[data-sol-fin-ficha-actions]");
+    var acts = el.querySelector("[data-emp-fin-ficha-actions]");
     if (pagar) {
       acts.innerHTML =
-        '<button type="button" data-sol-fin-ficha-act="pagar" class="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">Pagar / Autorizar</button>' +
-        '<button type="button" data-sol-fin-ficha-act="ir_conciliacion" class="px-3 py-2 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">Ir a conciliación</button>' +
-        '<button type="button" data-sol-fin-ficha-act="comunicar" class="px-3 py-2 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">Comunicar</button>';
+        '<button type="button" data-emp-fin-ficha-act="pagar" class="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">Pagar / Autorizar</button>' +
+        '<button type="button" data-emp-fin-ficha-act="ir_conciliacion" class="px-3 py-2 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">Ir a conciliación</button>' +
+        '<button type="button" data-emp-fin-ficha-act="comunicar" class="px-3 py-2 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">Comunicar</button>';
     } else {
       acts.innerHTML =
-        '<button type="button" data-sol-fin-ficha-act="comunicar" class="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">Comunicar</button>' +
-        '<button type="button" data-sol-fin-ficha-act="cobrar" class="px-3 py-2 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">Registrar cobro</button>' +
-        '<button type="button" data-sol-fin-ficha-act="ir_conciliacion" class="px-3 py-2 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">Ir a conciliación</button>';
+        '<button type="button" data-emp-fin-ficha-act="comunicar" class="px-3 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">Comunicar</button>' +
+        '<button type="button" data-emp-fin-ficha-act="cobrar" class="px-3 py-2 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">Registrar cobro</button>' +
+        '<button type="button" data-emp-fin-ficha-act="ir_conciliacion" class="px-3 py-2 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">Ir a conciliación</button>';
     }
-    acts.querySelectorAll("[data-sol-fin-ficha-act]").forEach(function (btn) {
+    acts.querySelectorAll("[data-emp-fin-ficha-act]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        handleAction(btn.getAttribute("data-sol-fin-ficha-act"), btn, unpaid);
+        handleAction(btn.getAttribute("data-emp-fin-ficha-act"), btn, unpaid);
       });
     });
-    el.querySelectorAll("[data-sol-fin-ficha-fac]").forEach(function (btn) {
+    el.querySelectorAll("[data-emp-fin-ficha-fac]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        var fac = findRow(btn.getAttribute("data-sol-fin-ficha-fac"));
+        var fac = findRow(btn.getAttribute("data-emp-fin-ficha-fac"));
         if (fac) openDrawer(fac);
       });
     });
@@ -965,9 +965,9 @@
     var st = estadoFactura(row);
     var key = pageKey();
     var isCobro = key === "facturas-cobro" || key === "cobranza" || row.tipo === "cobrar";
-    d.querySelector("[data-sol-fin-drawer-title]").textContent =
+    d.querySelector("[data-emp-fin-drawer-title]").textContent =
       (isCobro ? "Historial · " : "") + (row.numero || row.razon_social || "Registro");
-    d.querySelector("[data-sol-fin-drawer-body]").innerHTML =
+    d.querySelector("[data-emp-fin-drawer-body]").innerHTML =
       '<div class="rounded-xl border border-slate-100 bg-slate-50/70 p-3 space-y-2">' +
       '<div class="flex justify-between gap-3"><span class="text-slate-500">' +
       (isCobro ? "Cliente" : "Proveedor") +
@@ -1003,7 +1003,7 @@
       pasosTimelineHtml(row) +
       "</div></section>" +
       '<p class="mt-2 text-[11px] text-slate-400">Incluye mensajes enviados por mesa y consultas del cliente sobre esta factura.</p>';
-    var acts = d.querySelector("[data-sol-fin-drawer-actions]");
+    var acts = d.querySelector("[data-emp-fin-drawer-actions]");
     var buttons =
       key === "facturas"
         ? [
@@ -1025,7 +1025,7 @@
     acts.innerHTML = buttons
       .map(function (b) {
         return (
-          '<button type="button" data-sol-fin-drawer-act="' +
+          '<button type="button" data-emp-fin-drawer-act="' +
           esc(b.id) +
           '" class="px-3 py-2 rounded-lg text-xs font-bold ' +
           (b.primary ? "bg-indigo-600 text-white" : "border border-slate-200 text-slate-700 hover:bg-slate-50") +
@@ -1035,9 +1035,9 @@
         );
       })
       .join("");
-    acts.querySelectorAll("[data-sol-fin-drawer-act]").forEach(function (btn) {
+    acts.querySelectorAll("[data-emp-fin-drawer-act]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        handleAction(btn.getAttribute("data-sol-fin-drawer-act"), btn, row);
+        handleAction(btn.getAttribute("data-emp-fin-drawer-act"), btn, row);
       });
     });
     d.classList.remove("hidden");
@@ -1048,9 +1048,9 @@
   }
 
   function rowStatus(tr) {
-    var forced = tr.getAttribute("data-sol-fin-status");
+    var forced = tr.getAttribute("data-emp-fin-status");
     if (forced) return forced;
-    var cobro = tr.getAttribute("data-sol-fin-cobro");
+    var cobro = tr.getAttribute("data-emp-fin-cobro");
     if (cobro) {
       var t0 = fold(tr.textContent || "");
       if (t0.indexOf("discrepan") >= 0 || t0.indexOf("revision") >= 0) return "discrepancias";
@@ -1058,7 +1058,7 @@
       if (t0.indexOf("pendiente") >= 0) return "pendientes";
       if (t0.indexOf("conciliad") >= 0) return "al_dia";
     }
-    var id = tr.getAttribute("data-sol-fin-id");
+    var id = tr.getAttribute("data-emp-fin-id");
     if (id && pageKey() !== "conciliacion") {
       var row = findRow(id);
       if (row) return estadoFactura(row).key;
@@ -1136,10 +1136,10 @@
   }
 
   function paintChipCounts(counts) {
-    document.querySelectorAll("[data-sol-fin-chip]").forEach(function (b) {
-      var key = b.getAttribute("data-sol-fin-chip");
+    document.querySelectorAll("[data-emp-fin-chip]").forEach(function (b) {
+      var key = b.getAttribute("data-emp-fin-chip");
       var n = chipCountFor(key, counts);
-      var label = b.getAttribute("data-sol-fin-chip-label") || "";
+      var label = b.getAttribute("data-emp-fin-chip-label") || "";
       if (!label) {
         var first = b.querySelector("span:first-child");
         label = String((first && first.textContent) || b.textContent || "")
@@ -1147,7 +1147,7 @@
           .replace(/\s+\d+\s*$/, "")
           .replace(/\s+/g, " ")
           .trim();
-        b.setAttribute("data-sol-fin-chip-label", label);
+        b.setAttribute("data-emp-fin-chip-label", label);
       }
       var on = b.getAttribute("aria-pressed") === "true";
       var badgeCls =
@@ -1183,7 +1183,7 @@
 
   function paintChipActive(btn) {
     var cobranzaStyle = pageKey() === "cobranza";
-    document.querySelectorAll("[data-sol-fin-chip]").forEach(function (b) {
+    document.querySelectorAll("[data-emp-fin-chip]").forEach(function (b) {
       var on = b === btn;
       b.setAttribute("aria-pressed", on ? "true" : "false");
       if (cobranzaStyle) {
@@ -1221,15 +1221,15 @@
 
   function wireChips() {
     document.querySelectorAll("main button").forEach(function (btn) {
-      if (btn.closest("[data-sol-desk-chat], [data-sol-shell='chrome'], [data-sol-notif]")) return;
-      if (btn.getAttribute("data-sol-fin-chip-wired")) return;
-      var key = btn.getAttribute("data-sol-fin-chip") || classifyChip(btn.textContent || "");
+      if (btn.closest("[data-emp-desk-chat], [data-emp-shell='chrome'], [data-emp-notif]")) return;
+      if (btn.getAttribute("data-emp-fin-chip-wired")) return;
+      var key = btn.getAttribute("data-emp-fin-chip") || classifyChip(btn.textContent || "");
       if (!key) return;
-      btn.setAttribute("data-sol-fin-chip", key);
-      btn.setAttribute("data-sol-fin-chip-wired", "1");
-      if (!btn.getAttribute("data-sol-fin-chip-label")) {
+      btn.setAttribute("data-emp-fin-chip", key);
+      btn.setAttribute("data-emp-fin-chip-wired", "1");
+      if (!btn.getAttribute("data-emp-fin-chip-label")) {
         btn.setAttribute(
-          "data-sol-fin-chip-label",
+          "data-emp-fin-chip-label",
           String(btn.textContent || "")
             .replace(/\s*\(\d+\)\s*$/, "")
             .replace(/\s+\d+\s*$/, "")
@@ -1245,12 +1245,12 @@
         applyFilters();
       });
     });
-    var active = document.querySelector('[data-sol-fin-chip="' + filter + '"]') || document.querySelector('[data-sol-fin-chip="todas"]');
+    var active = document.querySelector('[data-emp-fin-chip="' + filter + '"]') || document.querySelector('[data-emp-fin-chip="todas"]');
     if (active) paintChipActive(active);
   }
 
   function paintHoyChip() {
-    var el = document.getElementById("sol-fin-hoy-chip");
+    var el = document.getElementById("emp-fin-hoy-chip");
     if (!el) return;
     try {
       el.textContent =
@@ -1268,8 +1268,8 @@
 
   function wireSearch() {
     document.querySelectorAll("main input[type='search'], main input[placeholder*='Buscar'], main input[placeholder*='buscar']").forEach(function (input) {
-      if (input.getAttribute("data-sol-fin-search")) return;
-      input.setAttribute("data-sol-fin-search", "1");
+      if (input.getAttribute("data-emp-fin-search")) return;
+      input.setAttribute("data-emp-fin-search", "1");
       input.addEventListener("input", function () {
         query = input.value || "";
         applyFilters();
@@ -1285,7 +1285,7 @@
     var ids = [];
     document.querySelectorAll("main tbody tr").forEach(function (tr) {
       var chk = tr.querySelector('input[type="checkbox"]');
-      if (chk && chk.checked && tr.getAttribute("data-sol-fin-id")) ids.push(tr.getAttribute("data-sol-fin-id"));
+      if (chk && chk.checked && tr.getAttribute("data-emp-fin-id")) ids.push(tr.getAttribute("data-emp-fin-id"));
     });
     return ids;
   }
@@ -1328,8 +1328,8 @@
 
   function wireCheckboxes() {
     document.querySelectorAll("main tbody input[type='checkbox']").forEach(function (chk) {
-      if (chk.getAttribute("data-sol-fin-chk")) return;
-      chk.setAttribute("data-sol-fin-chk", "1");
+      if (chk.getAttribute("data-emp-fin-chk")) return;
+      chk.setAttribute("data-emp-fin-chk", "1");
       chk.addEventListener("change", function () {
         var tr = chk.closest("tr");
         if (tr) tr.classList.toggle("bg-indigo-50/40", chk.checked);
@@ -1338,8 +1338,8 @@
       });
     });
     var head = document.querySelector("main thead input[type='checkbox']");
-    if (head && !head.getAttribute("data-sol-fin-chk-all")) {
-      head.setAttribute("data-sol-fin-chk-all", "1");
+    if (head && !head.getAttribute("data-emp-fin-chk-all")) {
+      head.setAttribute("data-emp-fin-chk-all", "1");
       head.addEventListener("change", function () {
         document.querySelectorAll("main tbody tr").forEach(function (tr) {
           if (tr.style.display === "none") return;
@@ -1400,26 +1400,26 @@
   }
 
   function syncWaActionPanel() {
-    var panel = document.querySelector("[data-sol-fin-wa-panel]");
+    var panel = document.querySelector("[data-emp-fin-wa-panel]");
     if (!panel) return;
     var row = waTargetRow();
-    panel.setAttribute("data-sol-fin-wa-id", row && row.id ? row.id : "");
+    panel.setAttribute("data-emp-fin-wa-id", row && row.id ? row.id : "");
     var set = function (sel, val) {
       var el = panel.querySelector(sel);
       if (el) el.textContent = val == null ? "—" : String(val);
     };
     if (!row) {
-      set("[data-sol-fin-wa-numero]", "—");
-      set("[data-sol-fin-wa-cliente]", "Sin facturas");
-      set("[data-sol-fin-wa-saldo]", "—");
-      set("[data-sol-fin-wa-estado]", "Seleccioná una factura en la mesa");
-      set("[data-sol-fin-wa-tel]", "+54 9 —");
-      set("[data-sol-fin-wa-contacto]", "Mesa de finanzas del dador");
-      set("[data-sol-fin-wa-preview]", "Seleccioná una factura en la mesa para armar el mensaje de cobranza.");
-      set("[data-sol-fin-wa-adjunto]", "Comprobante.pdf");
-      set("[data-sol-fin-wa-hora]", "—");
-      set("[data-sol-fin-wa-token]", "—");
-      set("[data-sol-fin-wa-status]", "");
+      set("[data-emp-fin-wa-numero]", "—");
+      set("[data-emp-fin-wa-cliente]", "Sin facturas");
+      set("[data-emp-fin-wa-saldo]", "—");
+      set("[data-emp-fin-wa-estado]", "Seleccioná una factura en la mesa");
+      set("[data-emp-fin-wa-tel]", "+54 9 —");
+      set("[data-emp-fin-wa-contacto]", "Mesa de finanzas del dador");
+      set("[data-emp-fin-wa-preview]", "Seleccioná una factura en la mesa para armar el mensaje de cobranza.");
+      set("[data-emp-fin-wa-adjunto]", "Comprobante.pdf");
+      set("[data-emp-fin-wa-hora]", "—");
+      set("[data-emp-fin-wa-token]", "—");
+      set("[data-emp-fin-wa-status]", "");
       return;
     }
     var st = estadoFactura(row);
@@ -1429,14 +1429,14 @@
       var days = Math.max(0, Math.round((Date.now() - new Date(row.fecha_vto).getTime()) / 86400000));
       vtoHint = "Vencida (" + days + " días)";
     }
-    set("[data-sol-fin-wa-numero]", row.numero || row.id);
-    set("[data-sol-fin-wa-cliente]", row.razon_social || "Cliente");
-    set("[data-sol-fin-wa-saldo]", money(s));
-    set("[data-sol-fin-wa-estado]", vtoHint);
-    set("[data-sol-fin-wa-tel]", formatPhoneAR(row.telefono));
-    set("[data-sol-fin-wa-contacto]", "Mesa de finanzas · " + (row.razon_social || "dador"));
+    set("[data-emp-fin-wa-numero]", row.numero || row.id);
+    set("[data-emp-fin-wa-cliente]", row.razon_social || "Cliente");
+    set("[data-emp-fin-wa-saldo]", money(s));
+    set("[data-emp-fin-wa-estado]", vtoHint);
+    set("[data-emp-fin-wa-tel]", formatPhoneAR(row.telefono));
+    set("[data-emp-fin-wa-contacto]", "Mesa de finanzas · " + (row.razon_social || "dador"));
     set(
-      "[data-sol-fin-wa-preview]",
+      "[data-emp-fin-wa-preview]",
       "Estimado dador de carga " +
         (row.razon_social || "") +
         ", le informamos que la factura " +
@@ -1447,17 +1447,17 @@
         money(s) +
         ".",
     );
-    set("[data-sol-fin-wa-adjunto]", "Factura_" + String(row.numero || row.id).replace(/[^\w.-]+/g, "_") + ".pdf");
+    set("[data-emp-fin-wa-adjunto]", "Factura_" + String(row.numero || row.id).replace(/[^\w.-]+/g, "_") + ".pdf");
     set(
-      "[data-sol-fin-wa-hora]",
+      "[data-emp-fin-wa-hora]",
       new Date().toLocaleTimeString("es-AR", { 
         hour: "2-digit", 
         minute: "2-digit",
         timeZone: "America/Argentina/Buenos_Aires"
       }),
     );
-    set("[data-sol-fin-wa-token]", String(row.id || "sol").slice(-8).toLowerCase());
-    var status = panel.querySelector("[data-sol-fin-wa-status]");
+    set("[data-emp-fin-wa-token]", String(row.id || "sol").slice(-8).toLowerCase());
+    var status = panel.querySelector("[data-emp-fin-wa-status]");
     if (status) {
       status.textContent = row.demo_comunicada
         ? "Último envío registrado: " + (row.demo_comunicada_at || "ok")
@@ -1466,18 +1466,18 @@
   }
 
   function wireWaActionPanel() {
-    var panel = document.querySelector("[data-sol-fin-wa-panel]");
-    if (!panel || panel.getAttribute("data-sol-fin-wa-wired")) return;
-    panel.setAttribute("data-sol-fin-wa-wired", "1");
-    var send = panel.querySelector("[data-sol-fin-wa-send]");
-    var det = panel.querySelector("[data-sol-fin-wa-detalle]");
-    var plant = panel.querySelector("[data-sol-fin-wa-plantilla]");
+    var panel = document.querySelector("[data-emp-fin-wa-panel]");
+    if (!panel || panel.getAttribute("data-emp-fin-wa-wired")) return;
+    panel.setAttribute("data-emp-fin-wa-wired", "1");
+    var send = panel.querySelector("[data-emp-fin-wa-send]");
+    var det = panel.querySelector("[data-emp-fin-wa-detalle]");
+    var plant = panel.querySelector("[data-emp-fin-wa-plantilla]");
     if (send) {
       send.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
         var ids = selectedIds();
-        var target = panel.getAttribute("data-sol-fin-wa-id");
+        var target = panel.getAttribute("data-emp-fin-wa-id");
         if (!ids.length && target) ids = [target];
         demoComunicar(ids);
         syncWaActionPanel();
@@ -1501,7 +1501,7 @@
         e.stopPropagation();
         // Ir a Comunicación con las plantillas operativas (selector + preview).
         try {
-          sessionStorage.setItem("sol-fin-open-templates", "1");
+          sessionStorage.setItem("emp-fin-open-templates", "1");
         } catch (_) {}
         go("/finanzas/comunicacion");
       });
@@ -1527,13 +1527,13 @@
       .join(", ");
     if (ids.length > 3) clientesPreview += "...";
 
-    if (!window.SOL_MODAL || !window.SOL_MODAL.confirm) {
-      console.warn("SOL_MODAL no disponible, ejecutando sin confirmación");
+    if (!window.EMPLIADOS_MODAL || !window.EMPLIADOS_MODAL.confirm) {
+      console.warn("EMPLIADOS_MODAL no disponible, ejecutando sin confirmación");
       ejecutarComunicar();
       return;
     }
 
-    window.SOL_MODAL.confirm({
+    window.EMPLIADOS_MODAL.confirm({
       title: "Confirmar envío de recordatorio WhatsApp",
       message:
         "Se enviará un recordatorio de pago por WhatsApp a " +
@@ -1548,7 +1548,7 @@
     });
 
     function ejecutarComunicar() {
-      var sel = document.querySelector("[data-sol-fin-tpl-select]");
+      var sel = document.querySelector("[data-emp-fin-tpl-select]");
       var plantilla = sel && sel.value ? sel.value : "corto";
       var done = 0;
       ids.forEach(function (id) {
@@ -1642,8 +1642,8 @@
     ids = ids || [];
     if (!ids.length && selectedId) ids = [selectedId];
     if (!ids.length) {
-      var panel = document.querySelector("[data-sol-fin-wa-panel]");
-      var waId = panel && panel.getAttribute("data-sol-fin-wa-id");
+      var panel = document.querySelector("[data-emp-fin-wa-panel]");
+      var waId = panel && panel.getAttribute("data-emp-fin-wa-id");
       if (waId) ids = [waId];
     }
     if (!ids.length) ids = selectedIds();
@@ -1661,22 +1661,22 @@
   function ensureProgramarModal() {
     if (programarEl) return programarEl;
     programarEl = document.createElement("div");
-    programarEl.id = "sol-fin-programar";
+    programarEl.id = "emp-fin-programar";
     programarEl.className =
       "hidden fixed inset-0 z-[10040] items-center justify-center bg-slate-900/40 p-4";
     programarEl.setAttribute("role", "presentation");
     programarEl.innerHTML =
-      '<div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="sol-fin-prog-titulo">' +
+      '<div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="emp-fin-prog-titulo">' +
       '<div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">' +
       '<div class="min-w-0 flex items-start gap-3">' +
       '<div class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100">' +
       '<span class="material-symbols-outlined text-[22px]">schedule</span></div>' +
       '<div class="min-w-0">' +
       '<p class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">Comunicación</p>' +
-      '<h3 id="sol-fin-prog-titulo" class="text-lg font-bold text-slate-900">Programar envío</h3>' +
+      '<h3 id="emp-fin-prog-titulo" class="text-lg font-bold text-slate-900">Programar envío</h3>' +
       '<p class="mt-0.5 text-xs text-slate-500">Elegí fecha y hora. El recordatorio queda en el historial de cada factura (no envía WhatsApp ahora).</p>' +
       "</div></div>" +
-      '<button type="button" data-sol-fin-prog-close class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">' +
+      '<button type="button" data-emp-fin-prog-close class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">' +
       '<span class="material-symbols-outlined text-[20px]">close</span></button>' +
       "</div>" +
       '<div class="space-y-4 overflow-y-auto px-5 py-4">' +
@@ -1684,39 +1684,39 @@
       '<div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">' +
       '<span class="material-symbols-outlined text-[16px] text-slate-400">group</span> Destinatarios' +
       "</div>" +
-      '<p class="mt-1.5 text-sm font-semibold text-slate-900" data-sol-fin-prog-count>—</p>' +
-      '<p class="mt-1 text-xs text-slate-600 leading-relaxed" data-sol-fin-prog-list></p>' +
+      '<p class="mt-1.5 text-sm font-semibold text-slate-900" data-emp-fin-prog-count>—</p>' +
+      '<p class="mt-1 text-xs text-slate-600 leading-relaxed" data-emp-fin-prog-list></p>' +
       "</div>" +
       '<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">' +
       '<label class="block text-xs font-medium text-slate-500">' +
       '<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-slate-400">calendar_month</span> Fecha</span>' +
-      '<input data-sol-fin-prog-fecha type="date" required class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"/>' +
+      '<input data-emp-fin-prog-fecha type="date" required class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"/>' +
       "</label>" +
       '<label class="block text-xs font-medium text-slate-500">' +
       '<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px] text-slate-400">schedule</span> Hora</span>' +
-      '<input data-sol-fin-prog-hora type="time" required class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"/>' +
+      '<input data-emp-fin-prog-hora type="time" required class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"/>' +
       "</label>" +
       "</div>" +
       '<div>' +
       '<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Atajos</p>' +
       '<div class="flex flex-wrap gap-2">' +
-      '<button type="button" data-sol-fin-prog-chip="manana9" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">' +
+      '<button type="button" data-emp-fin-prog-chip="manana9" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">' +
       '<span class="material-symbols-outlined text-[14px] text-amber-500">wb_sunny</span> Mañana 09:00</button>' +
-      '<button type="button" data-sol-fin-prog-chip="hoy14" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">' +
+      '<button type="button" data-emp-fin-prog-chip="hoy14" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">' +
       '<span class="material-symbols-outlined text-[14px] text-indigo-500">light_mode</span> Hoy 14:00</button>' +
-      '<button type="button" data-sol-fin-prog-chip="lun9" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">' +
+      '<button type="button" data-emp-fin-prog-chip="lun9" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">' +
       '<span class="material-symbols-outlined text-[14px] text-emerald-500">event</span> Lunes 09:00</button>' +
       "</div></div>" +
       '<div class="rounded-xl border border-indigo-100 bg-indigo-50/50 px-3.5 py-3 flex gap-2.5">' +
       '<span class="material-symbols-outlined text-[18px] text-indigo-500 shrink-0">info</span>' +
       '<p class="text-xs text-indigo-900/80 leading-relaxed">Al confirmar se guarda un mensaje <strong>programado</strong> en el historial de cada factura seleccionada. Podés verlo con <strong>Ver historial</strong>.</p>' +
       "</div>" +
-      '<p class="hidden text-xs font-medium text-rose-600" data-sol-fin-prog-err></p>' +
+      '<p class="hidden text-xs font-medium text-rose-600" data-emp-fin-prog-err></p>' +
       "</div>" +
       '<div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-4">' +
-      '<button type="button" data-sol-fin-prog-cancel class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition">' +
+      '<button type="button" data-emp-fin-prog-cancel class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition">' +
       "Cancelar</button>" +
-      '<button type="button" data-sol-fin-prog-ok class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition shadow-sm">' +
+      '<button type="button" data-emp-fin-prog-ok class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition shadow-sm">' +
       '<span class="material-symbols-outlined text-[18px]">schedule_send</span> Programar envío</button>' +
       "</div></div>";
     document.body.appendChild(programarEl);
@@ -1727,12 +1727,12 @@
         closeProgramarModal();
       }
     });
-    programarEl.querySelector("[data-sol-fin-prog-close]").addEventListener("click", closeProgramarModal);
-    programarEl.querySelector("[data-sol-fin-prog-cancel]").addEventListener("click", closeProgramarModal);
-    programarEl.querySelector("[data-sol-fin-prog-ok]").addEventListener("click", confirmarProgramarModal);
-    programarEl.querySelectorAll("[data-sol-fin-prog-chip]").forEach(function (btn) {
+    programarEl.querySelector("[data-emp-fin-prog-close]").addEventListener("click", closeProgramarModal);
+    programarEl.querySelector("[data-emp-fin-prog-cancel]").addEventListener("click", closeProgramarModal);
+    programarEl.querySelector("[data-emp-fin-prog-ok]").addEventListener("click", confirmarProgramarModal);
+    programarEl.querySelectorAll("[data-emp-fin-prog-chip]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        aplicarChipProgramar(btn.getAttribute("data-sol-fin-prog-chip"));
+        aplicarChipProgramar(btn.getAttribute("data-emp-fin-prog-chip"));
       });
     });
     document.addEventListener("keydown", function (e) {
@@ -1745,8 +1745,8 @@
 
   function setProgramarFields(fecha, hora) {
     var el = ensureProgramarModal();
-    var f = el.querySelector("[data-sol-fin-prog-fecha]");
-    var h = el.querySelector("[data-sol-fin-prog-hora]");
+    var f = el.querySelector("[data-emp-fin-prog-fecha]");
+    var h = el.querySelector("[data-emp-fin-prog-hora]");
     if (f) f.value = fecha || "";
     if (h) h.value = hora || "";
   }
@@ -1784,7 +1784,7 @@
     var el = ensureProgramarModal();
     var parts = defaultProgramarParts();
     setProgramarFields(parts.fecha, parts.hora);
-    var err = el.querySelector("[data-sol-fin-prog-err]");
+    var err = el.querySelector("[data-emp-fin-prog-err]");
     if (err) {
       err.textContent = "";
       err.classList.add("hidden");
@@ -1796,24 +1796,24 @@
       return nom + " · " + nro;
     });
     if (ids.length > 4) names.push("+" + (ids.length - 4) + " más");
-    el.querySelector("[data-sol-fin-prog-count]").textContent =
+    el.querySelector("[data-emp-fin-prog-count]").textContent =
       ids.length === 1 ? "1 factura seleccionada" : ids.length + " facturas seleccionadas";
-    el.querySelector("[data-sol-fin-prog-list]").textContent = names.join(" · ");
+    el.querySelector("[data-emp-fin-prog-list]").textContent = names.join(" · ");
     el._openedAt = Date.now();
     setTimeout(function () {
       el._openedAt = Date.now();
       el.classList.remove("hidden");
       el.classList.add("flex");
-      var f = el.querySelector("[data-sol-fin-prog-fecha]");
+      var f = el.querySelector("[data-emp-fin-prog-fecha]");
       if (f) f.focus();
     }, 0);
   }
 
   function confirmarProgramarModal() {
     var el = ensureProgramarModal();
-    var fecha = el.querySelector("[data-sol-fin-prog-fecha]").value;
-    var hora = el.querySelector("[data-sol-fin-prog-hora]").value;
-    var err = el.querySelector("[data-sol-fin-prog-err]");
+    var fecha = el.querySelector("[data-emp-fin-prog-fecha]").value;
+    var hora = el.querySelector("[data-emp-fin-prog-hora]").value;
+    var err = el.querySelector("[data-emp-fin-prog-err]");
     var whenIso = partsToIso(fecha, hora);
     if (!whenIso) {
       if (err) {
@@ -1834,7 +1834,7 @@
       err.classList.add("hidden");
     }
     var ids = programarIds.slice();
-    var okBtn = el.querySelector("[data-sol-fin-prog-ok]");
+    var okBtn = el.querySelector("[data-emp-fin-prog-ok]");
     if (okBtn) {
       okBtn.disabled = true;
       okBtn.classList.add("opacity-60");
@@ -1849,7 +1849,7 @@
   }
 
   function ejecutarProgramar(ids, whenIso, onDone) {
-    var sel = document.querySelector("[data-sol-fin-tpl-select]");
+    var sel = document.querySelector("[data-emp-fin-tpl-select]");
     var plantilla = sel && sel.value ? sel.value : "corto";
     var done = 0;
     var lastWhen = whenIso;
@@ -1911,7 +1911,7 @@
 
   function setCargarStatus(msg, tone) {
     var el = ensureCargarFacturaModal();
-    var st = el.querySelector("[data-sol-fin-cargar-status]");
+    var st = el.querySelector("[data-emp-fin-cargar-status]");
     if (!st) return;
     st.textContent = msg || "";
     st.className =
@@ -1922,10 +1922,10 @@
   function setCargarBusy(on) {
     cargarBusy = !!on;
     var el = ensureCargarFacturaModal();
-    var ok = el.querySelector("[data-sol-fin-cargar-ok]");
-    var demo = el.querySelector("[data-sol-fin-cargar-demo]");
-    var file = el.querySelector("[data-sol-fin-cargar-file]");
-    var drop = el.querySelector("[data-sol-fin-cargar-drop]");
+    var ok = el.querySelector("[data-emp-fin-cargar-ok]");
+    var demo = el.querySelector("[data-emp-fin-cargar-demo]");
+    var file = el.querySelector("[data-emp-fin-cargar-file]");
+    var drop = el.querySelector("[data-emp-fin-cargar-drop]");
     [ok, demo].forEach(function (b) {
       if (!b) return;
       b.disabled = !!on;
@@ -1943,51 +1943,51 @@
   function ensureCargarFacturaModal() {
     if (cargarEl) return cargarEl;
     cargarEl = document.createElement("div");
-    cargarEl.id = "sol-fin-cargar";
+    cargarEl.id = "emp-fin-cargar";
     cargarEl.className =
       "hidden fixed inset-0 z-[10040] items-center justify-center bg-slate-900/40 p-4";
     cargarEl.setAttribute("role", "presentation");
     cargarEl.innerHTML =
-      '<div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="sol-fin-cargar-titulo">' +
+      '<div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="emp-fin-cargar-titulo">' +
       '<div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">' +
       '<div class="min-w-0 flex items-start gap-3">' +
       '<div class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">' +
       '<span class="material-symbols-outlined text-[22px]">document_scanner</span></div>' +
       '<div class="min-w-0">' +
       '<p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Facturas de pago · CxP</p>' +
-      '<h3 id="sol-fin-cargar-titulo" class="text-lg font-bold text-slate-900">Cargar factura (OCR IA)</h3>' +
+      '<h3 id="emp-fin-cargar-titulo" class="text-lg font-bold text-slate-900">Cargar factura (OCR IA)</h3>' +
       '<p class="mt-0.5 text-xs text-slate-500">PDF o imagen → OCR digitaliza CUIT, CAE, monto y vencimiento → queda en la cola de pagos.</p>' +
       "</div></div>" +
-      '<button type="button" data-sol-fin-cargar-close class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">' +
+      '<button type="button" data-emp-fin-cargar-close class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">' +
       '<span class="material-symbols-outlined text-[20px]">close</span></button>' +
       "</div>" +
       '<div class="space-y-4 overflow-y-auto px-5 py-4">' +
-      '<div data-sol-fin-cargar-drop class="rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50/70 transition-colors px-4 py-8 text-center cursor-pointer">' +
+      '<div data-emp-fin-cargar-drop class="rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50/70 transition-colors px-4 py-8 text-center cursor-pointer">' +
       '<div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white border border-indigo-100 text-indigo-600 shadow-xs">' +
       '<span class="material-symbols-outlined text-[26px]">upload_file</span></div>' +
       '<p class="text-sm font-bold text-slate-800">Arrastrá acá el comprobante o hacé clic para elegir</p>' +
       '<p class="mt-1 text-[11px] text-slate-500">PDF, JPG, PNG · hasta 25 MB</p>' +
-      '<p class="mt-3 text-xs font-semibold text-indigo-700 truncate px-2" data-sol-fin-cargar-name>Ningún archivo seleccionado</p>' +
-      '<input data-sol-fin-cargar-file type="file" accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,application/pdf,image/*" class="hidden"/>' +
+      '<p class="mt-3 text-xs font-semibold text-indigo-700 truncate px-2" data-emp-fin-cargar-name>Ningún archivo seleccionado</p>' +
+      '<input data-emp-fin-cargar-file type="file" accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,application/pdf,image/*" class="hidden"/>' +
       "</div>" +
       '<div class="rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-3 flex gap-2.5">' +
       '<span class="material-symbols-outlined text-[18px] text-slate-400 shrink-0">info</span>' +
       '<p class="text-xs text-slate-600 leading-relaxed">También podés <strong>simular una factura demo</strong> si no tenés un PDF a mano: se carga a la cola con datos de prueba listos para confirmar.</p>' +
       "</div>" +
-      '<p data-sol-fin-cargar-status class="text-xs font-medium text-slate-500"></p>' +
+      '<p data-emp-fin-cargar-status class="text-xs font-medium text-slate-500"></p>' +
       "</div>" +
       '<div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-4">' +
-      '<button type="button" data-sol-fin-cargar-demo class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">' +
+      '<button type="button" data-emp-fin-cargar-demo class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">' +
       '<span class="material-symbols-outlined text-[16px] text-amber-500">auto_awesome</span> Factura demo</button>' +
       '<div class="flex flex-wrap items-center gap-2">' +
-      '<button type="button" data-sol-fin-cargar-cancel class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition">Cancelar</button>' +
-      '<button type="button" data-sol-fin-cargar-ok class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition shadow-sm">' +
+      '<button type="button" data-emp-fin-cargar-cancel class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition">Cancelar</button>' +
+      '<button type="button" data-emp-fin-cargar-ok class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition shadow-sm">' +
       '<span class="material-symbols-outlined text-[18px]">document_scanner</span> Cargar y leer OCR</button>' +
       "</div></div></div>";
     document.body.appendChild(cargarEl);
 
-    var drop = cargarEl.querySelector("[data-sol-fin-cargar-drop]");
-    var fileInp = cargarEl.querySelector("[data-sol-fin-cargar-file]");
+    var drop = cargarEl.querySelector("[data-emp-fin-cargar-drop]");
+    var fileInp = cargarEl.querySelector("[data-emp-fin-cargar-file]");
     cargarEl.addEventListener("click", function (e) {
       // Ignorar el mismo click que abrió el modal (si no, se cierra al instante).
       if (e.target === cargarEl && !cargarBusy) {
@@ -1995,15 +1995,15 @@
         closeCargarFacturaModal();
       }
     });
-    cargarEl.querySelector("[data-sol-fin-cargar-close]").addEventListener("click", closeCargarFacturaModal);
-    cargarEl.querySelector("[data-sol-fin-cargar-cancel]").addEventListener("click", closeCargarFacturaModal);
+    cargarEl.querySelector("[data-emp-fin-cargar-close]").addEventListener("click", closeCargarFacturaModal);
+    cargarEl.querySelector("[data-emp-fin-cargar-cancel]").addEventListener("click", closeCargarFacturaModal);
     drop.addEventListener("click", function () {
       if (!cargarBusy) fileInp.click();
     });
     fileInp.addEventListener("change", function () {
       var f = fileInp.files && fileInp.files[0];
       cargarEl._file = f || null;
-      cargarEl.querySelector("[data-sol-fin-cargar-name]").textContent = f
+      cargarEl.querySelector("[data-emp-fin-cargar-name]").textContent = f
         ? f.name + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB"
         : "Ningún archivo seleccionado";
       setCargarStatus(f ? "Listo para leer con OCR." : "", "ok");
@@ -2031,11 +2031,11 @@
         dt.items.add(f);
         fileInp.files = dt.files;
       } catch (_) {}
-      cargarEl.querySelector("[data-sol-fin-cargar-name]").textContent =
+      cargarEl.querySelector("[data-emp-fin-cargar-name]").textContent =
         f.name + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB";
       setCargarStatus("Listo para leer con OCR.", "ok");
     });
-    cargarEl.querySelector("[data-sol-fin-cargar-ok]").addEventListener("click", function () {
+    cargarEl.querySelector("[data-emp-fin-cargar-ok]").addEventListener("click", function () {
       var f = cargarEl._file || (fileInp.files && fileInp.files[0]);
       if (!f) {
         setCargarStatus("Seleccioná un PDF o imagen primero.", "err");
@@ -2043,7 +2043,7 @@
       }
       subirFacturaOcr(f);
     });
-    cargarEl.querySelector("[data-sol-fin-cargar-demo]").addEventListener("click", function () {
+    cargarEl.querySelector("[data-emp-fin-cargar-demo]").addEventListener("click", function () {
       crearFacturaPagarDemo();
     });
     return cargarEl;
@@ -2058,9 +2058,9 @@
     var el = ensureCargarFacturaModal();
     el._file = null;
     el._openedAt = Date.now();
-    var fileInp = el.querySelector("[data-sol-fin-cargar-file]");
+    var fileInp = el.querySelector("[data-emp-fin-cargar-file]");
     if (fileInp) fileInp.value = "";
-    el.querySelector("[data-sol-fin-cargar-name]").textContent = "Ningún archivo seleccionado";
+    el.querySelector("[data-emp-fin-cargar-name]").textContent = "Ningún archivo seleccionado";
     setCargarStatus("", "");
     setCargarBusy(false);
     // Diferir el show: si se agrega el overlay en el mismo click, el evento lo cierra al toque.
@@ -2190,8 +2190,8 @@
   function wireOcrDropZone() {
     if (pageKey() !== "facturas") return;
     var zone = document.querySelector('[data-purpose="ocr-drag-drop-container"]');
-    if (!zone || zone.getAttribute("data-sol-fin-ocr-wired") === "1") return;
-    zone.setAttribute("data-sol-fin-ocr-wired", "1");
+    if (!zone || zone.getAttribute("data-emp-fin-ocr-wired") === "1") return;
+    zone.setAttribute("data-emp-fin-ocr-wired", "1");
     zone.addEventListener("click", function (e) {
       if (e.target.closest("button, a, input")) return;
       openCargarFacturaModal();
@@ -2217,7 +2217,7 @@
       setTimeout(function () {
         var el = ensureCargarFacturaModal();
         el._file = f;
-        el.querySelector("[data-sol-fin-cargar-name]").textContent =
+        el.querySelector("[data-emp-fin-cargar-name]").textContent =
           f.name + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB";
         setCargarStatus("Listo para leer con OCR.", "ok");
         subirFacturaOcr(f);
@@ -2235,7 +2235,7 @@
 
   function setImportarStatus(msg, tone) {
     var el = ensureImportarErpModal();
-    var st = el.querySelector("[data-sol-fin-imp-status]");
+    var st = el.querySelector("[data-emp-fin-imp-status]");
     if (!st) return;
     st.textContent = msg || "";
     st.className =
@@ -2246,11 +2246,11 @@
   function setImportarBusy(on) {
     importarBusy = !!on;
     var el = ensureImportarErpModal();
-    el.querySelectorAll("[data-sol-fin-imp-ok], [data-sol-fin-imp-demo], [data-sol-fin-imp-csv]").forEach(function (b) {
+    el.querySelectorAll("[data-emp-fin-imp-ok], [data-emp-fin-imp-demo], [data-emp-fin-imp-csv]").forEach(function (b) {
       b.disabled = !!on;
       b.classList.toggle("opacity-60", !!on);
     });
-    var ok = el.querySelector("[data-sol-fin-imp-ok]");
+    var ok = el.querySelector("[data-emp-fin-imp-ok]");
     if (ok) {
       ok.innerHTML = on
         ? '<span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span> Importando…'
@@ -2267,32 +2267,32 @@
   function ensureImportarErpModal() {
     if (importarEl) return importarEl;
     importarEl = document.createElement("div");
-    importarEl.id = "sol-fin-importar";
+    importarEl.id = "emp-fin-importar";
     importarEl.className =
       "hidden fixed inset-0 z-[10040] items-center justify-center bg-slate-900/40 p-4";
     importarEl.setAttribute("role", "presentation");
     importarEl.innerHTML =
-      '<div class="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="sol-fin-imp-titulo">' +
+      '<div class="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="emp-fin-imp-titulo">' +
       '<div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">' +
       '<div class="min-w-0 flex items-start gap-3">' +
       '<div class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">' +
       '<span class="material-symbols-outlined text-[22px]">upload_file</span></div>' +
       '<div class="min-w-0">' +
       '<p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Facturas de cobranza · CxC</p>' +
-      '<h3 id="sol-fin-imp-titulo" class="text-lg font-bold text-slate-900">Importar ERP / Excel</h3>' +
+      '<h3 id="emp-fin-imp-titulo" class="text-lg font-bold text-slate-900">Importar ERP / Excel</h3>' +
       '<p class="mt-0.5 text-xs text-slate-500">Traé cartera desde el ERP (CSV) o cargá una factura a cobrar manualmente. Queda con historial vacío listo para gestionar.</p>' +
       "</div></div>" +
-      '<button type="button" data-sol-fin-imp-close class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">' +
+      '<button type="button" data-emp-fin-imp-close class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700">' +
       '<span class="material-symbols-outlined text-[20px]">close</span></button>' +
       "</div>" +
       '<div class="space-y-4 overflow-y-auto px-5 py-4">' +
-      '<div data-sol-fin-imp-drop class="rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50/70 transition-colors px-4 py-5 text-center cursor-pointer">' +
+      '<div data-emp-fin-imp-drop class="rounded-xl border-2 border-dashed border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50/70 transition-colors px-4 py-5 text-center cursor-pointer">' +
       '<div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-white border border-emerald-100 text-emerald-600 shadow-xs">' +
       '<span class="material-symbols-outlined text-[22px]">table_view</span></div>' +
       '<p class="text-sm font-bold text-slate-800">Arrastrá un CSV del ERP o hacé clic</p>' +
       '<p class="mt-1 text-[11px] text-slate-500">Columnas: numero, cliente, cuit, monto, fecha, vencimiento, telefono</p>' +
-      '<p class="mt-2 text-xs font-semibold text-emerald-700 truncate px-2" data-sol-fin-imp-name>Ningún archivo seleccionado</p>' +
-      '<input data-sol-fin-imp-file type="file" accept=".csv,text/csv,text/plain" class="hidden"/>' +
+      '<p class="mt-2 text-xs font-semibold text-emerald-700 truncate px-2" data-emp-fin-imp-name>Ningún archivo seleccionado</p>' +
+      '<input data-emp-fin-imp-file type="file" accept=".csv,text/csv,text/plain" class="hidden"/>' +
       "</div>" +
       '<div class="flex items-center gap-2">' +
       '<div class="h-px flex-1 bg-slate-200"></div>' +
@@ -2301,56 +2301,56 @@
       "</div>" +
       '<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">' +
       '<label class="block text-xs font-medium text-slate-500 sm:col-span-2">Cliente / razón social' +
-      '<input data-sol-fin-imp-cliente type="text" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Ej. TSB Logística S.A."/>' +
+      '<input data-emp-fin-imp-cliente type="text" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Ej. TSB Logística S.A."/>' +
       "</label>" +
       '<label class="block text-xs font-medium text-slate-500">CUIT' +
-      '<input data-sol-fin-imp-cuit type="text" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="30-71234567-8"/>' +
+      '<input data-emp-fin-imp-cuit type="text" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="30-71234567-8"/>' +
       "</label>" +
       '<label class="block text-xs font-medium text-slate-500">Nº factura' +
-      '<input data-sol-fin-imp-numero type="text" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="A-0003-00018499"/>' +
+      '<input data-emp-fin-imp-numero type="text" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="A-0003-00018499"/>' +
       "</label>" +
       '<label class="block text-xs font-medium text-slate-500">Monto' +
-      '<input data-sol-fin-imp-monto type="number" min="1" step="0.01" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="158750.50"/>' +
+      '<input data-emp-fin-imp-monto type="number" min="1" step="0.01" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="158750.50"/>' +
       "</label>" +
       '<label class="block text-xs font-medium text-slate-500">Teléfono WhatsApp' +
-      '<input data-sol-fin-imp-tel type="text" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="54911…"/>' +
+      '<input data-emp-fin-imp-tel type="text" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="54911…"/>' +
       "</label>" +
       '<label class="block text-xs font-medium text-slate-500">Fecha' +
-      '<input data-sol-fin-imp-fecha type="date" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"/>' +
+      '<input data-emp-fin-imp-fecha type="date" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"/>' +
       "</label>" +
       '<label class="block text-xs font-medium text-slate-500">Vencimiento' +
-      '<input data-sol-fin-imp-vto type="date" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"/>' +
+      '<input data-emp-fin-imp-vto type="date" class="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"/>' +
       "</label>" +
       "</div>" +
-      '<p data-sol-fin-imp-status class="text-xs font-medium text-slate-500"></p>' +
+      '<p data-emp-fin-imp-status class="text-xs font-medium text-slate-500"></p>' +
       "</div>" +
       '<div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-4">' +
-      '<button type="button" data-sol-fin-imp-demo class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">' +
+      '<button type="button" data-emp-fin-imp-demo class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">' +
       '<span class="material-symbols-outlined text-[16px] text-amber-500">auto_awesome</span> Factura demo</button>' +
       '<div class="flex flex-wrap items-center gap-2">' +
-      '<button type="button" data-sol-fin-imp-cancel class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition">Cancelar</button>' +
-      '<button type="button" data-sol-fin-imp-ok class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition shadow-sm">' +
+      '<button type="button" data-emp-fin-imp-cancel class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition">Cancelar</button>' +
+      '<button type="button" data-emp-fin-imp-ok class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition shadow-sm">' +
       '<span class="material-symbols-outlined text-[18px]">upload</span> Importar factura</button>' +
       "</div></div></div>";
     document.body.appendChild(importarEl);
 
-    var drop = importarEl.querySelector("[data-sol-fin-imp-drop]");
-    var fileInp = importarEl.querySelector("[data-sol-fin-imp-file]");
+    var drop = importarEl.querySelector("[data-emp-fin-imp-drop]");
+    var fileInp = importarEl.querySelector("[data-emp-fin-imp-file]");
     importarEl.addEventListener("click", function (e) {
       if (e.target === importarEl && !importarBusy) {
         if (Date.now() - (importarEl._openedAt || 0) < 400) return;
         closeImportarErpModal();
       }
     });
-    importarEl.querySelector("[data-sol-fin-imp-close]").addEventListener("click", closeImportarErpModal);
-    importarEl.querySelector("[data-sol-fin-imp-cancel]").addEventListener("click", closeImportarErpModal);
+    importarEl.querySelector("[data-emp-fin-imp-close]").addEventListener("click", closeImportarErpModal);
+    importarEl.querySelector("[data-emp-fin-imp-cancel]").addEventListener("click", closeImportarErpModal);
     drop.addEventListener("click", function () {
       if (!importarBusy) fileInp.click();
     });
     fileInp.addEventListener("change", function () {
       var f = fileInp.files && fileInp.files[0];
       importarEl._file = f || null;
-      importarEl.querySelector("[data-sol-fin-imp-name]").textContent = f
+      importarEl.querySelector("[data-emp-fin-imp-name]").textContent = f
         ? f.name + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB"
         : "Ningún archivo seleccionado";
       if (f) importarCsvFile(f);
@@ -2373,12 +2373,12 @@
       var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
       if (!f) return;
       importarEl._file = f;
-      importarEl.querySelector("[data-sol-fin-imp-name]").textContent =
+      importarEl.querySelector("[data-emp-fin-imp-name]").textContent =
         f.name + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB";
       importarCsvFile(f);
     });
-    importarEl.querySelector("[data-sol-fin-imp-ok]").addEventListener("click", confirmarImportarManual);
-    importarEl.querySelector("[data-sol-fin-imp-demo]").addEventListener("click", importarFacturaDemo);
+    importarEl.querySelector("[data-emp-fin-imp-ok]").addEventListener("click", confirmarImportarManual);
+    importarEl.querySelector("[data-emp-fin-imp-demo]").addEventListener("click", importarFacturaDemo);
     return importarEl;
   }
 
@@ -2391,23 +2391,23 @@
     var el = ensureImportarErpModal();
     el._file = null;
     el._openedAt = Date.now();
-    var fileInp = el.querySelector("[data-sol-fin-imp-file]");
+    var fileInp = el.querySelector("[data-emp-fin-imp-file]");
     if (fileInp) fileInp.value = "";
-    el.querySelector("[data-sol-fin-imp-name]").textContent = "Ningún archivo seleccionado";
-    el.querySelector("[data-sol-fin-imp-cliente]").value = "";
-    el.querySelector("[data-sol-fin-imp-cuit]").value = "";
-    el.querySelector("[data-sol-fin-imp-numero]").value = "";
-    el.querySelector("[data-sol-fin-imp-monto]").value = "";
-    el.querySelector("[data-sol-fin-imp-tel]").value = "";
-    el.querySelector("[data-sol-fin-imp-fecha]").value = isoPlusDays(0);
-    el.querySelector("[data-sol-fin-imp-vto]").value = isoPlusDays(30);
+    el.querySelector("[data-emp-fin-imp-name]").textContent = "Ningún archivo seleccionado";
+    el.querySelector("[data-emp-fin-imp-cliente]").value = "";
+    el.querySelector("[data-emp-fin-imp-cuit]").value = "";
+    el.querySelector("[data-emp-fin-imp-numero]").value = "";
+    el.querySelector("[data-emp-fin-imp-monto]").value = "";
+    el.querySelector("[data-emp-fin-imp-tel]").value = "";
+    el.querySelector("[data-emp-fin-imp-fecha]").value = isoPlusDays(0);
+    el.querySelector("[data-emp-fin-imp-vto]").value = isoPlusDays(30);
     setImportarStatus("", "");
     setImportarBusy(false);
     setTimeout(function () {
       el._openedAt = Date.now();
       el.classList.remove("hidden");
       el.classList.add("flex");
-      var c = el.querySelector("[data-sol-fin-imp-cliente]");
+      var c = el.querySelector("[data-emp-fin-imp-cliente]");
       if (c) c.focus();
     }, 0);
   }
@@ -2440,9 +2440,9 @@
 
   function confirmarImportarManual() {
     var el = ensureImportarErpModal();
-    var numero = String(el.querySelector("[data-sol-fin-imp-numero]").value || "").trim();
-    var monto = Number(el.querySelector("[data-sol-fin-imp-monto]").value);
-    var cliente = String(el.querySelector("[data-sol-fin-imp-cliente]").value || "").trim();
+    var numero = String(el.querySelector("[data-emp-fin-imp-numero]").value || "").trim();
+    var monto = Number(el.querySelector("[data-emp-fin-imp-monto]").value);
+    var cliente = String(el.querySelector("[data-emp-fin-imp-cliente]").value || "").trim();
     if (!numero) {
       setImportarStatus("Completá el número de factura.", "err");
       return;
@@ -2457,10 +2457,10 @@
       numero: numero,
       monto: monto,
       razon_social: cliente || "Cliente importado",
-      cuit: el.querySelector("[data-sol-fin-imp-cuit]").value || null,
-      telefono: el.querySelector("[data-sol-fin-imp-tel]").value || null,
-      fecha: el.querySelector("[data-sol-fin-imp-fecha]").value || null,
-      fecha_vto: el.querySelector("[data-sol-fin-imp-vto]").value || null,
+      cuit: el.querySelector("[data-emp-fin-imp-cuit]").value || null,
+      telefono: el.querySelector("[data-emp-fin-imp-tel]").value || null,
+      fecha: el.querySelector("[data-emp-fin-imp-fecha]").value || null,
+      fecha_vto: el.querySelector("[data-emp-fin-imp-vto]").value || null,
       tipo_comprobante: "A",
     })
       .then(function (fac) {
@@ -2630,8 +2630,8 @@
   function wireErpImportDropZone() {
     if (pageKey() !== "facturas-cobro") return;
     var zone = document.querySelector('[data-purpose="erp-import-drop-container"]');
-    if (!zone || zone.getAttribute("data-sol-fin-erp-wired") === "1") return;
-    zone.setAttribute("data-sol-fin-erp-wired", "1");
+    if (!zone || zone.getAttribute("data-emp-fin-erp-wired") === "1") return;
+    zone.setAttribute("data-emp-fin-erp-wired", "1");
     zone.addEventListener("click", function (e) {
       if (e.target.closest("button, a, input")) return;
       openImportarErpModal();
@@ -2657,7 +2657,7 @@
       setTimeout(function () {
         var el = ensureImportarErpModal();
         el._file = f;
-        el.querySelector("[data-sol-fin-imp-name]").textContent =
+        el.querySelector("[data-emp-fin-imp-name]").textContent =
           f.name + " · " + Math.max(1, Math.round(f.size / 1024)) + " KB";
         importarCsvFile(f);
       }, 40);
@@ -2713,13 +2713,13 @@
     var cliente = row.razon_social || row.cliente || "Cliente";
     var numeroFactura = row.numero || row.id;
 
-    if (!window.SOL_MODAL || !window.SOL_MODAL.confirm) {
-      console.warn("SOL_MODAL no disponible, ejecutando sin confirmación");
+    if (!window.EMPLIADOS_MODAL || !window.EMPLIADOS_MODAL.confirm) {
+      console.warn("EMPLIADOS_MODAL no disponible, ejecutando sin confirmación");
       ejecutarCobro();
       return;
     }
 
-    window.SOL_MODAL.confirm({
+    window.EMPLIADOS_MODAL.confirm({
       title: "Confirmar cobro de factura",
       message:
         "¿Registrar cobro de " +
@@ -2778,13 +2778,13 @@
     var cliente = row.razon_social || row.proveedor || "Proveedor";
     var numeroFactura = row.numero || row.id;
 
-    if (!window.SOL_MODAL || !window.SOL_MODAL.confirm) {
-      console.warn("SOL_MODAL no disponible, ejecutando sin confirmación");
+    if (!window.EMPLIADOS_MODAL || !window.EMPLIADOS_MODAL.confirm) {
+      console.warn("EMPLIADOS_MODAL no disponible, ejecutando sin confirmación");
       ejecutarPago();
       return;
     }
 
-    window.SOL_MODAL.confirm({
+    window.EMPLIADOS_MODAL.confirm({
       title: "Confirmar pago/autorización de factura",
       message:
         "¿Autorizar pago de " +
@@ -2830,10 +2830,10 @@
     var tr = null;
     try {
       tr = document.activeElement && document.activeElement.closest
-        ? document.activeElement.closest("tr[data-sol-fin-cobro]")
+        ? document.activeElement.closest("tr[data-emp-fin-cobro]")
         : null;
     } catch (e) {}
-    if (tr) cobroId = tr.getAttribute("data-sol-fin-cobro");
+    if (tr) cobroId = tr.getAttribute("data-emp-fin-cobro");
     if (!cobroId && pending[0]) cobroId = pending[0].id;
 
     if (!row || !row.id) {
@@ -2854,13 +2854,13 @@
       "Monto: " +
       money(monto);
 
-    if (!window.SOL_MODAL || !window.SOL_MODAL.confirm) {
-      console.warn("SOL_MODAL no disponible, ejecutando sin confirmación");
+    if (!window.EMPLIADOS_MODAL || !window.EMPLIADOS_MODAL.confirm) {
+      console.warn("EMPLIADOS_MODAL no disponible, ejecutando sin confirmación");
       ejecutarConciliacion();
       return;
     }
 
-    window.SOL_MODAL.confirm({
+    window.EMPLIADOS_MODAL.confirm({
       title: "Confirmar conciliación de cobro",
       message: cobroId
         ? mensajeBase + "\n\nSe aplicará el cobro #" + cobroId + " a esta factura."
@@ -2934,17 +2934,17 @@
 
   function paintPasarelaMatch(state) {
     pasarelaMatch = state || null;
-    var root = document.querySelector("[data-sol-fin-pasarela]");
+    var root = document.querySelector("[data-emp-fin-pasarela]");
     if (!root) return;
-    var score = root.querySelector("[data-sol-fin-match-score]");
-    var vect = root.querySelector("[data-sol-fin-match-vectores]");
-    var grade = root.querySelector("[data-sol-fin-match-grade]");
-    var evt = root.querySelector("[data-sol-fin-match-evt]");
-    var bruto = root.querySelector("[data-sol-fin-match-bruto]");
-    var iibb = root.querySelector("[data-sol-fin-match-iibb]");
-    var neto = root.querySelector("[data-sol-fin-match-neto]");
-    var facEl = root.querySelector("[data-sol-fin-match-fac]");
-    var status = root.querySelector("[data-sol-fin-match-status]");
+    var score = root.querySelector("[data-emp-fin-match-score]");
+    var vect = root.querySelector("[data-emp-fin-match-vectores]");
+    var grade = root.querySelector("[data-emp-fin-match-grade]");
+    var evt = root.querySelector("[data-emp-fin-match-evt]");
+    var bruto = root.querySelector("[data-emp-fin-match-bruto]");
+    var iibb = root.querySelector("[data-emp-fin-match-iibb]");
+    var neto = root.querySelector("[data-emp-fin-match-neto]");
+    var facEl = root.querySelector("[data-emp-fin-match-fac]");
+    var status = root.querySelector("[data-emp-fin-match-status]");
     if (!state) {
       if (score) score.textContent = "—";
       if (vect) vect.textContent = "Completá el aviso de pasarela para evaluar el match.";
@@ -3008,17 +3008,17 @@
   }
 
   function fillPasarelaForm(target) {
-    var root = document.querySelector("[data-sol-fin-pasarela]");
+    var root = document.querySelector("[data-emp-fin-pasarela]");
     if (!root) return;
     target = target || pickPasarelaTarget();
     var fac = target.fac;
     var cobro = target.cobro;
-    var montoEl = root.querySelector("[data-sol-fin-pasarela-monto]");
-    var refEl = root.querySelector("[data-sol-fin-pasarela-ref]");
-    var facEl = root.querySelector("[data-sol-fin-pasarela-factura]");
-    var cuitEl = root.querySelector("[data-sol-fin-pasarela-cuit]");
-    var razonEl = root.querySelector("[data-sol-fin-pasarela-razon]");
-    var obsEl = root.querySelector("[data-sol-fin-pasarela-obs]");
+    var montoEl = root.querySelector("[data-emp-fin-pasarela-monto]");
+    var refEl = root.querySelector("[data-emp-fin-pasarela-ref]");
+    var facEl = root.querySelector("[data-emp-fin-pasarela-factura]");
+    var cuitEl = root.querySelector("[data-emp-fin-pasarela-cuit]");
+    var razonEl = root.querySelector("[data-emp-fin-pasarela-razon]");
+    var obsEl = root.querySelector("[data-emp-fin-pasarela-obs]");
     if (!fac && !cobro) return;
     var monto = cobro ? Number(cobro.monto) : fac ? saldo(fac) : 0;
     // Demo con retención IIBB 1.5% si el cobro aún no existe y hay saldo completo
@@ -3051,15 +3051,15 @@
   }
 
   function readPasarelaForm() {
-    var root = document.querySelector("[data-sol-fin-pasarela]");
+    var root = document.querySelector("[data-emp-fin-pasarela]");
     if (!root) return null;
-    var monto = parseMoneyAR((root.querySelector("[data-sol-fin-pasarela-monto]") || {}).value);
-    var ref = String((root.querySelector("[data-sol-fin-pasarela-ref]") || {}).value || "").trim();
-    var facturaRaw = String((root.querySelector("[data-sol-fin-pasarela-factura]") || {}).value || "").trim();
-    var cuit = String((root.querySelector("[data-sol-fin-pasarela-cuit]") || {}).value || "").trim();
-    var razon = String((root.querySelector("[data-sol-fin-pasarela-razon]") || {}).value || "").trim();
-    var obs = String((root.querySelector("[data-sol-fin-pasarela-obs]") || {}).value || "").trim();
-    var canal = String((root.querySelector("[data-sol-fin-pasarela-canal]") || {}).value || "").trim();
+    var monto = parseMoneyAR((root.querySelector("[data-emp-fin-pasarela-monto]") || {}).value);
+    var ref = String((root.querySelector("[data-emp-fin-pasarela-ref]") || {}).value || "").trim();
+    var facturaRaw = String((root.querySelector("[data-emp-fin-pasarela-factura]") || {}).value || "").trim();
+    var cuit = String((root.querySelector("[data-emp-fin-pasarela-cuit]") || {}).value || "").trim();
+    var razon = String((root.querySelector("[data-emp-fin-pasarela-razon]") || {}).value || "").trim();
+    var obs = String((root.querySelector("[data-emp-fin-pasarela-obs]") || {}).value || "").trim();
+    var canal = String((root.querySelector("[data-emp-fin-pasarela-canal]") || {}).value || "").trim();
     return {
       monto: monto,
       ref: ref,
@@ -3124,13 +3124,13 @@
     var cliente = (fac && fac.razon_social) || form.razon || "Cliente";
     var numeroFactura = form.numero || (fac && fac.numero) || "—";
 
-    if (!window.SOL_MODAL || !window.SOL_MODAL.confirm) {
-      console.warn("SOL_MODAL no disponible, ejecutando sin confirmación");
+    if (!window.EMPLIADOS_MODAL || !window.EMPLIADOS_MODAL.confirm) {
+      console.warn("EMPLIADOS_MODAL no disponible, ejecutando sin confirmación");
       ejecutarRegistroPasarela();
       return;
     }
 
-    window.SOL_MODAL.confirm({
+    window.EMPLIADOS_MODAL.confirm({
       title: "Confirmar registro de cobro en pasarela",
       message:
         "¿Registrar cobro de " +
@@ -3153,7 +3153,7 @@
 
     function ejecutarRegistroPasarela() {
       var external = form.ref || "OP-MP-" + Date.now();
-      var statusEl = document.querySelector("[data-sol-fin-pasarela-canal-status]");
+      var statusEl = document.querySelector("[data-emp-fin-pasarela-canal-status]");
       if (statusEl) statusEl.textContent = "Registrando cobro · evaluando auto-match…";
 
       // Sin numero_factura en el body: el cobro queda pendiente y el panel pide aprobación.
@@ -3252,8 +3252,8 @@
     var fac = findRow(state.facturaId);
     var cobroId = state.cobroId;
 
-    if (!window.SOL_MODAL || !window.SOL_MODAL.confirm) {
-      console.warn("SOL_MODAL no disponible, ejecutando sin confirmación");
+    if (!window.EMPLIADOS_MODAL || !window.EMPLIADOS_MODAL.confirm) {
+      console.warn("EMPLIADOS_MODAL no disponible, ejecutando sin confirmación");
       ejecutarAprobacionPasarela();
       return;
     }
@@ -3262,7 +3262,7 @@
     var numeroFactura = state.facturaNumero || (fac && fac.numero) || "—";
     var monto = state.neto || 0;
 
-    window.SOL_MODAL.confirm({
+    window.EMPLIADOS_MODAL.confirm({
       title: "Aprobar conciliación automática",
       message:
         "¿Aprobar el match automático de pasarela?\n\n" +
@@ -3358,17 +3358,17 @@
 
   function wirePasarelaPanel() {
     if (pageKey() !== "conciliacion") return;
-    var root = document.querySelector("[data-sol-fin-pasarela]");
-    if (!root || root.getAttribute("data-sol-fin-pasarela-wired")) return;
-    root.setAttribute("data-sol-fin-pasarela-wired", "1");
-    var form = root.querySelector("[data-sol-fin-pasarela-form]");
+    var root = document.querySelector("[data-emp-fin-pasarela]");
+    if (!root || root.getAttribute("data-emp-fin-pasarela-wired")) return;
+    root.setAttribute("data-emp-fin-pasarela-wired", "1");
+    var form = root.querySelector("[data-emp-fin-pasarela-form]");
     if (form) {
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         ejecutarPasarela();
       });
     }
-    var submitBtn = root.querySelector("[data-sol-fin-pasarela-submit]");
+    var submitBtn = root.querySelector("[data-emp-fin-pasarela-submit]");
     if (submitBtn) {
       submitBtn.addEventListener("click", function (e) {
         e.preventDefault();
@@ -3376,7 +3376,7 @@
         ejecutarPasarela();
       });
     }
-    var aprobar = root.querySelector("[data-sol-fin-match-aprobar]");
+    var aprobar = root.querySelector("[data-emp-fin-match-aprobar]");
     if (aprobar) {
       aprobar.addEventListener("click", function (e) {
         e.preventDefault();
@@ -3384,7 +3384,7 @@
         aprobarPasarelaMatch();
       });
     }
-    var disc = root.querySelector("[data-sol-fin-match-discrepancia]");
+    var disc = root.querySelector("[data-emp-fin-match-discrepancia]");
     if (disc) {
       disc.addEventListener("click", function (e) {
         e.preventDefault();
@@ -3453,8 +3453,8 @@
     }
     if (kind === "enviar_prueba" || kind === "enviar_wa") {
       var waIds = selectedIds();
-      var panel = document.querySelector("[data-sol-fin-wa-panel]");
-      var waId = panel && panel.getAttribute("data-sol-fin-wa-id");
+      var panel = document.querySelector("[data-emp-fin-wa-panel]");
+      var waId = panel && panel.getAttribute("data-emp-fin-wa-id");
       if (!waIds.length && waId) waIds = [waId];
       if (!waIds.length && row && row.id) waIds = [row.id];
       if (!waIds.length && apiRows[0]) waIds = [apiRows[0].id];
@@ -3563,13 +3563,13 @@
   }
 
   function actionKind(btn) {
-    var forced = btn.getAttribute("data-sol-fin-act");
+    var forced = btn.getAttribute("data-emp-fin-act");
     if (forced) return forced;
     var t = fold(btn.textContent || "");
     var title = fold(btn.getAttribute("title") || btn.getAttribute("aria-label") || "");
     var all = (t + " " + title).trim();
-    if (btn.closest("[data-sol-fin-menu], #sol-fin-menu, #sol-fin-drawer")) return null;
-    if (btn.getAttribute("data-sol-fin-chip")) return null;
+    if (btn.closest("[data-emp-fin-menu], #emp-fin-menu, #emp-fin-drawer")) return null;
+    if (btn.getAttribute("data-emp-fin-chip")) return null;
     if (/notifications/.test(btn.textContent || "") && btn.querySelector(".material-symbols-outlined")) return null;
     if (all.indexOf("nuevo cobro") >= 0) return "nuevo_cobro";
     if (all.indexOf("ver cobranza") >= 0 || all.indexOf("ver cobranzas") >= 0) return "ver_cobranza";
@@ -3609,37 +3609,37 @@
   }
 
   function wireActions() {
-    if (document.documentElement.getAttribute("data-sol-fin-actions")) return;
-    document.documentElement.setAttribute("data-sol-fin-actions", "1");
+    if (document.documentElement.getAttribute("data-emp-fin-actions")) return;
+    document.documentElement.setAttribute("data-emp-fin-actions", "1");
     document.addEventListener(
       "click",
       function (e) {
-        if (e.target.closest && e.target.closest("#sol-fin-menu")) return;
-        var nameHit = e.target.closest("[data-sol-fin-open-cliente]");
+        if (e.target.closest && e.target.closest("#emp-fin-menu")) return;
+        var nameHit = e.target.closest("[data-emp-fin-open-cliente]");
         if (nameHit) {
           e.preventDefault();
           e.stopPropagation();
           closeMenu();
           openCuentaFicha(
-            rowFromEl(nameHit) || nameHit.getAttribute("data-sol-fin-open-cliente"),
+            rowFromEl(nameHit) || nameHit.getAttribute("data-emp-fin-open-cliente"),
             pageKey() === "facturas" ? "proveedor" : "cliente",
           );
           return;
         }
-        var rowHit = e.target.closest("tr[data-sol-fin-cliente]");
+        var rowHit = e.target.closest("tr[data-emp-fin-cliente]");
         if (rowHit && !e.target.closest("button, a, input, label") && pageKey() === "clientes") {
           e.preventDefault();
           e.stopPropagation();
           closeMenu();
-          openCuentaFicha(rowFromEl(rowHit) || rowHit.getAttribute("data-sol-fin-cliente"), "cliente");
+          openCuentaFicha(rowFromEl(rowHit) || rowHit.getAttribute("data-emp-fin-cliente"), "cliente");
           return;
         }
-        var facRow = e.target.closest("tr[data-sol-fin-id]");
+        var facRow = e.target.closest("tr[data-emp-fin-id]");
         if (
           facRow &&
           (pageKey() === "facturas" || pageKey() === "facturas-cobro" || pageKey() === "cobranza") &&
           !e.target.closest("button, a, input, label") &&
-          !e.target.closest("#sol-fin-ficha, #sol-fin-drawer")
+          !e.target.closest("#emp-fin-ficha, #emp-fin-drawer")
         ) {
           e.preventDefault();
           e.stopPropagation();
@@ -3656,11 +3656,11 @@
           closeMenu();
           return;
         }
-        if (btn.closest("[data-sol-desk-chat], [data-sol-shell='chrome'], [data-sol-notif]")) return;
-        if (!btn.closest("main, aside, [data-purpose], #sol-fin-drawer, #sol-fin-ficha")) return;
+        if (btn.closest("[data-emp-desk-chat], [data-emp-shell='chrome'], [data-emp-notif]")) return;
+        if (!btn.closest("main, aside, [data-purpose], #emp-fin-drawer, #emp-fin-ficha")) return;
         var kind = actionKind(btn);
         if (!kind) {
-          if (!btn.closest("#sol-fin-menu")) closeMenu();
+          if (!btn.closest("#emp-fin-menu")) closeMenu();
           return;
         }
         e.preventDefault();
@@ -3745,7 +3745,7 @@
     document.querySelectorAll("main .font-body-sm, main span").forEach(function (el) {
       var t = String(el.textContent || "");
       if (/\d+\s+facturas activas/i.test(t) && el.children.length === 0) {
-        el.textContent = activas + " facturas activas · Demo SOL";
+        el.textContent = activas + " facturas activas · Demo Empliados";
       }
     });
   }
@@ -4048,9 +4048,9 @@
           var dot =
             c.vencidas > 0 ? "bg-rose-500" : c.saldo > 0 ? "bg-amber-500" : "bg-emerald-500";
           return (
-            '<tr class="hover:bg-slate-50/90 transition-colors cursor-pointer" data-sol-fin-cliente="' +
+            '<tr class="hover:bg-slate-50/90 transition-colors cursor-pointer" data-emp-fin-cliente="' +
             esc(c.key) +
-            '" data-sol-fin-id="' +
+            '" data-emp-fin-id="' +
             esc(c.id) +
             '">' +
             '<td class="py-3.5 px-4">' +
@@ -4058,7 +4058,7 @@
             '<div class="w-8 h-8 rounded-md bg-blue-100 text-blue-700 font-black flex items-center justify-center text-xs">' +
             esc(inicial) +
             "</div><div>" +
-            '<span data-sol-fin-open-cliente="' +
+            '<span data-emp-fin-open-cliente="' +
             esc(c.key) +
             '" class="font-bold text-slate-900 block hover:text-blue-600 cursor-pointer">' +
             esc(c.razon_social || "—") +
@@ -4109,15 +4109,15 @@
               ? '<button type="button" class="px-2.5 py-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded">Ver Recibo</button>'
               : '<button type="button" class="px-2.5 py-1 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded shadow-xs">Pagar / Autorizar</button>';
           return (
-            '<tr class="hover:bg-slate-50/80 transition-colors cursor-pointer" data-sol-fin-id="' +
+            '<tr class="hover:bg-slate-50/80 transition-colors cursor-pointer" data-emp-fin-id="' +
             esc(r.id) +
-            '" data-sol-fin-cliente="' +
+            '" data-emp-fin-cliente="' +
             esc(ck) +
             '">' +
             '<td class="py-3.5 px-4 whitespace-nowrap"><span class="font-mono font-bold text-slate-900 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded">' +
             esc(r.numero || r.id) +
             "</span></td>" +
-            '<td class="py-3.5 px-4"><div data-sol-fin-open-cliente="' +
+            '<td class="py-3.5 px-4"><div data-emp-fin-open-cliente="' +
             esc(ck) +
             '" class="font-bold text-slate-900 hover:text-blue-600 cursor-pointer">' +
             esc(r.razon_social || "—") +
@@ -4166,9 +4166,9 @@
             vtoHint = '<span class="inline-block mt-0.5 text-amber-700 font-bold text-[10px]">Vence en ' + left + "d</span>";
           }
           return (
-            '<tr class="hover:bg-slate-50/80 transition-colors" data-sol-fin-id="' +
+            '<tr class="hover:bg-slate-50/80 transition-colors" data-emp-fin-id="' +
             esc(r.id) +
-            '" data-sol-fin-cliente="' +
+            '" data-emp-fin-cliente="' +
             esc(ck) +
             '">' +
             '<td class="px-3 py-3 text-center"><input class="w-4 h-4 rounded border-slate-300" type="checkbox"/></td>' +
@@ -4176,7 +4176,7 @@
             esc(r.numero || r.id) +
             '</span><span class="text-[11px] text-slate-400 mt-0.5">Viaje / remito demo</span></div></td>' +
             '<td class="px-3 py-3"><div class="flex flex-col">' +
-            '<span data-sol-fin-open-cliente="' +
+            '<span data-emp-fin-open-cliente="' +
             esc(ck) +
             '" class="font-semibold text-slate-900 hover:text-blue-600 cursor-pointer">' +
             esc(r.razon_social || "—") +
@@ -4232,7 +4232,7 @@
         .map(function (r) {
           var st = estadoFactura(r);
           return (
-            '<tr class="hover:bg-surface-container-low transition-colors group" data-sol-fin-id="' +
+            '<tr class="hover:bg-surface-container-low transition-colors group" data-emp-fin-id="' +
             esc(r.id) +
             '">' +
             '<td class="py-3 px-4"><input class="rounded border-outline-variant h-4 w-4" type="checkbox"/></td>' +
@@ -4264,7 +4264,7 @@
     }
     // marcar more buttons explicitly
     tbody.querySelectorAll('button[title="Más opciones"], button[aria-label="Más opciones"]').forEach(function (b) {
-      b.setAttribute("data-sol-fin-more", "1");
+      b.setAttribute("data-emp-fin-more", "1");
     });
     wireCheckboxes();
     applyFilters();
@@ -4298,11 +4298,11 @@
           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
           : "bg-amber-50 text-amber-800 border-amber-200";
         return (
-          '<tr class="hover:bg-slate-50/80" data-sol-fin-id="' +
+          '<tr class="hover:bg-slate-50/80" data-emp-fin-id="' +
           esc(fac ? fac.id : "") +
-          '" data-sol-fin-cobro="' +
+          '" data-emp-fin-cobro="' +
           esc(c.id) +
-          '" data-sol-fin-status="' +
+          '" data-emp-fin-status="' +
           stKey +
           '">' +
           '<td class="px-4 py-3 font-mono text-sm font-semibold text-indigo-700">' +
@@ -4473,8 +4473,8 @@
   }
 
   function paintComunicacionTemplate() {
-    var sel = document.querySelector("[data-sol-fin-tpl-select]");
-    var box = document.querySelector("[data-sol-fin-tpl-preview]");
+    var sel = document.querySelector("[data-emp-fin-tpl-select]");
+    var box = document.querySelector("[data-emp-fin-tpl-preview]");
     if (!box) return;
     var id = sel && sel.value ? sel.value : "corto";
     var tpl = COM_TEMPLATES[id] || COM_TEMPLATES.corto;
@@ -4517,12 +4517,12 @@
 
   function wireComunicacionTemplates() {
     if (pageKey() !== "comunicacion") return;
-    if (document.documentElement.getAttribute("data-sol-fin-tpl-wired")) {
+    if (document.documentElement.getAttribute("data-emp-fin-tpl-wired")) {
       paintComunicacionTemplate();
       return;
     }
-    document.documentElement.setAttribute("data-sol-fin-tpl-wired", "1");
-    var sel = document.querySelector("[data-sol-fin-tpl-select]");
+    document.documentElement.setAttribute("data-emp-fin-tpl-wired", "1");
+    var sel = document.querySelector("[data-emp-fin-tpl-select]");
     if (sel) {
       // Asegurar opciones si el HTML quedó vacío por algún render
       if (!sel.options.length) {
@@ -4538,8 +4538,8 @@
         toast("Plantilla: " + ((COM_TEMPLATES[sel.value] || {}).name || sel.value), "ok");
       });
       try {
-        if (sessionStorage.getItem("sol-fin-open-templates") === "1") {
-          sessionStorage.removeItem("sol-fin-open-templates");
+        if (sessionStorage.getItem("emp-fin-open-templates") === "1") {
+          sessionStorage.removeItem("emp-fin-open-templates");
           setTimeout(function () {
             sel.focus();
             try {
@@ -4550,7 +4550,7 @@
         }
       } catch (_) {}
     }
-    var edit = document.querySelector("[data-sol-fin-tpl-edit]");
+    var edit = document.querySelector("[data-emp-fin-tpl-edit]");
     if (edit) {
       edit.addEventListener("click", function (e) {
         e.preventDefault();
@@ -4565,17 +4565,17 @@
         }
       });
     }
-    document.querySelectorAll("[data-sol-fin-tpl-canal]").forEach(function (btn) {
+    document.querySelectorAll("[data-emp-fin-tpl-canal]").forEach(function (btn) {
       btn.addEventListener("click", function (e) {
         e.preventDefault();
-        document.querySelectorAll("[data-sol-fin-tpl-canal]").forEach(function (b) {
+        document.querySelectorAll("[data-emp-fin-tpl-canal]").forEach(function (b) {
           var on = b === btn;
           b.setAttribute("aria-pressed", on ? "true" : "false");
           b.className = on
             ? "flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm ring-1 ring-slate-900"
             : "flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50";
         });
-        toast("Canal: " + (btn.getAttribute("data-sol-fin-tpl-canal") || "whatsapp"), "ok");
+        toast("Canal: " + (btn.getAttribute("data-emp-fin-tpl-canal") || "whatsapp"), "ok");
         paintComunicacionTemplate();
       });
     });
@@ -4584,9 +4584,9 @@
       "click",
       function (e) {
         if (pageKey() !== "comunicacion") return;
-        var tr = e.target.closest("tr[data-sol-fin-id]");
+        var tr = e.target.closest("tr[data-emp-fin-id]");
         if (!tr) return;
-        selectedId = tr.getAttribute("data-sol-fin-id") || selectedId;
+        selectedId = tr.getAttribute("data-emp-fin-id") || selectedId;
         setTimeout(paintComunicacionTemplate, 0);
       },
       true,
@@ -4606,9 +4606,9 @@
   }
 
   function bannerDemo() {
-    if (document.getElementById("sol-fin-demo-banner")) return;
+    if (document.getElementById("emp-fin-demo-banner")) return;
     var b = document.createElement("div");
-    b.id = "sol-fin-demo-banner";
+    b.id = "emp-fin-demo-banner";
     b.className =
       "mx-auto max-w-[1720px] px-4 sm:px-6 lg:px-8 pt-3";
     b.innerHTML =

@@ -189,20 +189,20 @@ function countOps(rows) {
 async function main() {
   const startedAt = new Date().toISOString();
   const health = await fetch(`${API}/api/webhooks/builderbot/health`).then((r) => r.json());
-  log("health", JSON.stringify(health.sol_commander_v1_1_gate || {}));
+  log("health", JSON.stringify(health.empliados_commander_v1_1_gate || {}));
 
-  if (health.sol_commander_v1 !== true || health.sol_commander_v1_1_interrupt !== true) {
+  if (health.empliados_commander_v1 !== true || health.empliados_commander_v1_1_interrupt !== true) {
     console.error("ABORT: flags V1/V1.1 required");
     process.exit(2);
   }
-  if (health.sol_commander_v1_1_gate?.allowlist_mode === "all") {
+  if (health.empliados_commander_v1_1_gate?.allowlist_mode === "all") {
     console.error("ABORT: allowlist global — canary requiere mode=list");
     process.exit(2);
   }
-  if (health.sol_commander_v1_1_gate?.allowlist_size !== 1) {
+  if (health.empliados_commander_v1_1_gate?.allowlist_size !== 1) {
     log(
       "WARN allowlist_size=",
-      health.sol_commander_v1_1_gate?.allowlist_size,
+      health.empliados_commander_v1_1_gate?.allowlist_size,
       "(esperado 1 para canary mínimo)",
     );
   }
@@ -466,10 +466,10 @@ async function main() {
     subjectId: SUBJECT,
     api: API,
     health: {
-      sol_commander_v1: health.sol_commander_v1,
-      sol_commander_shadow: health.sol_commander_shadow,
-      sol_commander_v1_1_interrupt: health.sol_commander_v1_1_interrupt,
-      gate: health.sol_commander_v1_1_gate,
+      empliados_commander_v1: health.empliados_commander_v1,
+      empliados_commander_shadow: health.empliados_commander_shadow,
+      empliados_commander_v1_1_interrupt: health.empliados_commander_v1_1_interrupt,
+      gate: health.empliados_commander_v1_1_gate,
     },
     passed: cases.filter((c) => c.pass).length,
     failed: cases.filter((c) => !c.pass).length,
@@ -487,7 +487,7 @@ async function main() {
     finalOrch: final,
     criteria: {
       no_orphan_implied: final.stackDepth === 0 || cases.every((c) => c.id === "K2" || c.pass),
-      allowlist_not_global: health.sol_commander_v1_1_gate?.allowlist_mode === "list",
+      allowlist_not_global: health.empliados_commander_v1_1_gate?.allowlist_mode === "list",
       unexpected_v1_fallback: traces.some((t) => t.op === "resume_rejected"),
     },
   };

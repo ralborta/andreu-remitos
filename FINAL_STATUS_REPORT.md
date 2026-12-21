@@ -1,7 +1,7 @@
-# ✅ TAREA COMPLETADA: QA Bugs P0 - SOL (sol-borrador)
+# ✅ TAREA COMPLETADA: QA Bugs P0 - Empliados (sol-borrador)
 
 **Fecha**: Nov 4, 2026 - 1:24 AM UTC  
-**Branch**: `cursor/sol-fix-remaining-qa-bugs-b1ac`  
+**Branch**: `cursor/emp-fix-remaining-qa-bugs-b1ac`  
 **PR**: [#3 - Fix: QA bugs remaining](https://github.com/ralborta/andreu-remitos/pull/3)  
 **Merge commit**: `0a69685` en `sol-borrador`  
 **Deploy**: ✅ **EXITOSO** - Live en Easypanel  
@@ -36,7 +36,7 @@
 **Pasos completados**:
 1. ✅ Branch creado desde `sol-borrador`
 2. ✅ 6 commits con fixes realizados
-3. ✅ Push a `origin/cursor/sol-fix-remaining-qa-bugs-b1ac`
+3. ✅ Push a `origin/cursor/emp-fix-remaining-qa-bugs-b1ac`
 4. ✅ PR #3 creado hacia `sol-borrador`
 5. ✅ Merge sin conflictos (commit `0a69685`)
 6. ✅ Push a `origin/sol-borrador`
@@ -53,7 +53,7 @@ Todos los cambios están desplegados y operativos:
 | `monitor-live.js` | Timezone en reloj | ✅ Desplegado |
 | `finanzas-live.js` | Timezone en fechas | ✅ Desplegado |
 | `bridge.js` | Función `paintSystemStatus()` | ✅ Presente (líneas 915, 980) |
-| `torre.html` | Atributo `data-sol-system-status` | ✅ Presente |
+| `torre.html` | Atributo `data-emp-system-status` | ✅ Presente |
 | `viajes.html` | Button routing | ✅ Ruta actualizada |
 | `whatsapp-live.js` | Filtro de errores JS | ✅ Código presente (líneas 284-287) |
 
@@ -89,7 +89,7 @@ Todos los cambios están desplegados y operativos:
   "items": [
     {"id": "cat_87f5d6d41e00", "name": "Distribución urbana última milla", ...},
     {"id": "cat_13bb87e96319", "name": "Cargas full truckload (FTL)", ...},
-    {"id": "cat_c5f1251ed98e", "name": "SOL Desk — torre de control", ...}
+    {"id": "cat_c5f1251ed98e", "name": "Empliados Desk — torre de control", ...}
   ]
 }
 ```
@@ -114,7 +114,7 @@ Todos los cambios están desplegados y operativos:
 **Solución**:
 - Función `paintSystemStatus()` en `bridge.js` consulta `/backend/api/monitor/status`
 - Actualiza color dinámicamente: verde si `ok=true`, rojo si `ok=false`
-- Agregado `data-sol-system-status` a 20 archivos HTML
+- Agregado `data-emp-system-status` a 20 archivos HTML
 
 **Commits**: `aad50d9`, `270ee3f`
 
@@ -224,7 +224,7 @@ El sistema está funcionando correctamente. El pill "Sistemas activos" muestra r
 
 ---
 
-**Branch status**: `cursor/sol-fix-remaining-qa-bugs-b1ac` puede eliminarse después de verificación exitosa
+**Branch status**: `cursor/emp-fix-remaining-qa-bugs-b1ac` puede eliminarse después de verificación exitosa
 
 **Reportes adicionales**:
 - `/workspace/QA_BUGS_FINAL_REPORT.md` - Detalle completo de cada bug

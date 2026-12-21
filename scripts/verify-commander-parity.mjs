@@ -1,5 +1,5 @@
 /**
- * Parity / smoke tests SOL Commander v1 (sin OpenAI obligatorio).
+ * Parity / smoke tests Empliados Commander v1 (sin OpenAI obligatorio).
  * Compara decisiones estructurales y orden de LegacyProcessPolicy.
  *
  * Usage: node scripts/verify-commander-parity.mjs
@@ -38,7 +38,7 @@ function ok(name) {
 
 // 1. Flag default off
 assert.equal(isCommanderV1Enabled(), false);
-ok("flag SOL_COMMANDER_V1 default false");
+ok("flag EMPLIADOS_COMMANDER_V1 default false");
 
 // 2. Registry bootstrapped
 const ids = listAgents().map((a) => a.id).sort();

@@ -32,8 +32,8 @@ Tested on live demo, found **3 claimed fixes NOT working**:
 c[4].textContent = data.carga || "—";
 
 // After  
-c[4].textContent = data.carga && window.SOL_FORMAT 
-  ? window.SOL_FORMAT.weight(parseFloat(data.carga)) 
+c[4].textContent = data.carga && window.EMPLIADOS_FORMAT 
+  ? window.EMPLIADOS_FORMAT.weight(parseFloat(data.carga)) 
   : (data.carga || "—");
 ```
 

@@ -452,7 +452,7 @@
     if (foco) {
       var st = toneOf(job);
       var meta = TONE[st] || TONE.ok;
-      foco.className = "sol-foco " + st;
+      foco.className = "emp-foco " + st;
       foco.setAttribute("title", meta.label);
     }
     try {
@@ -523,11 +523,11 @@
           (open ? "true" : "false") +
           '">' +
           '<div class="flex items-start gap-3 min-w-0">' +
-          '<span class="sol-ico-wrap">' +
-          '<span class="sol-ico">' +
+          '<span class="emp-ico-wrap">' +
+          '<span class="emp-ico">' +
           iconMark(job.proc.icon) +
           "</span>" +
-          '<span class="sol-foco ' +
+          '<span class="emp-foco ' +
           tone +
           '" title="' +
           esc(meta.label) +
@@ -574,9 +574,9 @@
     feedEl.scrollTop = keepScroll;
 
     var c = counts();
-    var elN = document.getElementById("sol-board-n");
-    var elDelay = document.getElementById("sol-board-delay");
-    var elWarn = document.getElementById("sol-board-warn");
+    var elN = document.getElementById("emp-board-n");
+    var elDelay = document.getElementById("emp-board-delay");
+    var elWarn = document.getElementById("emp-board-warn");
     if (elN) elN.textContent = String(c.n);
     if (elDelay) elDelay.textContent = String(c.delay);
     if (elWarn) elWarn.textContent = String(c.warn);
@@ -603,7 +603,7 @@
 
   function setPaused(next) {
     paused = !!next;
-    var chip = document.getElementById("sol-board-live");
+    var chip = document.getElementById("emp-board-live");
     if (!chip) return;
     if (paused) {
       chip.className =
@@ -659,7 +659,7 @@
   }
 
   function paintClock() {
-    var el = document.getElementById("sol-torre-fecha");
+    var el = document.getElementById("emp-torre-fecha");
     if (!el) return;
     try {
       el.textContent = new Date().toLocaleString("es-AR", {
@@ -689,7 +689,7 @@
   ];
 
   function mountMap() {
-    var el = document.getElementById("sol-board-map");
+    var el = document.getElementById("emp-board-map");
     if (!el || !window.L) return;
     var map = window.L.map(el, { zoomControl: false, attributionControl: false, dragging: true, scrollWheelZoom: false });
     window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 12 }).addTo(map);
@@ -717,11 +717,11 @@
       mountMap();
       return;
     }
-    if (!document.querySelector("link[data-sol-board-leaflet]")) {
+    if (!document.querySelector("link[data-emp-board-leaflet]")) {
       var link = document.createElement("link");
       link.rel = "stylesheet";
       link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-      link.setAttribute("data-sol-board-leaflet", "1");
+      link.setAttribute("data-emp-board-leaflet", "1");
       document.head.appendChild(link);
     }
     var s = document.createElement("script");
@@ -732,8 +732,8 @@
   }
 
   function mount() {
-    feedEl = document.getElementById("sol-board-feed");
-    var badge = document.getElementById("sol-torre-agentes-online");
+    feedEl = document.getElementById("emp-board-feed");
+    var badge = document.getElementById("emp-torre-agentes-online");
     if (badge) badge.textContent = AGENTS.length + " agentes en línea";
     paintClock();
     setInterval(paintClock, 30000);
@@ -757,7 +757,7 @@
     }
     if (feedEl) {
       feedEl.addEventListener("click", onClick);
-      var liveBtn = document.getElementById("sol-board-live");
+      var liveBtn = document.getElementById("emp-board-live");
       if (liveBtn) {
         liveBtn.addEventListener("click", function () {
           if (!paused) return;
@@ -771,7 +771,7 @@
       paintStory(jobs[0]);
       setInterval(insert, INSERT_MS);
     }
-    if (document.getElementById("sol-board-map")) loadLeaflet();
+    if (document.getElementById("emp-board-map")) loadLeaflet();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);

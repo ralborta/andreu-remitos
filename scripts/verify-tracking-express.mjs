@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Regresión SOL Tracking Express — Fase 1 (dominio + backend).
+ * Regresión Empliados Tracking Express — Fase 1 (dominio + backend).
  * Usa DATA_DIR temporal; no toca producción.
  *
- *   SOL_TRACKING_EXPRESS_ENABLED=true node scripts/verify-tracking-express.mjs
+ *   EMPLIADOS_TRACKING_EXPRESS_ENABLED=true node scripts/verify-tracking-express.mjs
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -12,12 +12,12 @@ import path from "node:path";
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tracking-express-"));
 process.env.DATA_DIR = tmp;
-process.env.SOL_TRACKING_EXPRESS_ENABLED = "true";
-process.env.SOL_TRACKING_LINK_TTL_HOURS = "24";
+process.env.EMPLIADOS_TRACKING_EXPRESS_ENABLED = "true";
+process.env.EMPLIADOS_TRACKING_LINK_TTL_HOURS = "24";
 // Piloto abierto para tests (en prod usar listas concretas, nunca * sin autorización)
-process.env.SOL_TRACKING_ALLOWLIST_TENANTS = "*";
-process.env.SOL_TRACKING_ALLOWLIST_PHONES = "*";
-process.env.SOL_TRACKING_WA_ENABLED = "false";
+process.env.EMPLIADOS_TRACKING_ALLOWLIST_TENANTS = "*";
+process.env.EMPLIADOS_TRACKING_ALLOWLIST_PHONES = "*";
+process.env.EMPLIADOS_TRACKING_WA_ENABLED = "false";
 
 const { generateTrackingToken, hashTrackingToken, verifyTrackingToken } = await import(
   "../lib/tracking/tokens.mjs"
@@ -202,7 +202,7 @@ assert.equal(pod.status, "COMPLETED");
 assert.ok(pod.podId);
 
 console.log("12) Feature flag off");
-process.env.SOL_TRACKING_EXPRESS_ENABLED = "false";
+process.env.EMPLIADOS_TRACKING_EXPRESS_ENABLED = "false";
 await assert.rejects(
   () => tracking.createTrackingLink({ tripId: viaje.id }),
   (err) => err.statusCode === 404,
@@ -229,8 +229,8 @@ const msg = wa.mensajeTrackingAsignado({
 assert.ok(msg.includes("Juan") && msg.includes("https://example.com/t/abc"));
 
 console.log("15) Watcher tick con WA off");
-process.env.SOL_TRACKING_EXPRESS_ENABLED = "true";
-process.env.SOL_TRACKING_WA_ENABLED = "false";
+process.env.EMPLIADOS_TRACKING_EXPRESS_ENABLED = "true";
+process.env.EMPLIADOS_TRACKING_WA_ENABLED = "false";
 const trackingWa = await import("../backend/src/services/tracking-wa.mjs");
 const tick = await trackingWa.tickTrackingWhatsApp({});
 assert.equal(tick.skipped, true);
@@ -239,14 +239,14 @@ console.log("16) Allowlist piloto fail-closed / gate");
 const { isTrackingAllowedForTrip, getTrackingPilotGateSnapshot } = await import(
   "../lib/tracking/flags.mjs"
 );
-process.env.SOL_TRACKING_ALLOWLIST_TENANTS = "";
-process.env.SOL_TRACKING_ALLOWLIST_PHONES = "";
+process.env.EMPLIADOS_TRACKING_ALLOWLIST_TENANTS = "";
+process.env.EMPLIADOS_TRACKING_ALLOWLIST_PHONES = "";
 assert.equal(
   isTrackingAllowedForTrip({ tenant: "tsb", telefono_chofer: "5491112345678" }).ok,
   false,
 );
-process.env.SOL_TRACKING_ALLOWLIST_TENANTS = "tsb";
-process.env.SOL_TRACKING_ALLOWLIST_PHONES = "5491112345678";
+process.env.EMPLIADOS_TRACKING_ALLOWLIST_TENANTS = "tsb";
+process.env.EMPLIADOS_TRACKING_ALLOWLIST_PHONES = "5491112345678";
 assert.equal(
   isTrackingAllowedForTrip({ tenant: "tsb", telefono_chofer: "5491112345678" }).ok,
   true,
@@ -264,8 +264,8 @@ assert.equal(snap.gated, true);
 assert.equal(snap.tenants_mode, "list");
 
 console.log("17) Métricas piloto");
-process.env.SOL_TRACKING_ALLOWLIST_TENANTS = "*";
-process.env.SOL_TRACKING_ALLOWLIST_PHONES = "*";
+process.env.EMPLIADOS_TRACKING_ALLOWLIST_TENANTS = "*";
+process.env.EMPLIADOS_TRACKING_ALLOWLIST_PHONES = "*";
 const { collectTrackingPilotMetrics } = await import(
   "../backend/src/services/tracking-metrics.mjs"
 );

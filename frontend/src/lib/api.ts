@@ -1276,7 +1276,7 @@ export function getAgentChatTraces(conversationId: string) {
   }>(`/api/agents/chat/${conversationId}/traces`);
 }
 
-// ─── SOL Tracking Express (torre / mesa) ─────────────────────────────────────
+// ─── Empliados Tracking Express (torre / mesa) ─────────────────────────────────────
 
 export type TrackingTripState = {
   trip_id: string;

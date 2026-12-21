@@ -1,14 +1,14 @@
-/** Marca del demo SOL (rama `demo`). Andreu prod usa otra rama. */
+/** Marca Empliados Logística / Empliados Logistics Cloud (rama demo). Andreu prod usa otra rama. */
 export const BRAND = {
-  /** sol | andreu — separa reglas de negocio entre productos. */
-  productId: "sol" as const,
+  /** empliados | andreu — separa reglas de negocio entre productos. */
+  productId: "empliados" as const,
   /** Empresa / marca (header derecha). */
-  name: "SOL",
-  shortName: "SOL",
-  tagline: "Logística",
-  logoPath: "/brand/sol-logistica.png",
-  /** Producto (sidebar / login bajo SOL). */
-  productName: "Empliados",
+  name: "Empliados Logística",
+  shortName: "Empliados",
+  tagline: "Logistics Cloud",
+  logoPath: "/brand/empliados-logistica.png",
+  /** Producto (sidebar / login). */
+  productName: "Empliados Logistics Cloud",
   productLogoPath: "/brand/empliados-logo.png",
   /** Un solo cliente de remitos; pipeline Document AI = TSB. */
   remitoTenantSlug: "tsb" as const,

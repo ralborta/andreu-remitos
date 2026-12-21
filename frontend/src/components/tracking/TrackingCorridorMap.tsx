@@ -125,11 +125,11 @@ export function TrackingCorridorMap() {
         mapObjRef.current = map;
         setTimeout(() => map.invalidateSize(), 160);
         setReady(true);
-        window.parent?.postMessage({ type: "sol-tracking", action: "ready" }, "*");
+        window.parent?.postMessage({ type: "emp-tracking", action: "ready" }, "*");
 
         onMessage = (ev: MessageEvent) => {
           const data = ev.data;
-          if (!data || data.type !== "sol-tracking" || !mapObjRef.current) return;
+          if (!data || data.type !== "emp-tracking" || !mapObjRef.current) return;
           if (data.action === "vehicles") applyVehicles(data.vehicles || [], Boolean(data.fit));
           if (data.action === "trail") applyTrail(data.points || []);
           if (data.action === "resize") {
@@ -166,7 +166,7 @@ export function TrackingCorridorMap() {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#eef2f6]">
       <style>{`
-        .sol-tracking-city {
+        .emp-tracking-city {
           background: transparent !important;
           border: 0 !important;
           box-shadow: none !important;
@@ -174,7 +174,7 @@ export function TrackingCorridorMap() {
           font: 600 11px/1.2 "Plus Jakarta Sans", system-ui, sans-serif;
           padding: 0 !important;
         }
-        .leaflet-tooltip-right.sol-tracking-city::before { display: none; }
+        .leaflet-tooltip-right.emp-tracking-city::before { display: none; }
       `}</style>
       <div ref={mapRef} className="absolute inset-0 z-0 h-full w-full" />
       {!ready && !error && (

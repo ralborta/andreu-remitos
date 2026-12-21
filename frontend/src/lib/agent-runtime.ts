@@ -1,5 +1,5 @@
 /**
- * Estado operativo en vivo de cada agente (Monitor SOL).
+ * Estado operativo en vivo de cada agente (Monitor Empliados).
  * Distinto del status de producto (operativo / beta): acá es “qué está haciendo ahora”.
  */
 

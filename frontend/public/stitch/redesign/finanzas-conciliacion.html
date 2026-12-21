@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <!-- Tailwind CSS with Forms and Container Queries -->
-<!-- SOL Design System Tokens -->
+<!-- Empliados Design System Tokens -->
 <link href="/stitch/redesign/responsive.css?v=1793850100" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <!-- Tailwind Theme Configuration Verbatim -->
@@ -286,7 +286,7 @@
 </nav>
 <!-- Estado, Campana y Perfil -->
 <div class="flex items-center gap-4">
-<div data-sol-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">
+<div data-emp-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">
 <span class="relative flex h-2 w-2">
 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -449,20 +449,20 @@
 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
 <!-- Category Tabs -->
 <div class="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0">
-<button class="px-3 py-1.5 rounded-lg bg-tertiary text-on-tertiary font-label-md text-label-md font-semibold whitespace-nowrap shadow-xs" data-sol-fin-chip="todas" data-sol-fin-chip-label="Todos" aria-pressed="true">
+<button class="px-3 py-1.5 rounded-lg bg-tertiary text-on-tertiary font-label-md text-label-md font-semibold whitespace-nowrap shadow-xs" data-emp-fin-chip="todas" data-emp-fin-chip-label="Todos" aria-pressed="true">
               Todos (0)
             </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md whitespace-nowrap flex items-center gap-1.5 transition-colors" data-sol-fin-chip="pendientes" data-sol-fin-chip-label="Pendientes" aria-pressed="false">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md whitespace-nowrap flex items-center gap-1.5 transition-colors" data-emp-fin-chip="pendientes" data-emp-fin-chip-label="Pendientes" aria-pressed="false">
 <span>Pendientes</span>
 <span class="px-1.5 py-0.2 bg-error text-on-error rounded-full text-[10px] font-bold">0</span>
 </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md whitespace-nowrap transition-colors" data-sol-fin-chip="al_dia" data-sol-fin-chip-label="Conciliados" aria-pressed="false">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md whitespace-nowrap transition-colors" data-emp-fin-chip="al_dia" data-emp-fin-chip-label="Conciliados" aria-pressed="false">
               Conciliados (0)
             </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md whitespace-nowrap transition-colors" data-sol-fin-chip="discrepancias" data-sol-fin-chip-label="Discrepancias" aria-pressed="false">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md whitespace-nowrap transition-colors" data-emp-fin-chip="discrepancias" data-emp-fin-chip-label="Discrepancias" aria-pressed="false">
               Discrepancias (0)
             </button>
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md whitespace-nowrap transition-colors" data-sol-fin-chip="rechazados" data-sol-fin-chip-label="Rechazados" aria-pressed="false">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md whitespace-nowrap transition-colors" data-emp-fin-chip="rechazados" data-emp-fin-chip-label="Rechazados" aria-pressed="false">
               Rechazados (0)
             </button>
 </div>
@@ -484,7 +484,7 @@
 <!-- Date Range -->
 <button class="px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors">
 <span class="material-symbols-outlined text-[16px] text-on-surface-variant">calendar_today</span>
-<span id="sol-fin-hoy-chip">Hoy</span>
+<span id="emp-fin-hoy-chip">Hoy</span>
 </button>
 <!-- Export -->
 <button class="p-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface transition-colors" title="Exportar reporte CSV/Excel">
@@ -765,12 +765,12 @@
 
 <!-- ========================================================================= -->
 <!-- INTELLIGENT ASSISTANT -->
-<div class="mt-6"><div data-sol-desk-chat data-agent-id="conciliacion" data-label="Conciliación" data-subtitle="Consulto cobros y diferencias de conciliación." data-suggestions="¿Qué cobros están pendientes de imputar?|Resumen de conciliación|Cartera abierta" data-mode="api" data-icon="balance"></div></div>
+<div class="mt-6"><div data-emp-desk-chat data-agent-id="conciliacion" data-label="Conciliación" data-subtitle="Consulto cobros y diferencias de conciliación." data-suggestions="¿Qué cobros están pendientes de imputar?|Resumen de conciliación|Cartera abierta" data-mode="api" data-icon="balance"></div></div>
 
 <!-- ========================================================================= -->
 <!-- MAIN OPERATIVE SECTION: AVISO DE PASARELA + MATCH -->
 <!-- ========================================================================= -->
-<div data-sol-fin-pasarela class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<div data-emp-fin-pasarela class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
 <!-- LEFT COLUMN: Formulario de Aviso de Pasarela (7 Cols) -->
 <section class="lg:col-span-7 bg-surface-container-lowest rounded-xl border border-outline-variant p-space-xl shadow-sm">
 <div class="flex items-center justify-between pb-space-md border-b border-outline-variant mb-space-lg">
@@ -787,13 +787,13 @@
             REST v2.4 / JSON
           </span>
 </div>
-<form data-sol-fin-pasarela-form class="space-y-space-md" onsubmit="event.preventDefault();">
+<form data-emp-fin-pasarela-form class="space-y-space-md" onsubmit="event.preventDefault();">
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
 <!-- Canal / Pasarela -->
 <div>
 <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">PASARELA / CANAL RECEPTOR</label>
 <div class="relative">
-<select data-sol-fin-pasarela-canal class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-sm font-medium focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
+<select data-emp-fin-pasarela-canal class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-sm font-medium focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none">
 <option selected="">Mercado Pago API (Webhook instantáneo)</option>
 <option>Interbanking (Extracto Multibanco batch)</option>
 <option>Prisma / PagoMisCuentas (B2B)</option>
@@ -807,19 +807,19 @@
 <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">MONTO PERCIBIDO ($ ARS)</label>
 <div class="relative">
 <span class="absolute left-3 top-1/2 -translate-y-1/2 font-code-table text-on-surface-variant text-body-sm font-bold">$ ARS</span>
-<input data-sol-fin-pasarela-monto class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-16 pr-3 py-2 font-code-table text-body-md font-semibold text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" type="text" value=""/>
+<input data-emp-fin-pasarela-monto class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-16 pr-3 py-2 font-code-table text-body-md font-semibold text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" type="text" value=""/>
 </div>
 </div>
 <!-- Referencia de Operación -->
 <div>
 <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">NÚMERO DE OPERACIÓN / REFERENCIA</label>
-<input data-sol-fin-pasarela-ref class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 font-code-table text-body-sm text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" type="text" value=""/>
+<input data-emp-fin-pasarela-ref class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 font-code-table text-body-sm text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" type="text" value=""/>
 </div>
 <!-- Factura o Remito Asociado -->
 <div>
 <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">FACTURA O REMITO ASOCIADO (SUGERIDO)</label>
 <div class="relative">
-<input data-sol-fin-pasarela-factura class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-sm text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" type="text" value=""/>
+<input data-emp-fin-pasarela-factura class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 text-body-sm text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" type="text" value=""/>
 <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary text-[18px]">verified</span>
 </div>
 </div>
@@ -828,22 +828,22 @@
 <div>
 <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">CUIT &amp; RAZÓN SOCIAL DEL EMISOR</label>
 <div class="flex gap-2">
-<input data-sol-fin-pasarela-cuit class="w-48 bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 font-code-table text-body-sm text-on-surface" type="text" value=""/>
-<input data-sol-fin-pasarela-razon class="flex-1 bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-body-sm text-on-surface" type="text" value=""/>
+<input data-emp-fin-pasarela-cuit class="w-48 bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2 font-code-table text-body-sm text-on-surface" type="text" value=""/>
+<input data-emp-fin-pasarela-razon class="flex-1 bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-body-sm text-on-surface" type="text" value=""/>
 </div>
 </div>
 <!-- Metadata & Observaciones -->
 <div>
 <label class="block font-label-caps text-label-caps text-on-surface-variant mb-1">OBSERVACIONES O METADATA DEL EVENTO</label>
-<textarea data-sol-fin-pasarela-obs class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg p-2.5 font-code-table text-body-sm text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" rows="2"></textarea>
+<textarea data-emp-fin-pasarela-obs class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg p-2.5 font-code-table text-body-sm text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary focus:outline-none" rows="2"></textarea>
 </div>
 <!-- Submission & Status Feedback -->
 <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-space-md">
 <div class="flex items-center gap-2 text-on-surface-variant font-label-caps">
 <span class="w-2 h-2 rounded-full bg-secondary"></span>
-<span data-sol-fin-pasarela-canal-status>Canal webhook activo · listo para ingresar cobro</span>
+<span data-emp-fin-pasarela-canal-status>Canal webhook activo · listo para ingresar cobro</span>
 </div>
-<button data-sol-fin-pasarela-submit class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-tertiary hover:bg-inverse-surface text-on-tertiary font-label-md text-label-md font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.99]" type="submit">
+<button data-emp-fin-pasarela-submit class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-tertiary hover:bg-inverse-surface text-on-tertiary font-label-md text-label-md font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.99]" type="submit">
 <span class="material-symbols-outlined text-[18px]">play_arrow</span>
 <span>Registrar ingreso y ejecutar auto-match</span>
 </button>
@@ -867,12 +867,12 @@
 <div class="space-y-0.5">
 <span class="font-label-caps text-label-caps text-secondary">NIVEL DE COINCIDENCIA IA</span>
 <div class="font-headline-md text-headline-md font-bold text-on-surface flex items-center gap-2">
-<span data-sol-fin-match-score>—</span>
+<span data-emp-fin-match-score>—</span>
 <span class="material-symbols-outlined text-secondary text-[20px]">check_circle</span>
 </div>
-<p data-sol-fin-match-vectores class="font-body-sm text-on-surface-variant">Completá el aviso de pasarela para evaluar el match.</p>
+<p data-emp-fin-match-vectores class="font-body-sm text-on-surface-variant">Completá el aviso de pasarela para evaluar el match.</p>
 </div>
-<div data-sol-fin-match-grade class="w-12 h-12 rounded-full bg-surface-container-lowest border-2 border-secondary flex items-center justify-center font-code-table font-bold text-xs text-secondary">
+<div data-emp-fin-match-grade class="w-12 h-12 rounded-full bg-surface-container-lowest border-2 border-secondary flex items-center justify-center font-code-table font-bold text-xs text-secondary">
             —
           </div>
 </div>
@@ -880,42 +880,42 @@
 <div class="border border-outline-variant rounded-lg overflow-hidden font-body-sm">
 <div class="bg-surface-container px-3 py-2 border-b border-outline-variant font-label-caps text-label-caps text-on-surface font-bold flex justify-between">
 <span>DETALLE DE AUDITORÍA CRUZADA</span>
-<span class="font-code-table">ID <span data-sol-fin-match-evt>#—</span></span>
+<span class="font-code-table">ID <span data-emp-fin-match-evt>#—</span></span>
 </div>
 <div class="p-3 space-y-2.5 bg-surface-container-lowest">
 <div class="flex justify-between items-center text-body-sm">
 <span class="text-on-surface-variant">Importe Facturado Original:</span>
-<span data-sol-fin-match-bruto class="font-code-table font-semibold text-on-surface">—</span>
+<span data-emp-fin-match-bruto class="font-code-table font-semibold text-on-surface">—</span>
 </div>
 <div class="flex justify-between items-center text-body-sm">
 <span class="text-on-surface-variant">Retenciones IIBB (estimadas):</span>
-<span data-sol-fin-match-iibb class="font-code-table text-error">—</span>
+<span data-emp-fin-match-iibb class="font-code-table text-error">—</span>
 </div>
 <div class="flex justify-between items-center text-body-sm border-t border-outline-variant pt-2">
 <span class="text-on-surface font-semibold">Importe Neto Percibido:</span>
-<span data-sol-fin-match-neto class="font-code-table font-bold text-secondary text-base">—</span>
+<span data-emp-fin-match-neto class="font-code-table font-bold text-secondary text-base">—</span>
 </div>
 <div class="flex justify-between items-center text-body-sm bg-surface-container-low p-2 rounded border border-outline-variant">
 <span class="text-on-surface-variant flex items-center gap-1">
 <span class="material-symbols-outlined text-[15px] text-secondary">receipt_long</span>
                 Factura match:
               </span>
-<span data-sol-fin-match-fac class="font-code-table font-bold text-secondary">—</span>
+<span data-emp-fin-match-fac class="font-code-table font-bold text-secondary">—</span>
 </div>
 </div>
 </div>
 <!-- Action CTAs -->
 <div class="pt-2 flex flex-col sm:flex-row gap-2">
-<button type="button" data-sol-fin-match-aprobar class="flex-1 px-4 py-2 rounded-lg bg-secondary hover:bg-secondary-container hover:text-on-secondary-fixed text-on-secondary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors">
+<button type="button" data-emp-fin-match-aprobar class="flex-1 px-4 py-2 rounded-lg bg-secondary hover:bg-secondary-container hover:text-on-secondary-fixed text-on-secondary font-label-md text-label-md font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors">
 <span class="material-symbols-outlined text-[16px]">task_alt</span>
 <span>Aprobar Conciliación Automática</span>
 </button>
-<button type="button" data-sol-fin-match-discrepancia class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 transition-colors">
+<button type="button" data-emp-fin-match-discrepancia class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface font-label-md text-label-md flex items-center justify-center gap-1 transition-colors">
 <span class="material-symbols-outlined text-[16px] text-on-surface-variant">flag</span>
 <span>Observar Discrepancia</span>
 </button>
 </div>
-<p data-sol-fin-match-status class="text-[11px] text-on-surface-variant"></p>
+<p data-emp-fin-match-status class="text-[11px] text-on-surface-variant"></p>
 </section>
 </div>
 <!-- ========================================================================= -->
@@ -923,7 +923,7 @@
 <!-- ========================================================================= -->
 <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-space-md shadow-xs">
 <div class="flex items-center justify-between mb-3">
-<span class="font-label-caps text-label-caps text-on-surface-variant">PIPELINE DE CONCILIACIÓN OPERATIVA CONTINUA (SOL ENGINE)</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">PIPELINE DE CONCILIACIÓN OPERATIVA CONTINUA (Empliados ENGINE)</span>
 <span class="font-code-table text-xs text-on-surface-variant">Latencia Promedio: 420ms</span>
 </div>
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
@@ -989,7 +989,7 @@
 <span>·</span>
 <span>Torre de Control &amp; Agentes Operativos</span>
 <span>·</span>
-<span class="font-code-table text-secondary">SOL Engine Kernel v4.19</span>
+<span class="font-code-table text-secondary">Empliados Engine Kernel v4.19</span>
 </div>
 <div class="flex items-center gap-4 flex-wrap justify-center">
 <a class="hover:text-on-surface transition-colors flex items-center gap-1" href="#">
@@ -998,7 +998,7 @@
 </a>
 <a class="hover:text-on-surface transition-colors flex items-center gap-1" href="#">
 <span class="material-symbols-outlined text-[14px] text-secondary">radar</span>
-<span>Monitor SOL Activo</span>
+<span>Monitor Empliados Activo</span>
 </a>
 <a class="hover:text-on-surface transition-colors" href="#">Soporte Técnico</a>
 <a class="hover:text-on-surface transition-colors" href="#">Salas Demo</a>

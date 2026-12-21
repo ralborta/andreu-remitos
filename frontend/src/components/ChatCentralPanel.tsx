@@ -2,7 +2,7 @@
 
 /**
  * Chat Central / asistentes — solo presentación visual (lógica intacta).
- * Referencia: captura ChatGPT-like SOL (mensajes abiertos + compositor pill).
+ * Referencia: captura ChatGPT-like Empliados (mensajes abiertos + compositor pill).
  */
 import {
   forwardRef,
@@ -224,7 +224,7 @@ function LiveDataIndicator() {
 function UserMessage({ m }: { m: AgentChatMessage }) {
   return (
     <div className="flex w-full justify-end">
-      <div className="sol-user-msg max-w-[70%]">
+      <div className="emp-user-msg max-w-[70%]">
         <div
           className="inline-block max-w-full"
           style={{
@@ -320,9 +320,9 @@ function ChatComposer({
 }) {
   const canSend = !busy && Boolean(draft.trim());
   return (
-    <div className="sol-chat-composer shrink-0">
+    <div className="emp-chat-composer shrink-0">
       <form
-        className="sol-composer-form mx-auto flex w-full max-w-[720px] items-center"
+        className="emp-composer-form mx-auto flex w-full max-w-[720px] items-center"
         onSubmit={(e) => {
           e.preventDefault();
           onSubmit();
@@ -332,7 +332,7 @@ function ChatComposer({
           type="button"
           title="Adjuntar"
           aria-label="Adjuntar"
-          className="sol-composer-plus flex shrink-0 items-center justify-center rounded-full"
+          className="emp-composer-plus flex shrink-0 items-center justify-center rounded-full"
         >
           <Plus size={20} strokeWidth={1.75} />
         </button>
@@ -342,12 +342,12 @@ function ChatComposer({
           onChange={(e) => setDraft(e.target.value)}
           placeholder={placeholder}
           disabled={busy}
-          className="sol-composer-input min-w-0 flex-1 border-0 bg-transparent outline-none ring-0"
+          className="emp-composer-input min-w-0 flex-1 border-0 bg-transparent outline-none ring-0"
         />
 
-        <button type="button" className="sol-live-chip shrink-0 items-center gap-1.5">
-          <span className="sol-live-dot" />
-          <span className="sol-live-text">{liveLabel}</span>
+        <button type="button" className="emp-live-chip shrink-0 items-center gap-1.5">
+          <span className="emp-live-dot" />
+          <span className="emp-live-text">{liveLabel}</span>
           <ChevronDown size={12} style={{ color: C.textSec }} />
         </button>
 
@@ -355,7 +355,7 @@ function ChatComposer({
           type="submit"
           disabled={!canSend}
           aria-label="Enviar"
-          className={clsx("sol-send-btn flex shrink-0 items-center justify-center rounded-full text-white", !canSend && "is-disabled")}
+          className={clsx("emp-send-btn flex shrink-0 items-center justify-center rounded-full text-white", !canSend && "is-disabled")}
         >
           <Send size={16} strokeWidth={2} />
         </button>
@@ -364,7 +364,7 @@ function ChatComposer({
       {error ? (
         <p className="mx-auto mt-2 max-w-[720px] text-center text-xs text-rose-500">{error}</p>
       ) : (
-        <p className="sol-chat-footer-safe mx-auto flex max-w-[720px] items-center justify-center gap-1.5 text-center">
+        <p className="emp-chat-footer-safe mx-auto flex max-w-[720px] items-center justify-center gap-1.5 text-center">
           <Lock size={13} strokeWidth={1.75} />
           {footer}
         </p>
@@ -526,7 +526,7 @@ export const AssistantChatPanel = forwardRef<AgentChatHandle, AssistantChatPanel
 
     return (
       <div
-        className={clsx("sol-chat-root relative flex w-full flex-col overflow-hidden", className)}
+        className={clsx("emp-chat-root relative flex w-full flex-col overflow-hidden", className)}
         style={{
           ...ASSISTANT_CHAT_PANEL_HEIGHT,
           background: C.white,
@@ -535,15 +535,15 @@ export const AssistantChatPanel = forwardRef<AgentChatHandle, AssistantChatPanel
         }}
       >
         <style>{`
-          .sol-chat-root {
-            --sol-violet: ${C.violet};
-            --sol-violet-hover: ${C.violetHover};
-            --sol-border: ${C.border};
-            --sol-text: ${C.text};
-            --sol-sec: ${C.textSec};
-            --sol-ph: ${C.placeholder};
+          .emp-chat-root {
+            --emp-violet: ${C.violet};
+            --emp-violet-hover: ${C.violetHover};
+            --emp-border: ${C.border};
+            --emp-text: ${C.text};
+            --emp-sec: ${C.textSec};
+            --emp-ph: ${C.placeholder};
           }
-          .sol-chat-thread {
+          .emp-chat-thread {
             display: flex;
             flex-direction: column;
             padding: 32px 40px 24px;
@@ -553,21 +553,21 @@ export const AssistantChatPanel = forwardRef<AgentChatHandle, AssistantChatPanel
             overscroll-behavior: contain;
           }
           @media (max-width: 900px) {
-            .sol-chat-thread { padding: 24px 20px 20px; }
-            .sol-user-msg { max-width: 85% !important; }
-            .sol-live-text { display: none; }
+            .emp-chat-thread { padding: 24px 20px 20px; }
+            .emp-user-msg { max-width: 85% !important; }
+            .emp-live-text { display: none; }
           }
           @media (max-width: 640px) {
-            .sol-chat-thread { padding: 20px 14px 16px; }
-            .sol-composer-form { border-radius: 24px !important; }
-            .sol-chat-footer-safe { display: none; }
-            .sol-chat-composer { padding: 0 14px 12px !important; }
+            .emp-chat-thread { padding: 20px 14px 16px; }
+            .emp-composer-form { border-radius: 24px !important; }
+            .emp-chat-footer-safe { display: none; }
+            .emp-chat-composer { padding: 0 14px 12px !important; }
           }
-          .sol-chat-composer {
+          .emp-chat-composer {
             padding: 0 20px 16px;
             background: ${C.white};
           }
-          .sol-composer-form {
+          .emp-composer-form {
             min-height: 58px;
             background: ${C.white};
             border: 1px solid ${C.border};
@@ -576,25 +576,25 @@ export const AssistantChatPanel = forwardRef<AgentChatHandle, AssistantChatPanel
             box-shadow: 0 6px 20px rgba(46, 32, 91, 0.10);
             gap: 10px;
           }
-          .sol-composer-plus {
+          .emp-composer-plus {
             width: 40px;
             height: 40px;
             color: ${C.textSec};
             background: transparent;
           }
-          .sol-composer-plus:hover {
+          .emp-composer-plus:hover {
             background: ${C.violetLight};
             color: ${C.violet};
           }
-          .sol-composer-input {
+          .emp-composer-input {
             font-size: 14px;
             color: ${C.text};
           }
-          .sol-composer-input::placeholder {
+          .emp-composer-input::placeholder {
             color: ${C.placeholder};
             opacity: 1;
           }
-          .sol-live-chip {
+          .emp-live-chip {
             display: none;
             height: 34px;
             background: ${C.white};
@@ -605,17 +605,17 @@ export const AssistantChatPanel = forwardRef<AgentChatHandle, AssistantChatPanel
             color: ${C.liveText};
           }
           @media (min-width: 640px) {
-            .sol-live-chip { display: inline-flex; }
+            .emp-live-chip { display: inline-flex; }
           }
-          .sol-live-chip:hover { background: ${C.exterior}; }
-          .sol-live-dot {
+          .emp-live-chip:hover { background: ${C.exterior}; }
+          .emp-live-dot {
             width: 6px;
             height: 6px;
             border-radius: 999px;
             background: ${C.green};
             display: inline-block;
           }
-          .sol-send-btn {
+          .emp-send-btn {
             width: 44px;
             height: 44px;
             background: ${C.violet};
@@ -623,15 +623,15 @@ export const AssistantChatPanel = forwardRef<AgentChatHandle, AssistantChatPanel
             box-shadow: 0 4px 10px rgba(109, 53, 242, 0.22);
             cursor: pointer;
           }
-          .sol-send-btn:hover:not(.is-disabled) {
+          .emp-send-btn:hover:not(.is-disabled) {
             background: ${C.violetHover};
           }
-          .sol-send-btn.is-disabled {
+          .emp-send-btn.is-disabled {
             background: ${C.sendDisabled};
             box-shadow: none;
             cursor: not-allowed;
           }
-          .sol-chat-footer-safe {
+          .emp-chat-footer-safe {
             margin-top: 8px;
             font-size: 11px;
             color: ${C.placeholder};
@@ -703,7 +703,7 @@ export const AssistantChatPanel = forwardRef<AgentChatHandle, AssistantChatPanel
           </div>
         )}
 
-        <div ref={threadRef} className="sol-chat-thread relative min-h-0 flex-1">
+        <div ref={threadRef} className="emp-chat-thread relative min-h-0 flex-1">
           {empty ? (
             <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col justify-center">
               <div className="mb-6 text-center">

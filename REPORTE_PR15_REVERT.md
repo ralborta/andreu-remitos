@@ -124,7 +124,7 @@ Generados en `artifacts/screenshots-local/`:
 
 Generados en `artifacts/screenshots-live-v2/`:
 - 14 screenshots confirman sidebar VACÍA
-- Sidebar element existe (`[data-sol-sidebar]`) pero sin contenido
+- Sidebar element existe (`[data-emp-sidebar]`) pero sin contenido
 - Sin elementos `<a>` dentro de sidebar
 
 ---
@@ -176,7 +176,7 @@ Esto sugiere que el HTML actualizado no se deployó correctamente, aunque el bro
 
 **Console.log en bridge.js línea ~1059:**
 ```javascript
-console.log('[SOL] Sidebar created with ' + linkCount + ' links');
+console.log('[Empliados] Sidebar created with ' + linkCount + ' links');
 ```
 
 Este log probablemente mostró `linkCount = 0` en live, activando el fallback:
@@ -184,7 +184,7 @@ Este log probablemente mostró `linkCount = 0` en live, activando el fallback:
 if (linkCount > 0) {
   // Esconder nav antiguas
 } else {
-  console.warn('[SOL] Sidebar has no links, keeping old navigation');
+  console.warn('[Empliados] Sidebar has no links, keeping old navigation');
 }
 ```
 
@@ -214,7 +214,7 @@ Pero el problema es que la navegación antigua TAMBIÉN fue escondida (o no pres
 ```javascript
 function ensureMaterialIconsFont() {
   // Carga font explícitamente
-  if (document.getElementById('sol-material-icons-font')) return;
+  if (document.getElementById('emp-material-icons-font')) return;
   var link = document.createElement('link');
   link.href = 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined...';
   document.head.appendChild(link);
@@ -239,12 +239,12 @@ function installSidebar() {
   var sidebar = createSidebarNav();
   var linkCount = sidebar.querySelectorAll('a[href]').length;
   
-  console.log('[SOL] Sidebar created with ' + linkCount + ' links');
+  console.log('[Empliados] Sidebar created with ' + linkCount + ' links');
   
   if (linkCount > 0) {
     // Ajustar main, esconder nav antiguas
   } else {
-    console.warn('[SOL] Sidebar has no links, keeping old navigation');
+    console.warn('[Empliados] Sidebar has no links, keeping old navigation');
   }
 }
 ```

@@ -188,8 +188,8 @@ export function LabChat() {
       <header className="top">
         <div className="brand">
           <img
-            src="/sol-lab-brand.png?v=3"
-            alt="SOL Lab · Empliados LLM Server"
+            src="/empliados-lab-brand.png?v=3"
+            alt="Empliados Lab · Empliados LLM Server"
             className="logo"
             width={420}
             height={168}
@@ -247,7 +247,7 @@ export function LabChat() {
       <main className="stage">
         {!messages.length && (
           <div className="hero">
-            <h2>SOL Lab</h2>
+            <h2>Empliados Lab</h2>
             <p>
               Empliados LLM Server · modelo <strong>{model}</strong>
             </p>
@@ -268,7 +268,7 @@ export function LabChat() {
         <div className="thread">
           {messages.map((m) => (
             <article key={m.id} className={`bubble ${m.role}`}>
-              <header>{m.role === "user" ? "Vos" : "SOL"}</header>
+              <header>{m.role === "user" ? "Vos" : "Empliados"}</header>
               <div className="body">{m.content || (busy ? "…" : "")}</div>
               {m.meta && <footer>{m.meta}</footer>}
             </article>

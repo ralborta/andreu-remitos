@@ -98,11 +98,11 @@
   }
 
   function chat(msg) {
-    var el = $("sol-des-status");
+    var el = $("emp-des-status");
     if (el && msg) el.textContent = msg;
   }
   function status(msg) {
-    setText("sol-des-status", msg);
+    setText("emp-des-status", msg);
   }
 
   function selected() {
@@ -111,48 +111,48 @@
   }
 
   function sendMap(d) {
-    var frame = $("sol-des-map");
+    var frame = $("emp-des-map");
     if (!frame || !frame.contentWindow || !d || !isFinite(d.lat) || !isFinite(d.lng)) return;
-    frame.contentWindow.postMessage({ type: "sol-destinos", action: "point", lat: d.lat, lng: d.lng }, "*");
+    frame.contentWindow.postMessage({ type: "emp-destinos", action: "point", lat: d.lat, lng: d.lng }, "*");
   }
 
   function pintarPunto(d) {
     if (!d) {
-      setText("sol-des-lat", "Sin coordenadas");
-      setText("sol-des-punto", "Sin destino seleccionado");
-      setText("sol-des-punto-sub", "Elegí uno de la cola");
-      setText("sol-des-match", "Sin punto");
-      setText("sol-des-wa", "—");
-      setText("sol-des-plantilla", "—");
-      setText("sol-des-viaje", "Sin viaje vinculado");
-      var geo = $("sol-des-geo");
+      setText("emp-des-lat", "Sin coordenadas");
+      setText("emp-des-punto", "Sin destino seleccionado");
+      setText("emp-des-punto-sub", "Elegí uno de la cola");
+      setText("emp-des-match", "Sin punto");
+      setText("emp-des-wa", "—");
+      setText("emp-des-plantilla", "—");
+      setText("emp-des-viaje", "Sin viaje vinculado");
+      var geo = $("emp-des-geo");
       if (geo) geo.classList.add("hidden");
       return;
     }
     var addr = d.formattedAddress || "Sin dirección";
     var parts = addr.split(",");
-    setText("sol-des-punto", (parts[0] || addr).trim());
-    setText("sol-des-punto-sub", d.partial ? "Coincidencia parcial" : (parts.slice(1).join(",").trim() || "Geocodificado"));
-    setText("sol-des-match", d.partial ? "Coincidencia parcial" : (isFinite(d.lat) ? "Coincidencia exacta" : "Sin coordenadas"));
+    setText("emp-des-punto", (parts[0] || addr).trim());
+    setText("emp-des-punto-sub", d.partial ? "Coincidencia parcial" : (parts.slice(1).join(",").trim() || "Geocodificado"));
+    setText("emp-des-match", d.partial ? "Coincidencia parcial" : (isFinite(d.lat) ? "Coincidencia exacta" : "Sin coordenadas"));
     if (isFinite(d.lat) && isFinite(d.lng)) {
-      setText("sol-des-lat", "Lat: " + Number(d.lat).toFixed(4) + " | Lng: " + Number(d.lng).toFixed(4));
+      setText("emp-des-lat", "Lat: " + Number(d.lat).toFixed(4) + " | Lng: " + Number(d.lng).toFixed(4));
     } else {
-      setText("sol-des-lat", "Sin coordenadas");
+      setText("emp-des-lat", "Sin coordenadas");
     }
-    setText("sol-des-wa", d.whatsappSent ? "Enviado al cliente" : "Sin envío");
-    setText("sol-des-plantilla", estadoLabel(d.estado));
-    setText("sol-des-viaje", d.cliente || "Sin viaje vinculado");
-    var geo = $("sol-des-geo");
+    setText("emp-des-wa", d.whatsappSent ? "Enviado al cliente" : "Sin envío");
+    setText("emp-des-plantilla", estadoLabel(d.estado));
+    setText("emp-des-viaje", d.cliente || "Sin viaje vinculado");
+    var geo = $("emp-des-geo");
     if (geo) geo.classList.toggle("hidden", !(isFinite(d.lat) && isFinite(d.lng)));
     sendMap(d);
   }
 
   function llenarForm(d) {
     if (!d) return;
-    if ($("sol-des-dir")) $("sol-des-dir").value = d.formattedAddress || "";
-    if ($("sol-des-cliente")) $("sol-des-cliente").value = d.cliente || "";
-    if ($("sol-des-tel-cli")) $("sol-des-tel-cli").value = displayPhone(d.telefonoCliente);
-    if ($("sol-des-tel-cho")) $("sol-des-tel-cho").value = displayPhone(d.telefonoChofer);
+    if ($("emp-des-dir")) $("emp-des-dir").value = d.formattedAddress || "";
+    if ($("emp-des-cliente")) $("emp-des-cliente").value = d.cliente || "";
+    if ($("emp-des-tel-cli")) $("emp-des-tel-cli").value = displayPhone(d.telefonoCliente);
+    if ($("emp-des-tel-cho")) $("emp-des-tel-cho").value = displayPhone(d.telefonoChofer);
     placeId = null;
     pintarPunto(d);
   }
@@ -160,10 +160,10 @@
   function limpiarForm() {
     selectedId = null;
     placeId = null;
-    if ($("sol-des-dir")) $("sol-des-dir").value = "";
-    if ($("sol-des-cliente")) $("sol-des-cliente").value = "";
-    if ($("sol-des-tel-cli")) $("sol-des-tel-cli").value = "";
-    if ($("sol-des-tel-cho")) $("sol-des-tel-cho").value = "";
+    if ($("emp-des-dir")) $("emp-des-dir").value = "";
+    if ($("emp-des-cliente")) $("emp-des-cliente").value = "";
+    if ($("emp-des-tel-cli")) $("emp-des-tel-cli").value = "";
+    if ($("emp-des-tel-cho")) $("emp-des-tel-cho").value = "";
     pintarPunto(null);
     status("Completá dirección, cliente y los dos WhatsApp.");
     if (live) pintar();
@@ -177,8 +177,8 @@
   }
 
   function filtradas() {
-    var q = fold($("sol-des-buscar") && $("sol-des-buscar").value);
-    var filtro = $("sol-des-estado") ? $("sol-des-estado").value : "todos";
+    var q = fold($("emp-des-buscar") && $("emp-des-buscar").value);
+    var filtro = $("emp-des-estado") ? $("emp-des-estado").value : "todos";
     return rows.filter(function (d) {
       if (!matchEstado(d, filtro)) return false;
       if (!q) return true;
@@ -217,23 +217,23 @@
     var conPunto = rows.filter(function (d) { return isFinite(d.lat) && isFinite(d.lng); });
     var exactas = conPunto.filter(function (d) { return !d.partial; }).length;
     var esperando = rows.filter(function (d) { return d.estado === "esperando_cliente"; }).length;
-    setText("sol-des-kpi-hoy", String(hoy));
-    setText("sol-des-kpi-hoy-hint", "de " + rows.length + " en la cola");
-    setText("sol-des-kpi-corr", String(corr));
+    setText("emp-des-kpi-hoy", String(hoy));
+    setText("emp-des-kpi-hoy-hint", "de " + rows.length + " en la cola");
+    setText("emp-des-kpi-corr", String(corr));
     if (conPunto.length) {
       var pct = Math.round((exactas / conPunto.length) * 1000) / 10;
-      setText("sol-des-kpi-prec", String(pct).replace(".", ",") + "%");
-      setText("sol-des-kpi-prec-hint", exactas + " exactas");
+      setText("emp-des-kpi-prec", String(pct).replace(".", ",") + "%");
+      setText("emp-des-kpi-prec-hint", exactas + " exactas");
     } else {
-      setText("sol-des-kpi-prec", "—");
-      setText("sol-des-kpi-prec-hint", "sin geocodificar");
+      setText("emp-des-kpi-prec", "—");
+      setText("emp-des-kpi-prec-hint", "sin geocodificar");
     }
-    setText("sol-des-kpi-tiempo", "—");
-    setText("sol-des-kpi-tiempo-hint", esperando + " esperando respuesta");
+    setText("emp-des-kpi-tiempo", "—");
+    setText("emp-des-kpi-tiempo-hint", esperando + " esperando respuesta");
   }
 
   function pintar() {
-    var body = $("sol-des-body");
+    var body = $("emp-des-body");
     if (!body || !live) return;
     var list = filtradas();
     var pages = Math.max(1, Math.ceil(list.length / PAGE));
@@ -242,11 +242,11 @@
     var slice = list.slice(page * PAGE, page * PAGE + PAGE);
     body.innerHTML = slice.map(rowHtml).join("") ||
       '<tr><td colspan="7" class="py-8 text-center text-slate-400">No hay destinos con esos filtros.</td></tr>';
-    setText("sol-des-cola", "Cola en vivo de Validaciones (" + rows.length + " en gestión)");
-    setText("sol-des-pie", "Mostrando " + slice.length + " de " + list.length + " validaciones");
-    setText("sol-des-pag", String(page + 1));
-    var prev = $("sol-des-prev");
-    var next = $("sol-des-next");
+    setText("emp-des-cola", "Cola en vivo de Validaciones (" + rows.length + " en gestión)");
+    setText("emp-des-pie", "Mostrando " + slice.length + " de " + list.length + " validaciones");
+    setText("emp-des-pag", String(page + 1));
+    var prev = $("emp-des-prev");
+    var next = $("emp-des-next");
     if (prev) prev.className = "px-2.5 py-1 bg-white border border-slate-200 rounded " + (page === 0 ? "text-slate-400 cursor-not-allowed" : "text-slate-700 hover:bg-slate-100");
     if (next) next.className = "px-2.5 py-1 bg-white border border-slate-200 rounded " + (page >= pages - 1 ? "text-slate-400 cursor-not-allowed" : "text-slate-700 hover:bg-slate-100");
     kpis();
@@ -265,10 +265,10 @@
   }
 
   function dashKpis(msg) {
-    ["sol-des-kpi-hoy", "sol-des-kpi-corr", "sol-des-kpi-prec", "sol-des-kpi-tiempo"].forEach(function (id) { setText(id, "—"); });
-    setText("sol-des-kpi-hoy-hint", msg || "sin sesión");
-    setText("sol-des-kpi-prec-hint", "sin dato");
-    setText("sol-des-kpi-tiempo-hint", "sin tiempo medido");
+    ["emp-des-kpi-hoy", "emp-des-kpi-corr", "emp-des-kpi-prec", "emp-des-kpi-tiempo"].forEach(function (id) { setText(id, "—"); });
+    setText("emp-des-kpi-hoy-hint", msg || "sin sesión");
+    setText("emp-des-kpi-prec-hint", "sin dato");
+    setText("emp-des-kpi-tiempo-hint", "sin tiempo medido");
   }
 
   function load() {
@@ -292,24 +292,24 @@
       live = false;
       rows = [];
       dashKpis(err && err.status === 401 ? "hace falta sesión" : "sin dato");
-      var body = $("sol-des-body");
+      var body = $("emp-des-body");
       if (body) {
         body.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">' +
           esc(err && err.status === 401 ? "Hace falta una sesión para ver los destinos." : (err.message || "No pude cargar los destinos.")) +
           "</td></tr>";
       }
-      setText("sol-des-cola", "Cola en vivo de Validaciones");
-      setText("sol-des-pie", "Sin datos");
+      setText("emp-des-cola", "Cola en vivo de Validaciones");
+      setText("emp-des-pie", "Sin datos");
       if (err && err.status === 401) chat("Hace falta una sesión para ver y validar destinos.");
       else chat(err.message || "No pude cargar los destinos.");
     });
   }
 
   function enviar() {
-    var query = ($("sol-des-dir") && $("sol-des-dir").value || "").trim();
-    var cliente = ($("sol-des-cliente") && $("sol-des-cliente").value || "").trim();
-    var telCli = sendPhone($("sol-des-tel-cli") && $("sol-des-tel-cli").value);
-    var telCho = sendPhone($("sol-des-tel-cho") && $("sol-des-tel-cho").value);
+    var query = ($("emp-des-dir") && $("emp-des-dir").value || "").trim();
+    var cliente = ($("emp-des-cliente") && $("emp-des-cliente").value || "").trim();
+    var telCli = sendPhone($("emp-des-tel-cli") && $("emp-des-tel-cli").value);
+    var telCho = sendPhone($("emp-des-tel-cho") && $("emp-des-tel-cho").value);
     if (!query) { status("Falta la dirección o las coordenadas."); return; }
     if (!telCli) { status("Falta el WhatsApp del cliente."); return; }
     if (!telCho) { status("Falta el WhatsApp del chofer."); return; }
@@ -336,7 +336,7 @@
   }
 
   function sugerencias(q) {
-    var box = $("sol-des-sug");
+    var box = $("emp-des-sug");
     if (!box) return;
     if (modo !== "direccion" || q.trim().length < 3) {
       box.classList.add("hidden");
@@ -358,23 +358,23 @@
   function setModo(next) {
     modo = next;
     placeId = null;
-    var dir = $("sol-des-modo-dir");
-    var coord = $("sol-des-modo-coord");
+    var dir = $("emp-des-modo-dir");
+    var coord = $("emp-des-modo-coord");
     var on = "px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-xs";
     var off = "px-2.5 py-1 text-slate-600 hover:text-slate-900";
     if (dir) dir.className = next === "direccion" ? on : off;
     if (coord) coord.className = next === "coordenadas" ? on : off;
-    var input = $("sol-des-dir");
+    var input = $("emp-des-dir");
     if (input) input.placeholder = next === "direccion" ? "Ej: Av. Córdoba 1200, Rosario" : "Ej: -34.45, -58.64";
-    var box = $("sol-des-sug");
+    var box = $("emp-des-sug");
     if (box) box.classList.add("hidden");
   }
 
 
-  var dirInput = $("sol-des-dir");
+  var dirInput = $("emp-des-dir");
   if (dirInput && dirInput.parentElement) {
     var sug = document.createElement("div");
-    sug.id = "sol-des-sug";
+    sug.id = "emp-des-sug";
     sug.className = "absolute left-0 right-0 top-full z-30 mt-1 hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg";
     dirInput.parentElement.appendChild(sug);
     dirInput.addEventListener("input", function () {
@@ -384,7 +384,7 @@
     });
   }
 
-  var estado = $("sol-des-estado");
+  var estado = $("emp-des-estado");
   if (estado && estado.options.length >= 4) {
     estado.options[0].value = "todos";
     estado.options[1].value = "confirmado";
@@ -392,18 +392,18 @@
     estado.options[3].value = "revision";
     estado.addEventListener("change", function () { page = 0; if (live) pintar(); });
   }
-  var buscar = $("sol-des-buscar");
+  var buscar = $("emp-des-buscar");
   if (buscar) buscar.addEventListener("input", function () { page = 0; if (live) pintar(); });
 
 
   document.addEventListener("click", function (e) {
-    var sugBtn = e.target.closest("#sol-des-sug button");
+    var sugBtn = e.target.closest("#emp-des-sug button");
     if (sugBtn) {
       e.preventDefault();
       e.stopPropagation();
       placeId = sugBtn.getAttribute("data-place");
-      if ($("sol-des-dir")) $("sol-des-dir").value = sugBtn.getAttribute("data-desc") || "";
-      var box = $("sol-des-sug");
+      if ($("emp-des-dir")) $("emp-des-dir").value = sugBtn.getAttribute("data-desc") || "";
+      var box = $("emp-des-sug");
       if (box) box.classList.add("hidden");
       return;
     }
@@ -419,27 +419,27 @@
     }
     var btn = e.target.closest("button");
     if (!btn) return;
-    if (btn.id === "sol-des-enviar") { e.preventDefault(); e.stopPropagation(); enviar(); return; }
-    if (btn.id === "sol-des-modo-dir") { e.preventDefault(); setModo("direccion"); return; }
-    if (btn.id === "sol-des-modo-coord") { e.preventDefault(); setModo("coordenadas"); return; }
-    if (btn.id === "sol-des-prev") { e.preventDefault(); if (page > 0) { page -= 1; pintar(); } return; }
-    if (btn.id === "sol-des-next") { e.preventDefault(); page += 1; pintar(); return; }
+    if (btn.id === "emp-des-enviar") { e.preventDefault(); e.stopPropagation(); enviar(); return; }
+    if (btn.id === "emp-des-modo-dir") { e.preventDefault(); setModo("direccion"); return; }
+    if (btn.id === "emp-des-modo-coord") { e.preventDefault(); setModo("coordenadas"); return; }
+    if (btn.id === "emp-des-prev") { e.preventDefault(); if (page > 0) { page -= 1; pintar(); } return; }
+    if (btn.id === "emp-des-next") { e.preventDefault(); page += 1; pintar(); return; }
     var label = fold(btn.textContent || "");
     if (label.indexOf("geocodificar y enviar") >= 0) { e.preventDefault(); e.stopPropagation(); enviar(); return; }
     if (label.indexOf("validar nueva") >= 0) {
       e.preventDefault();
       limpiarForm();
-      var form = $("sol-des-dir");
+      var form = $("emp-des-dir");
       if (form) form.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    if (btn.id === "sol-des-sync-tms" || label === "sync" || label.indexOf("sincronizar") >= 0) {
+    if (btn.id === "emp-des-sync-tms" || label === "sync" || label.indexOf("sincronizar") >= 0) {
       e.preventDefault();
       e.stopPropagation();
       runFakeTmsMapsSync(btn);
       return;
     }
-    if (!label && btn.parentElement && btn.parentElement.contains($("sol-des-estado"))) { load(); return; }
+    if (!label && btn.parentElement && btn.parentElement.contains($("emp-des-estado"))) { load(); return; }
   }, true);
 
   var syncBusy = false;
@@ -448,7 +448,7 @@
   function ensureSyncOverlay() {
     if (syncOverlay) return syncOverlay;
     syncOverlay = document.createElement("div");
-    syncOverlay.id = "sol-des-sync-overlay";
+    syncOverlay.id = "emp-des-sync-overlay";
     syncOverlay.className = "hidden fixed inset-0 z-[10050] flex items-center justify-center p-4";
     syncOverlay.innerHTML =
       '<div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"></div>' +
@@ -456,16 +456,16 @@
       '<div class="px-6 pt-6 pb-5 text-center">' +
       '<div class="mx-auto mb-4 relative w-16 h-16">' +
       '<div class="absolute inset-0 rounded-full border-[3px] border-slate-100"></div>' +
-      '<div id="sol-des-sync-spinner" class="absolute inset-0 rounded-full border-[3px] border-transparent border-t-indigo-600 border-r-indigo-400 animate-spin"></div>' +
+      '<div id="emp-des-sync-spinner" class="absolute inset-0 rounded-full border-[3px] border-transparent border-t-indigo-600 border-r-indigo-400 animate-spin"></div>' +
       '<div class="absolute inset-0 flex items-center justify-center">' +
       '<svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>' +
       "</div></div>" +
-      '<p class="text-sm font-extrabold text-slate-900" id="sol-des-sync-title">Sincronizando TMS / Maps</p>' +
-      '<p class="text-xs text-slate-500 mt-1 font-medium" id="sol-des-sync-step">Conectando con el TMS…</p>' +
+      '<p class="text-sm font-extrabold text-slate-900" id="emp-des-sync-title">Sincronizando TMS / Maps</p>' +
+      '<p class="text-xs text-slate-500 mt-1 font-medium" id="emp-des-sync-step">Conectando con el TMS…</p>' +
       '<div class="mt-4 h-1.5 rounded-full bg-slate-100 overflow-hidden">' +
-      '<div id="sol-des-sync-bar" class="h-full w-0 bg-indigo-600 rounded-full transition-all duration-500"></div>' +
+      '<div id="emp-des-sync-bar" class="h-full w-0 bg-indigo-600 rounded-full transition-all duration-500"></div>' +
       "</div>" +
-      '<p class="mt-3 text-[10px] text-slate-400 font-medium tabular-nums" id="sol-des-sync-pct">0%</p>' +
+      '<p class="mt-3 text-[10px] text-slate-400 font-medium tabular-nums" id="emp-des-sync-pct">0%</p>' +
       "</div></div>";
     document.body.appendChild(syncOverlay);
     return syncOverlay;
@@ -474,9 +474,9 @@
   function runFakeTmsMapsSync(fromBtn) {
     if (syncBusy) return;
     syncBusy = true;
-    var btn = document.getElementById("sol-des-sync-tms") || fromBtn;
-    var icon = document.getElementById("sol-des-sync-icon") || (btn && btn.querySelector("svg"));
-    var labelEl = document.getElementById("sol-des-sync-label");
+    var btn = document.getElementById("emp-des-sync-tms") || fromBtn;
+    var icon = document.getElementById("emp-des-sync-icon") || (btn && btn.querySelector("svg"));
+    var labelEl = document.getElementById("emp-des-sync-label");
     if (btn) btn.disabled = true;
     if (icon) icon.classList.add("animate-spin");
     if (labelEl) labelEl.textContent = "Sincronizando…";
@@ -485,11 +485,11 @@
     overlay.classList.remove("hidden");
     document.body.style.overflow = "hidden";
 
-    var title = document.getElementById("sol-des-sync-title");
-    var step = document.getElementById("sol-des-sync-step");
-    var bar = document.getElementById("sol-des-sync-bar");
-    var pct = document.getElementById("sol-des-sync-pct");
-    var spinner = document.getElementById("sol-des-sync-spinner");
+    var title = document.getElementById("emp-des-sync-title");
+    var step = document.getElementById("emp-des-sync-step");
+    var bar = document.getElementById("emp-des-sync-bar");
+    var pct = document.getElementById("emp-des-sync-pct");
+    var spinner = document.getElementById("emp-des-sync-spinner");
     if (title) title.textContent = "Sincronizando TMS / Maps";
     if (spinner) spinner.classList.add("animate-spin");
     if (bar) bar.style.width = "0%";
@@ -530,7 +530,7 @@
     }, 4300);
   }
 
-  var body = $("sol-des-body");
+  var body = $("emp-des-body");
   if (body) body.addEventListener("click", function (e) {
     if (e.target.closest("button")) return;
     var tr = e.target.closest("tr");
@@ -539,7 +539,7 @@
 
   window.addEventListener("message", function (ev) {
     var data = ev.data;
-    if (!data || data.type !== "sol-destinos" || data.action !== "ready") return;
+    if (!data || data.type !== "emp-destinos" || data.action !== "ready") return;
     if (selected()) sendMap(selected());
   });
 

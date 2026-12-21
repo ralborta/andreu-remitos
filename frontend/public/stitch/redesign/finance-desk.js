@@ -1,6 +1,6 @@
 /**
  * Chat desk de Finanzas — un handler por pantalla, solo su dominio.
- * Modo local vía SolDeskChatLocal[agentId].
+ * Modo local vía EmpliadosDeskChatLocal[agentId].
  */
 (function (global) {
   function fold(s) {
@@ -250,12 +250,12 @@
     );
   }
 
-  global.SolDeskChatLocal = global.SolDeskChatLocal || {};
-  global.SolDeskChatLocal.finanzas = handlerFinanzas;
-  global.SolDeskChatLocal.clientes = handlerClientes;
-  global.SolDeskChatLocal.facturas = handlerFacturasPago;
-  global.SolDeskChatLocal["facturas-cobro"] = handlerFacturasCobro;
-  global.SolDeskChatLocal.cobranzas = handlerCobranzas;
-  global.SolDeskChatLocal.conciliacion = handlerConciliacion;
-  global.SolDeskChatLocal.comunicacion = handlerComunicacion;
+  global.EmpliadosDeskChatLocal = global.EmpliadosDeskChatLocal || {};
+  global.EmpliadosDeskChatLocal.finanzas = handlerFinanzas;
+  global.EmpliadosDeskChatLocal.clientes = handlerClientes;
+  global.EmpliadosDeskChatLocal.facturas = handlerFacturasPago;
+  global.EmpliadosDeskChatLocal["facturas-cobro"] = handlerFacturasCobro;
+  global.EmpliadosDeskChatLocal.cobranzas = handlerCobranzas;
+  global.EmpliadosDeskChatLocal.conciliacion = handlerConciliacion;
+  global.EmpliadosDeskChatLocal.comunicacion = handlerComunicacion;
 })(window);

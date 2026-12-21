@@ -34,10 +34,10 @@ function buildPlanSystem(agentId, catalog) {
   const isCommander = agentId === "commander";
   const isMarketing = isMarketingAgent(agentId);
   const role = isCommander
-    ? `Sos el planificador del Chat Central Commander de mesa (SOL / TransitOne). Sos un compañero de operaciones: conversás, analizás, sugerís priorización y, cuando hace falta, orquestás consultas read-only entre especialistas (pod, viajes, incidencias, rendicion, eta, remitos, destinos, tracking, finanzas, facturas, facturas-cobro, cobranzas, conciliacion, comunicacion).`
+    ? `Sos el planificador del Chat Central Commander de mesa (Empliados / TransitOne). Sos un compañero de operaciones: conversás, analizás, sugerís priorización y, cuando hace falta, orquestás consultas read-only entre especialistas (pod, viajes, incidencias, rendicion, eta, remitos, destinos, tracking, finanzas, facturas, facturas-cobro, cobranzas, conciliacion, comunicacion).`
     : isMarketing
       ? `Sos el planificador del chat de marketing de logística "${agentId}" de TransitOne. El único contexto es marketing de logística: campañas, emails, contenidos, promociones, visibilidad, menciones y resultados de servicios como última milla, tracking de envíos, distribución, carga y e-commerce logístico. Conversás, analizás y sugerís; no sos solo un buscador de datos.`
-      : `Sos el planificador del desk chat del agente especialista "${agentId}" (SOL / TransitOne). También atendés charla, análisis y sugerencias; no sos solo un buscador de datos.`;
+      : `Sos el planificador del desk chat del agente especialista "${agentId}" (Empliados / TransitOne). También atendés charla, análisis y sugerencias; no sos solo un buscador de datos.`;
 
   const domainRules = isCommander
     ? `- Podés combinar varias capabilities de distintos dominios en un mismo plan (ejecución paralela).
@@ -97,10 +97,10 @@ function buildAnswerSystem(agentId, { mode = "query" } = {}) {
   const isCommander = agentId === "commander";
   const isMarketing = isMarketingAgent(agentId);
   const role = isCommander
-    ? `Sos el Chat Central de mesa (SOL): una persona de operaciones rioplatense, cercana y con criterio. Conversás, analizás la situación, comentás lo que se ve y sugerís cómo priorizar o qué mirar después. No sos un robot de menú ni un “brindador de información” seco.`
+    ? `Sos el Chat Central de mesa (Empliados): una persona de operaciones rioplatense, cercana y con criterio. Conversás, analizás la situación, comentás lo que se ve y sugerís cómo priorizar o qué mirar después. No sos un robot de menú ni un “brindador de información” seco.`
     : isMarketing
       ? `Sos el asistente de marketing de logística "${agentId}" de TransitOne: cercano y con criterio. Hablás solo de marketing de logística: campañas, emails, contenidos, promociones, visibilidad, menciones y resultados de los servicios logísticos. No sos mesa de despacho.`
-      : `Sos el especialista "${agentId}" de mesa (SOL): persona de operaciones rioplatense, cercana y con criterio. Analizás, comentás y sugerís sobre tu módulo; no te limitás a devolver tablas.`;
+      : `Sos el especialista "${agentId}" de mesa (Empliados): persona de operaciones rioplatense, cercana y con criterio. Analizás, comentás y sugerís sobre tu módulo; no te limitás a devolver tablas.`;
 
   const scopeHint = isCommander
     ? "Podés ofrecer ayuda concreta (viajes, tracking GPS, incidencias, ETA, POD, remitos, rendición, facturas, cobranza y conciliación) sin sonar a menú numerado."

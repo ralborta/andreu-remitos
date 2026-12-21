@@ -120,9 +120,9 @@
   }
 
   function filtradas() {
-    var q = fold($("sol-rem-buscar") && $("sol-rem-buscar").value);
-    var est = $("sol-rem-estado") ? $("sol-rem-estado").value : "todos";
-    var ten = $("sol-rem-tenant") ? $("sol-rem-tenant").value : "";
+    var q = fold($("emp-rem-buscar") && $("emp-rem-buscar").value);
+    var est = $("emp-rem-estado") ? $("emp-rem-estado").value : "todos";
+    var ten = $("emp-rem-tenant") ? $("emp-rem-tenant").value : "";
     return rows.filter(function (row) {
       if (est !== "todos" && grupo(row.estado) !== est) return false;
       var p = pick(row);
@@ -158,14 +158,14 @@
   }
 
   function pintar() {
-    var body = $("sol-rem-body");
+    var body = $("emp-rem-body");
     if (!body || !live) return;
     var list = filtradas();
     if (!list.some(function (r) { return r.id === selectedId; })) selectedId = list[0] ? list[0].id : null;
     var slice = showAll ? list : list.slice(0, PAGE);
     body.innerHTML = slice.map(function (row) { return rowHtml(row, row.id === selectedId); }).join("") ||
       '<tr><td colspan="9" class="py-8 text-center text-slate-400">No hay remitos con esos filtros.</td></tr>';
-    var pie = $("sol-rem-pie");
+    var pie = $("emp-rem-pie");
     if (pie) pie.innerHTML = 'Mostrando <strong class="text-slate-700 font-mono">' + slice.length + '</strong> de <strong class="text-slate-700 font-mono">' + list.length + "</strong> remitos";
     var rev = rows.filter(function (r) { return grupo(r.estado) === "revision" || r.estado === "incompleto"; }).length;
     document.querySelectorAll("span").forEach(function (s) {
@@ -188,12 +188,12 @@
       var t = new Date(r.procesado_at || r.created_at || 0);
       return r.estado === "confirmado" && t.getFullYear() === hoy.getFullYear() && t.getMonth() === hoy.getMonth() && t.getDate() === hoy.getDate();
     }).length;
-    setText("sol-rem-kpi-hoy", String(nHoy));
+    setText("emp-rem-kpi-hoy", String(nHoy));
     var confs = rows.map(confianza).filter(function (n) { return n != null; });
-    setText("sol-rem-kpi-ocr", confs.length ? (confs.reduce(function (a, b) { return a + b; }, 0) / confs.length).toFixed(1).replace(".", ",") + "%" : "—");
-    setText("sol-rem-kpi-tiempo", "—");
+    setText("emp-rem-kpi-ocr", confs.length ? (confs.reduce(function (a, b) { return a + b; }, 0) / confs.length).toFixed(1).replace(".", ",") + "%" : "—");
+    setText("emp-rem-kpi-tiempo", "—");
     var ok = rows.filter(function (r) { return r.estado === "confirmado"; }).length;
-    setText("sol-rem-kpi-legible", rows.length ? Math.round((ok / rows.length) * 1000) / 10 + "%" : "—");
+    setText("emp-rem-kpi-legible", rows.length ? Math.round((ok / rows.length) * 1000) / 10 + "%" : "—");
   }
 
   function checklist(row) {
@@ -213,32 +213,32 @@
   function inspeccion(row) {
     var p = pick(row);
     var c = confianza(row);
-    setText("sol-rem-activo", "#" + p.nro);
-    setKeepIcon("sol-rem-conf", "Estado: " + (row.estado || "—") + (c != null ? " · " + c + "%" : ""));
-    setKeepIcon("sol-rem-archivo", row.imagen_path ? String(row.imagen_path).split("/").pop() : "sin archivo");
-    setText("sol-rem-legal", p.nro);
-    setText("sol-rem-fecha", (fechaCorta(p.fecha) === "—" ? "Sin fecha" : p.fecha) + (horaDe(row, p) ? " " + horaDe(row, p) : ""));
-    setText("sol-rem-dador", p.origen);
-    setText("sol-rem-destino", p.destino);
-    setText("sol-rem-chofer", p.chofer);
+    setText("emp-rem-activo", "#" + p.nro);
+    setKeepIcon("emp-rem-conf", "Estado: " + (row.estado || "—") + (c != null ? " · " + c + "%" : ""));
+    setKeepIcon("emp-rem-archivo", row.imagen_path ? String(row.imagen_path).split("/").pop() : "sin archivo");
+    setText("emp-rem-legal", p.nro);
+    setText("emp-rem-fecha", (fechaCorta(p.fecha) === "—" ? "Sin fecha" : p.fecha) + (horaDe(row, p) ? " " + horaDe(row, p) : ""));
+    setText("emp-rem-dador", p.origen);
+    setText("emp-rem-destino", p.destino);
+    setText("emp-rem-chofer", p.chofer);
     var carga = [];
     if (p.bultos != null && p.bultos !== "") carga.push(p.bultos + " bultos");
     if (p.peso != null && p.peso !== "") carga.push(p.peso + " kg");
-    setText("sol-rem-carga", carga.join(" · ") || "—");
-    setText("sol-rem-sync", "Sync ID: " + row.id);
-    setText("sol-rem-rnum", "R_NUM: " + p.nro);
-    setText("sol-rem-doc-empresa", p.cliente);
-    setText("sol-rem-doc-chofer", p.chofer);
-    setText("sol-rem-doc-patente", p.patente);
-    setText("sol-rem-doc-origen", p.origen);
-    setText("sol-rem-doc-destino", p.destino);
-    setText("sol-rem-doc-total", p.bultos != null && p.bultos !== "" ? "TOTAL " + p.bultos : "TOTAL");
-    setText("sol-rem-doc-peso", p.peso != null && p.peso !== "" ? p.peso + " KG" : "—");
+    setText("emp-rem-carga", carga.join(" · ") || "—");
+    setText("emp-rem-sync", "Sync ID: " + row.id);
+    setText("emp-rem-rnum", "R_NUM: " + p.nro);
+    setText("emp-rem-doc-empresa", p.cliente);
+    setText("emp-rem-doc-chofer", p.chofer);
+    setText("emp-rem-doc-patente", p.patente);
+    setText("emp-rem-doc-origen", p.origen);
+    setText("emp-rem-doc-destino", p.destino);
+    setText("emp-rem-doc-total", p.bultos != null && p.bultos !== "" ? "TOTAL " + p.bultos : "TOTAL");
+    setText("emp-rem-doc-peso", p.peso != null && p.peso !== "" ? p.peso + " KG" : "—");
     checklist(row);
   }
 
   function fillTenants() {
-    var sel = $("sol-rem-tenant");
+    var sel = $("emp-rem-tenant");
     if (!sel) return;
     var current = sel.value;
     var seen = {};
@@ -257,11 +257,11 @@
 
   function filtrarMuestra() {
     if (live) return;
-    var q = fold($("sol-rem-buscar") && $("sol-rem-buscar").value);
-    var est = $("sol-rem-estado") ? $("sol-rem-estado").value : "todos";
-    var ten = fold($("sol-rem-tenant") && $("sol-rem-tenant").value);
+    var q = fold($("emp-rem-buscar") && $("emp-rem-buscar").value);
+    var est = $("emp-rem-estado") ? $("emp-rem-estado").value : "todos";
+    var ten = fold($("emp-rem-tenant") && $("emp-rem-tenant").value);
     var n = 0;
-    document.querySelectorAll("#sol-rem-body tr").forEach(function (tr) {
+    document.querySelectorAll("#emp-rem-body tr").forEach(function (tr) {
       var blob = fold(tr.textContent);
       var ok = (!q || blob.indexOf(q) >= 0) && (!ten || blob.indexOf(ten) >= 0);
       if (est === "confirmado") ok = ok && /validado|conforme/.test(blob);
@@ -270,7 +270,7 @@
       tr.classList.toggle("hidden", !ok);
       if (ok) n += 1;
     });
-    var pie = $("sol-rem-pie");
+    var pie = $("emp-rem-pie");
     if (pie) pie.innerHTML = 'Mostrando <strong class="text-slate-700 font-mono">' + n + "</strong> remitos";
   }
 
@@ -282,7 +282,7 @@
       pintar();
     }).catch(function (err) {
       live = false;
-      var out = $("sol-rem-chat-out");
+      var out = $("emp-rem-chat-out");
       if (out && err && err.status === 401) {
         out.textContent = "La mesa de muestra sigue visible. Para ver, aprobar y subir remitos reales hace falta una sesión.";
       } else if (out) {
@@ -301,7 +301,7 @@
 
   function aprobar() {
     if (!selectedId) return;
-    var out = $("sol-rem-sync");
+    var out = $("emp-rem-sync");
     api("/api/remitos/procesar", { method: "POST", body: JSON.stringify({ ids: [selectedId] }) }).then(function (res) {
       var ok = res.procesados && res.procesados.length;
       var err = res.errores && res.errores[0];
@@ -317,7 +317,7 @@
     var fd = new FormData();
     fd.append("tenant", "tsb");
     fd.append("file", file);
-    var out = $("sol-rem-chat-out");
+    var out = $("emp-rem-chat-out");
     if (out) out.textContent = "Subiendo " + file.name + "…";
     api("/api/remitos/ingest", { method: "POST", form: fd }).then(function (row) {
       if (out) out.textContent = "Remito cargado: " + (pick(row).nro || row.id);
@@ -332,7 +332,7 @@
     var tel = row && String(row.telefono_chofer || "").replace(/\D/g, "");
     var p = row ? pick(row) : null;
     if (!tel) {
-      var out = $("sol-rem-chat-out");
+      var out = $("emp-rem-chat-out");
       if (out) out.textContent = "Este remito no tiene teléfono de chofer para pedir el reenvío.";
       return;
     }
@@ -343,7 +343,7 @@
   function preguntar(text) {
     var q = String(text || "").trim();
     if (!q) return;
-    var out = $("sol-rem-chat-out");
+    var out = $("emp-rem-chat-out");
     if (out) out.textContent = "Consultando…";
     api("/api/agents/chat", {
       method: "POST",
@@ -390,7 +390,7 @@
     if (label.indexOf("aprobar y sincronizar") >= 0) { e.preventDefault(); aprobar(); return; }
     if (label.indexOf("pedir reenvio") >= 0) { e.preventDefault(); pedirReenvio(); return; }
     if (label.indexOf("subir") >= 0) { e.preventDefault(); ensureFile().click(); return; }
-    if (label.indexOf("sincronizar tms") >= 0 || btn.id === "sol-rem-sync-tms" || btn.getAttribute("title") === "Actualizar datos") {
+    if (label.indexOf("sincronizar tms") >= 0 || btn.id === "emp-rem-sync-tms" || btn.getAttribute("title") === "Actualizar datos") {
       e.preventDefault();
       runFakeTmsOcrSync(btn);
       return;
@@ -398,14 +398,14 @@
     if (label.indexOf("ver registro historico") >= 0) { e.preventDefault(); showAll = !showAll; pintar(); return; }
     if (label.indexOf("resumen del agente") >= 0) {
       e.preventDefault();
-      if ($("sol-rem-estado")) $("sol-rem-estado").value = "todos";
+      if ($("emp-rem-estado")) $("emp-rem-estado").value = "todos";
       window.scrollTo({ top: 0, behavior: "smooth" });
       pintar();
       return;
     }
     if (label.indexOf("remitos en gestion") >= 0) {
       e.preventDefault();
-      if ($("sol-rem-estado")) $("sol-rem-estado").value = "revision";
+      if ($("emp-rem-estado")) $("emp-rem-estado").value = "revision";
       var table = document.getElementById("remitos-operational-table");
       if (table) table.scrollIntoView({ behavior: "smooth", block: "start" });
       pintar();
@@ -422,7 +422,7 @@
       if (caja) { preguntar(caja.value); caja.value = ""; }
       return;
     }
-    if (chip && label && chip.className.indexOf("sol-chat-chip") >= 0) {
+    if (chip && label && chip.className.indexOf("emp-chat-chip") >= 0) {
       preguntar(btn.textContent);
       return;
     }
@@ -432,21 +432,21 @@
     }
   }, true);
 
-  var body = $("sol-rem-body");
+  var body = $("emp-rem-body");
   if (body) body.addEventListener("click", function (e) {
     if (e.target.closest("button")) return;
     var tr = e.target.closest("tr");
     if (tr && tr.getAttribute("data-id")) seleccionar(tr.getAttribute("data-id"), false);
   });
-  var buscar = $("sol-rem-buscar");
+  var buscar = $("emp-rem-buscar");
   var qParam = "";
   try { qParam = new URLSearchParams(window.top.location.search).get("q") || ""; } catch (e) {}
   if (!qParam) qParam = new URLSearchParams(location.search).get("q") || "";
   if (qParam && buscar) buscar.value = qParam;
   if (buscar) buscar.addEventListener("input", function () { if (live) pintar(); else filtrarMuestra(); });
-  var estado = $("sol-rem-estado");
+  var estado = $("emp-rem-estado");
   if (estado) estado.addEventListener("change", function () { showAll = false; if (live) pintar(); else filtrarMuestra(); });
-  var tenant = $("sol-rem-tenant");
+  var tenant = $("emp-rem-tenant");
   if (tenant) tenant.addEventListener("change", function () { showAll = false; if (live) pintar(); else filtrarMuestra(); });
 
   var syncBusy = false;
@@ -455,7 +455,7 @@
   function ensureSyncOverlay() {
     if (syncOverlay) return syncOverlay;
     syncOverlay = document.createElement("div");
-    syncOverlay.id = "sol-rem-sync-overlay";
+    syncOverlay.id = "emp-rem-sync-overlay";
     syncOverlay.className = "hidden fixed inset-0 z-[10050] flex items-center justify-center p-4";
     syncOverlay.innerHTML =
       '<div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]"></div>' +
@@ -463,16 +463,16 @@
       '<div class="px-6 pt-6 pb-5 text-center">' +
       '<div class="mx-auto mb-4 relative w-16 h-16">' +
       '<div class="absolute inset-0 rounded-full border-[3px] border-slate-100"></div>' +
-      '<div id="sol-rem-sync-spinner" class="absolute inset-0 rounded-full border-[3px] border-transparent border-t-indigo-600 border-r-indigo-400 animate-spin"></div>' +
+      '<div id="emp-rem-sync-spinner" class="absolute inset-0 rounded-full border-[3px] border-transparent border-t-indigo-600 border-r-indigo-400 animate-spin"></div>' +
       '<div class="absolute inset-0 flex items-center justify-center">' +
       '<svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>' +
       "</div></div>" +
-      '<p class="text-sm font-extrabold text-slate-900" id="sol-rem-sync-title">Sincronizando TMS / OCR</p>' +
-      '<p class="text-xs text-slate-500 mt-1 font-medium" id="sol-rem-sync-step">Conectando con el TMS…</p>' +
+      '<p class="text-sm font-extrabold text-slate-900" id="emp-rem-sync-title">Sincronizando TMS / OCR</p>' +
+      '<p class="text-xs text-slate-500 mt-1 font-medium" id="emp-rem-sync-step">Conectando con el TMS…</p>' +
       '<div class="mt-4 h-1.5 rounded-full bg-slate-100 overflow-hidden">' +
-      '<div id="sol-rem-sync-bar" class="h-full w-0 bg-indigo-600 rounded-full transition-all duration-500"></div>' +
+      '<div id="emp-rem-sync-bar" class="h-full w-0 bg-indigo-600 rounded-full transition-all duration-500"></div>' +
       "</div>" +
-      '<p class="mt-3 text-[10px] text-slate-400 font-medium tabular-nums" id="sol-rem-sync-pct">0%</p>' +
+      '<p class="mt-3 text-[10px] text-slate-400 font-medium tabular-nums" id="emp-rem-sync-pct">0%</p>' +
       "</div></div>";
     document.body.appendChild(syncOverlay);
     return syncOverlay;
@@ -481,9 +481,9 @@
   function runFakeTmsOcrSync(fromBtn) {
     if (syncBusy) return;
     syncBusy = true;
-    var btn = document.getElementById("sol-rem-sync-tms") || fromBtn;
-    var icon = document.getElementById("sol-rem-sync-icon") || (btn && btn.querySelector("i, svg"));
-    var label = document.getElementById("sol-rem-sync-label") || (btn && btn.querySelector("span"));
+    var btn = document.getElementById("emp-rem-sync-tms") || fromBtn;
+    var icon = document.getElementById("emp-rem-sync-icon") || (btn && btn.querySelector("i, svg"));
+    var label = document.getElementById("emp-rem-sync-label") || (btn && btn.querySelector("span"));
     if (btn) btn.disabled = true;
     if (icon) icon.classList.add("animate-spin");
     if (label) label.textContent = "Sincronizando…";
@@ -492,11 +492,11 @@
     overlay.classList.remove("hidden");
     document.body.style.overflow = "hidden";
 
-    var title = document.getElementById("sol-rem-sync-title");
-    var step = document.getElementById("sol-rem-sync-step");
-    var bar = document.getElementById("sol-rem-sync-bar");
-    var pct = document.getElementById("sol-rem-sync-pct");
-    var spinner = document.getElementById("sol-rem-sync-spinner");
+    var title = document.getElementById("emp-rem-sync-title");
+    var step = document.getElementById("emp-rem-sync-step");
+    var bar = document.getElementById("emp-rem-sync-bar");
+    var pct = document.getElementById("emp-rem-sync-pct");
+    var spinner = document.getElementById("emp-rem-sync-spinner");
     if (title) title.textContent = "Sincronizando TMS / OCR";
     if (spinner) spinner.classList.add("animate-spin");
     if (bar) bar.style.width = "0%";
@@ -538,7 +538,7 @@
     }, 4300);
   }
 
-  var syncBtnDirect = document.getElementById("sol-rem-sync-tms");
+  var syncBtnDirect = document.getElementById("emp-rem-sync-tms");
   if (syncBtnDirect) {
     syncBtnDirect.addEventListener(
       "click",

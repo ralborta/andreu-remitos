@@ -1,5 +1,5 @@
 /**
- * SOL Tracking Express — persistencia JSON.
+ * Empliados Tracking Express — persistencia JSON.
  * Archivos bajo DATA_DIR/tracking/
  */
 import fs from "node:fs";

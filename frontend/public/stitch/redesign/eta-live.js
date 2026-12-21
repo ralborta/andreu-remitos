@@ -65,44 +65,44 @@
     if (!isFinite(d.getTime())) return "";
     return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }
-  function nota(texto) { setText("sol-eta-aviso", texto); }
+  function nota(texto) { setText("emp-eta-aviso", texto); }
 
   function telemetriaVacia() {
-    setText("sol-eta-vel", "—");
-    setText("sol-eta-vel-sub", "sin telemetría");
-    setText("sol-eta-trafico", "—");
-    setText("sol-eta-trafico-min", "—");
-    setText("sol-eta-trafico-sub", "sin reporte de tráfico");
-    setText("sol-eta-clima", "—");
-    setText("sol-eta-clima-sub", "sin clima");
-    setText("sol-eta-bat", "—");
-    setText("sol-eta-gps", "sin dato");
-    setText("sol-eta-ping", "sin ping");
-    setText("sol-eta-corredor", "sin corredor");
-    setText("sol-eta-origen", "—");
-    setText("sol-eta-punto", "—");
-    setText("sol-eta-llegada", "—");
-    setText("sol-eta-partida", "—");
-    setText("sol-eta-recorrido", "sin recorrido");
-    setText("sol-eta-resta", "—");
-    var barra = $("sol-eta-barra");
+    setText("emp-eta-vel", "—");
+    setText("emp-eta-vel-sub", "sin telemetría");
+    setText("emp-eta-trafico", "—");
+    setText("emp-eta-trafico-min", "—");
+    setText("emp-eta-trafico-sub", "sin reporte de tráfico");
+    setText("emp-eta-clima", "—");
+    setText("emp-eta-clima-sub", "sin clima");
+    setText("emp-eta-bat", "—");
+    setText("emp-eta-gps", "sin dato");
+    setText("emp-eta-ping", "sin ping");
+    setText("emp-eta-corredor", "sin corredor");
+    setText("emp-eta-origen", "—");
+    setText("emp-eta-punto", "—");
+    setText("emp-eta-llegada", "—");
+    setText("emp-eta-partida", "—");
+    setText("emp-eta-recorrido", "sin recorrido");
+    setText("emp-eta-resta", "—");
+    var barra = $("emp-eta-barra");
     if (barra) barra.style.width = "0%";
   }
 
   function dash() {
-    setText("sol-eta-kpi-prom", "—");
-    setText("sol-eta-kpi-prom-hint", "sin medición");
-    setText("sol-eta-kpi-prom-sub", "sin precisión medida");
-    setText("sol-eta-kpi-demora", "—");
-    setText("sol-eta-kpi-demora-badge", "sin desglose");
-    setText("sol-eta-kpi-demora-sub", "—");
-    setText("sol-eta-kpi-demora-sub2", "—");
-    setText("sol-eta-kpi-hoy", "—");
-    setText("sol-eta-kpi-hoy-hint", "sin dato");
-    setText("sol-eta-kpi-hoy-sub", "sin % de entrega");
-    setText("sol-eta-kpi-sla", "—");
-    setText("sol-eta-kpi-sla-hint", "sin medición");
-    setText("sol-eta-kpi-sla-sub", "sin tolerancia medida");
+    setText("emp-eta-kpi-prom", "—");
+    setText("emp-eta-kpi-prom-hint", "sin medición");
+    setText("emp-eta-kpi-prom-sub", "sin precisión medida");
+    setText("emp-eta-kpi-demora", "—");
+    setText("emp-eta-kpi-demora-badge", "sin desglose");
+    setText("emp-eta-kpi-demora-sub", "—");
+    setText("emp-eta-kpi-demora-sub2", "—");
+    setText("emp-eta-kpi-hoy", "—");
+    setText("emp-eta-kpi-hoy-hint", "sin dato");
+    setText("emp-eta-kpi-hoy-sub", "sin % de entrega");
+    setText("emp-eta-kpi-sla", "—");
+    setText("emp-eta-kpi-sla-hint", "sin medición");
+    setText("emp-eta-kpi-sla-sub", "sin tolerancia medida");
     telemetriaVacia();
   }
 
@@ -114,7 +114,7 @@
     if (filtro === "demora") return esDemora(g);
     if (filtro === "tiempo") return enTiempo(g);
     if (filtro === "reprogramado") return false;
-    var q = fold(($("sol-eta-buscar") || {}).value);
+    var q = fold(($("emp-eta-buscar") || {}).value);
     if (!q) return true;
     return fold([g.viaje, g.cliente, g.chofer, g.destino, g.estadoLabel, g.causa, g.codigoIncidencia, g.telefonoCliente].join(" ")).indexOf(q) >= 0;
   }
@@ -123,7 +123,7 @@
       if (filtro === "demora" && !esDemora(g)) return false;
       if (filtro === "tiempo" && !enTiempo(g)) return false;
       if (filtro === "reprogramado") return false;
-      var q = fold(($("sol-eta-buscar") || {}).value);
+      var q = fold(($("emp-eta-buscar") || {}).value);
       if (!q) return true;
       return fold([g.viaje, g.cliente, g.chofer, g.destino, g.estadoLabel, g.causa, g.codigoIncidencia, g.telefonoCliente].join(" ")).indexOf(q) >= 0;
     });
@@ -135,19 +135,19 @@
     var esperando = resumen ? resumen.esperandoChofer : rows.filter(function (g) { return g.estado === "esperando_eta_chofer"; }).length;
     var hoy = resumen ? resumen.notificacionesHoy : "—";
     var demHoy = resumen ? resumen.demorasNotificadasHoy : "—";
-    setText("sol-eta-kpi-prom", "—");
-    setText("sol-eta-kpi-prom-hint", "sin medición");
-    setText("sol-eta-kpi-prom-sub", "sin precisión medida");
-    setText("sol-eta-kpi-demora", String(demoras));
-    setText("sol-eta-kpi-demora-badge", "sin desglose >45m");
-    setText("sol-eta-kpi-demora-sub", enCola + " en cola");
-    setText("sol-eta-kpi-demora-sub2", esperando + " esperando chofer");
-    setText("sol-eta-kpi-hoy", String(hoy));
-    setText("sol-eta-kpi-hoy-hint", demHoy + " demoras");
-    setText("sol-eta-kpi-hoy-sub", "sin % de entrega");
-    setText("sol-eta-kpi-sla", "—");
-    setText("sol-eta-kpi-sla-hint", "sin medición");
-    setText("sol-eta-kpi-sla-sub", "sin tolerancia medida");
+    setText("emp-eta-kpi-prom", "—");
+    setText("emp-eta-kpi-prom-hint", "sin medición");
+    setText("emp-eta-kpi-prom-sub", "sin precisión medida");
+    setText("emp-eta-kpi-demora", String(demoras));
+    setText("emp-eta-kpi-demora-badge", "sin desglose >45m");
+    setText("emp-eta-kpi-demora-sub", enCola + " en cola");
+    setText("emp-eta-kpi-demora-sub2", esperando + " esperando chofer");
+    setText("emp-eta-kpi-hoy", String(hoy));
+    setText("emp-eta-kpi-hoy-hint", demHoy + " demoras");
+    setText("emp-eta-kpi-hoy-sub", "sin % de entrega");
+    setText("emp-eta-kpi-sla", "—");
+    setText("emp-eta-kpi-sla-hint", "sin medición");
+    setText("emp-eta-kpi-sla-sub", "sin tolerancia medida");
   }
 
   function pintarFiltros() {
@@ -167,7 +167,7 @@
   }
 
   function pintarSelect() {
-    var sel = $("sol-eta-viaje");
+    var sel = $("emp-eta-viaje");
     if (!sel) return;
     if (!rows.length) {
       sel.innerHTML = "<option value=\"\">Sin casos en la cola</option>";
@@ -185,31 +185,31 @@
     selectedId = g.id;
     pintarSelect();
     var aviso = avisos[g.refId];
-    setText("sol-eta-alerta", esDemora(g) ? (g.causa || g.estadoLabel || "Demora") : (g.estadoLabel || "En cola"));
-    setText("sol-eta-alerta-sub", (g.destino || "Sin destino") + (g.cliente ? " · " + g.cliente : ""));
-    setText("sol-eta-pactado", "—");
-    setText("sol-eta-ventana", "Sin ventana pactada");
-    setText("sol-eta-nuevo", g.etaTexto || "Sin ETA");
-    setText("sol-eta-delta", g.etaMinutos != null ? g.etaMinutos + " min" : "—");
-    setText("sol-eta-chofer", "Chofer: " + (g.chofer || "—") + (g.telefonoChofer ? " · " + g.telefonoChofer : ""));
-    var preview = $("sol-eta-preview");
+    setText("emp-eta-alerta", esDemora(g) ? (g.causa || g.estadoLabel || "Demora") : (g.estadoLabel || "En cola"));
+    setText("emp-eta-alerta-sub", (g.destino || "Sin destino") + (g.cliente ? " · " + g.cliente : ""));
+    setText("emp-eta-pactado", "—");
+    setText("emp-eta-ventana", "Sin ventana pactada");
+    setText("emp-eta-nuevo", g.etaTexto || "Sin ETA");
+    setText("emp-eta-delta", g.etaMinutos != null ? g.etaMinutos + " min" : "—");
+    setText("emp-eta-chofer", "Chofer: " + (g.chofer || "—") + (g.telefonoChofer ? " · " + g.telefonoChofer : ""));
+    var preview = $("emp-eta-preview");
     if (preview) {
       preview.innerHTML = "Hola <strong class=\"font-semibold\">" + esc(g.cliente || "cliente") + "</strong>, el viaje <strong class=\"font-semibold\">" + esc(g.viaje && g.viaje !== "—" ? g.viaje : "sin viaje") + "</strong> con " + esc(g.chofer || "el chofer") + " tiene ETA <strong>" + esc(g.etaTexto || "sin estimado") + "</strong> hacia " + esc(g.destino || "el destino") + ".";
     }
-    setText("sol-eta-preview-hora", "—");
-    setText("sol-eta-corredor", esDemora(g) ? "Demora" : "Destino");
-    setText("sol-eta-origen", "—");
-    setText("sol-eta-punto", g.destino || "—");
-    setText("sol-eta-llegada", g.cliente || "—");
+    setText("emp-eta-preview-hora", "—");
+    setText("emp-eta-corredor", esDemora(g) ? "Demora" : "Destino");
+    setText("emp-eta-origen", "—");
+    setText("emp-eta-punto", g.destino || "—");
+    setText("emp-eta-llegada", g.cliente || "—");
     telemetriaVacia();
-    setText("sol-eta-punto", g.destino || "—");
-    setText("sol-eta-llegada", g.cliente || "—");
+    setText("emp-eta-punto", g.destino || "—");
+    setText("emp-eta-llegada", g.cliente || "—");
     if (aviso) {
       nota("Avisado " + (hora(aviso.created_at) || ""));
-      setText("sol-eta-aviso-sub", aviso.mensaje || aviso.eta_texto || "Aviso registrado. Sin texto de confirmación del cliente.");
+      setText("emp-eta-aviso-sub", aviso.mensaje || aviso.eta_texto || "Aviso registrado. Sin texto de confirmación del cliente.");
     } else {
       nota(g.notificado ? "Hay ETA cargado. El aviso al cliente todavía no figura en el historial." : "Todavía no se envió un aviso.");
-      setText("sol-eta-aviso-sub", g.puedeNotificar ? "El WhatsApp sale con el botón verde, después de confirmar." : "Falta teléfono del cliente o el ETA del chofer.");
+      setText("emp-eta-aviso-sub", g.puedeNotificar ? "El WhatsApp sale con el botón verde, después de confirmar." : "Falta teléfono del cliente o el ETA del chofer.");
     }
   }
 
@@ -238,9 +238,9 @@
   }
 
   function vacio(texto) {
-    var body = $("sol-eta-body");
+    var body = $("emp-eta-body");
     if (body) body.innerHTML = "<tr><td colspan=\"7\" class=\"py-8 px-4 text-center text-sm text-outline\">" + esc(texto) + "</td></tr>";
-    setText("sol-eta-pie", texto);
+    setText("emp-eta-pie", texto);
   }
 
   function pintarTabla() {
@@ -249,13 +249,13 @@
     if (page >= pages) page = pages - 1;
     if (page < 0) page = 0;
     var slice = list.slice(page * PAGE, page * PAGE + PAGE);
-    var body = $("sol-eta-body");
+    var body = $("emp-eta-body");
     if (!slice.length) vacio(rows.length ? "No hay casos con este filtro." : "No hay casos en la cola.");
     else if (body) {
       body.innerHTML = slice.map(fila).join("");
-      setText("sol-eta-pie", "Mostrando " + (page * PAGE + 1) + "–" + (page * PAGE + slice.length) + " de " + list.length);
+      setText("emp-eta-pie", "Mostrando " + (page * PAGE + 1) + "–" + (page * PAGE + slice.length) + " de " + list.length);
     }
-    var footer = $("sol-eta-pie") && $("sol-eta-pie").parentElement;
+    var footer = $("emp-eta-pie") && $("emp-eta-pie").parentElement;
     if (!footer) return;
     var buttons = footer.querySelectorAll("button");
     var nums = [];
@@ -279,9 +279,9 @@
     rows = [];
     dash();
     vacio(SESION);
-    if (!conv) setText("sol-eta-chat", SESION);
+    if (!conv) setText("emp-eta-chat", SESION);
     nota(SESION);
-    setText("sol-eta-aviso-sub", SESION);
+    setText("emp-eta-aviso-sub", SESION);
   }
 
   function load() {
@@ -324,7 +324,7 @@
     if (!g || busy) return;
     if (!g.puedeNotificar) {
       nota("No se puede avisar: falta el teléfono del cliente o el ETA.");
-      setText("sol-eta-aviso-sub", g.telefonoCliente ? "Pedile el estimado al chofer antes de avisar." : "Este caso no tiene teléfono de cliente.");
+      setText("emp-eta-aviso-sub", g.telefonoCliente ? "Pedile el estimado al chofer antes de avisar." : "Este caso no tiene teléfono de cliente.");
       return;
     }
     var ok = window.confirm((esDemora(g) ? "Avisar demora" : "Enviar ETA") + " por WhatsApp a " + (g.cliente || "el cliente") + "\n" + (g.telefonoCliente || "sin teléfono") + "\n" + (g.destino || "") + "\nETA: " + (g.etaTexto || "sin estimado") + "\n\nSale solo al cliente. No copia al depósito.");
@@ -339,41 +339,41 @@
       : api("/api/eta/destino/" + encodeURIComponent(g.refId) + "/notificar", { method: "POST", body: JSON.stringify({ demora: false, etaTexto: g.etaTexto || undefined }) });
     req.then(function (res) {
       nota(res.mensaje || "Aviso enviado.");
-      setText("sol-eta-aviso-sub", res.telefono ? "Enviado a " + res.telefono + "." : "El aviso salió.");
+      setText("emp-eta-aviso-sub", res.telefono ? "Enviado a " + res.telefono + "." : "El aviso salió.");
       return load();
     }).catch(function (err) {
       nota("No se envió el WhatsApp.");
-      setText("sol-eta-aviso-sub", err.status === 401 ? SESION : (err.message || "Falló el envío."));
+      setText("emp-eta-aviso-sub", err.status === 401 ? SESION : (err.message || "Falló el envío."));
     }).then(function () { busy = false; });
   }
 
   function preguntar(q) {
     q = String(q || "").trim();
     if (!q) return;
-    setText("sol-eta-chat", "Consultando…");
+    setText("emp-eta-chat", "Consultando…");
     api("/api/agents/chat", {
       method: "POST",
       body: JSON.stringify({ agentId: "eta", message: q, conversationId: conv || undefined }),
     }).then(function (res) {
       conv = res.conversationId || conv;
-      setText("sol-eta-chat", (res.message && res.message.text) || "Sin respuesta.");
+      setText("emp-eta-chat", (res.message && res.message.text) || "Sin respuesta.");
     }).catch(function (err) {
-      setText("sol-eta-chat", err.status === 401 ? SESION : (err.message || "No pude consultar."));
+      setText("emp-eta-chat", err.status === 401 ? SESION : (err.message || "No pude consultar."));
     });
   }
 
   dash();
-  setText("sol-eta-alerta", "Sin caso seleccionado");
-  setText("sol-eta-alerta-sub", "La cola real reemplaza el ejemplo.");
-  setText("sol-eta-pactado", "—");
-  setText("sol-eta-ventana", "Sin ventana pactada");
-  setText("sol-eta-nuevo", "—");
-  setText("sol-eta-delta", "—");
-  setText("sol-eta-chofer", "—");
-  setText("sol-eta-preview", "Elegí un caso. El WhatsApp se envía con el botón verde.");
-  setText("sol-eta-preview-hora", "—");
+  setText("emp-eta-alerta", "Sin caso seleccionado");
+  setText("emp-eta-alerta-sub", "La cola real reemplaza el ejemplo.");
+  setText("emp-eta-pactado", "—");
+  setText("emp-eta-ventana", "Sin ventana pactada");
+  setText("emp-eta-nuevo", "—");
+  setText("emp-eta-delta", "—");
+  setText("emp-eta-chofer", "—");
+  setText("emp-eta-preview", "Elegí un caso. El WhatsApp se envía con el botón verde.");
+  setText("emp-eta-preview-hora", "—");
   nota("Todavía no se envió un aviso.");
-  setText("sol-eta-aviso-sub", "Sin confirmación del cliente en el sistema.");
+  setText("emp-eta-aviso-sub", "Sin confirmación del cliente en el sistema.");
   vacio("Cargando la cola…");
   load();
   setInterval(function () { if (!busy) load(); }, 12000);
@@ -383,28 +383,28 @@
     if (!t || !t.closest) return;
     var pill = t.closest("[data-filtro]");
     var act = t.closest("[data-act]");
-    var row = t.closest("#sol-eta-body tr[data-id]");
+    var row = t.closest("#emp-eta-body tr[data-id]");
     var pageBtn = t.closest("[data-page]");
     var textoBtn = t.closest("button");
     var texto = textoBtn ? labelOf(textoBtn) : "";
     var chipBtn = t.closest("button");
-    var chatChip = chipBtn && $("sol-eta-chat") && chipBtn.closest(".rounded-xl") === $("sol-eta-chat").closest(".rounded-xl") && (String(chipBtn.className).indexOf("sol-chat-chip") >= 0 || String(chipBtn.className).indexOf("rounded-full") >= 0);
-    var consultar = $("sol-eta-pregunta") && textoBtn && textoBtn.parentElement === $("sol-eta-pregunta").parentElement;
-    var handled = pill || act || row || pageBtn || chatChip || consultar || t.closest("#sol-eta-enviar") || t.closest("#sol-eta-reprogramar");
+    var chatChip = chipBtn && $("emp-eta-chat") && chipBtn.closest(".rounded-xl") === $("emp-eta-chat").closest(".rounded-xl") && (String(chipBtn.className).indexOf("emp-chat-chip") >= 0 || String(chipBtn.className).indexOf("rounded-full") >= 0);
+    var consultar = $("emp-eta-pregunta") && textoBtn && textoBtn.parentElement === $("emp-eta-pregunta").parentElement;
+    var handled = pill || act || row || pageBtn || chatChip || consultar || t.closest("#emp-eta-enviar") || t.closest("#emp-eta-reprogramar");
     if (texto.indexOf("sincronizar") >= 0 || texto.indexOf("disparar aviso") >= 0 || texto === "anterior" || texto.indexOf("siguiente") >= 0) handled = textoBtn;
     if (!handled) return;
     ev.preventDefault();
     ev.stopPropagation();
 
-    if (t.closest("#sol-eta-enviar") || (act && act.getAttribute("data-act") === "avisar")) {
+    if (t.closest("#emp-eta-enviar") || (act && act.getAttribute("data-act") === "avisar")) {
       var id = act && row ? row.getAttribute("data-id") : selectedId;
       if (id && byId[id]) ver(byId[id]);
       enviar(byId[id]);
       return;
     }
-    if (t.closest("#sol-eta-reprogramar") || (act && act.getAttribute("data-act") === "ventana")) {
+    if (t.closest("#emp-eta-reprogramar") || (act && act.getAttribute("data-act") === "ventana")) {
       nota("No se reprograma la ventana en esta pantalla.");
-      setText("sol-eta-aviso-sub", "El ETA lo informa el chofer. Acá solo se avisa al cliente.");
+      setText("emp-eta-aviso-sub", "El ETA lo informa el chofer. Acá solo se avisa al cliente.");
       return;
     }
     if (act && act.getAttribute("data-act") === "mapa") {
@@ -417,7 +417,7 @@
       return;
     }
     if (texto.indexOf("disparar aviso") >= 0) {
-      var btn = $("sol-eta-enviar");
+      var btn = $("emp-eta-enviar");
       if (btn && btn.scrollIntoView) btn.scrollIntoView({ behavior: "smooth", block: "center" });
       nota("Elegí el caso y confirmá con el botón verde. Todavía no se envió nada.");
       return;
@@ -438,19 +438,19 @@
     if (texto === "anterior") { page = Math.max(0, page - 1); pintarTabla(); return; }
     if (texto.indexOf("siguiente") >= 0) { page += 1; pintarTabla(); return; }
     if (chatChip || consultar) {
-      var q = consultar ? ($("sol-eta-pregunta").value || "") : labelOf(chipBtn);
-      if (consultar) $("sol-eta-pregunta").value = "";
+      var q = consultar ? ($("emp-eta-pregunta").value || "") : labelOf(chipBtn);
+      if (consultar) $("emp-eta-pregunta").value = "";
       preguntar(q);
     }
   }, true);
 
-  var buscar = $("sol-eta-buscar");
+  var buscar = $("emp-eta-buscar");
   if (buscar) buscar.addEventListener("input", function () { page = 0; pintarTabla(); });
-  var sel = $("sol-eta-viaje");
+  var sel = $("emp-eta-viaje");
   if (sel) sel.addEventListener("change", function () {
     if (byId[sel.value]) { ver(byId[sel.value]); pintarTabla(); }
   });
-  var pregunta = $("sol-eta-pregunta");
+  var pregunta = $("emp-eta-pregunta");
   if (pregunta) pregunta.addEventListener("keydown", function (ev) {
     if (ev.key !== "Enter") return;
     ev.preventDefault();

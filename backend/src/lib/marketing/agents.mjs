@@ -677,7 +677,7 @@ export function buildResultsBrief(input) {
     .join(" · ");
 
   const diagnosis = [
-    `Hay ${viajes.total ?? 0} viajes en SOL: ${viajes.enCurso ?? 0} en curso, ${viajes.solicitados ?? 0} solicitados y ${viajes.cancelados ?? 0} cancelados.`,
+    `Hay ${viajes.total ?? 0} viajes en Empliados: ${viajes.enCurso ?? 0} en curso, ${viajes.solicitados ?? 0} solicitados y ${viajes.cancelados ?? 0} cancelados.`,
     `Remitos: ${remitos.total ?? 0} cargados, ${remitos.confirmados ?? 0} confirmados y ${remitos.pendientes ?? 0} pendientes de revisión.`,
     `Reclamos abiertos: ${reclamos.abiertos ?? 0} de ${reclamos.total ?? 0}. Incidencias abiertas: ${incidencias.abiertas ?? 0} de ${incidencias.total ?? 0}.`,
     `ETA: ${eta.enCola ?? 0} en cola, ${eta.conEta ?? 0} con estimado y ${eta.demorasAbiertas ?? 0} demoras abiertas.`,

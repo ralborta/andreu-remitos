@@ -1,4 +1,4 @@
-# Regression Checklist - SOL (sol-borrador)
+# Regression Checklist - Empliados (sol-borrador)
 
 **Use before merging ANY phase to ensure no regressions.**
 

@@ -69,7 +69,7 @@
   }
   function abierto(g) { return !!(g && ABIERTOS[g.estado]); }
   function pasaCrit(g) {
-    var sel = $("sol-rec-crit-filtro");
+    var sel = $("emp-rec-crit-filtro");
     var i = sel ? sel.selectedIndex : 0;
     if (!i) return true;
     var c = fold(g.criticidad || g.criticidadLabel);
@@ -81,79 +81,79 @@
     if (filtro === "abiertos" && !abierto(g)) return false;
     if (filtro !== "abiertos" && filtro !== "todos" && g.estado !== filtro) return false;
     if (!pasaCrit(g)) return false;
-    var q = fold(($("sol-rec-buscar") || {}).value);
+    var q = fold(($("emp-rec-buscar") || {}).value);
     if (!q) return true;
     return fold([g.codigo, g.cliente, g.viaje, g.motivoLabel, g.resumen, g.detalle, g.telefono, g.remito, g.pedido, g.estadoLabel, g.criticidadLabel].join(" ")).indexOf(q) >= 0;
   }
 
   function dash() {
-    setText("sol-rec-kpi-abiertos", "—");
-    setText("sol-rec-kpi-abiertos-sub", "sin cola");
-    setText("sol-rec-kpi-sla", "—");
-    setText("sol-rec-kpi-sla-hint", "sin medición");
-    var bar = $("sol-rec-kpi-sla-bar");
+    setText("emp-rec-kpi-abiertos", "—");
+    setText("emp-rec-kpi-abiertos-sub", "sin cola");
+    setText("emp-rec-kpi-sla", "—");
+    setText("emp-rec-kpi-sla-hint", "sin medición");
+    var bar = $("emp-rec-kpi-sla-bar");
     if (bar) bar.style.width = "0%";
-    setText("sol-rec-kpi-tiempo", "—");
-    setText("sol-rec-kpi-tiempo-hint", "sin medición");
-    setText("sol-rec-kpi-tiempo-sub", "sin tiempo medido");
-    setText("sol-rec-kpi-ia", "—");
-    setText("sol-rec-kpi-ia-hint", "sin medición");
-    setText("sol-rec-kpi-ia-sub", "sin porcentaje de diálogo");
+    setText("emp-rec-kpi-tiempo", "—");
+    setText("emp-rec-kpi-tiempo-hint", "sin medición");
+    setText("emp-rec-kpi-tiempo-sub", "sin tiempo medido");
+    setText("emp-rec-kpi-ia", "—");
+    setText("emp-rec-kpi-ia-hint", "sin medición");
+    setText("emp-rec-kpi-ia-sub", "sin porcentaje de diálogo");
     document.querySelectorAll("[data-filtro]").forEach(function (btn) {
       var badge = btn.querySelector("span");
       if (badge) badge.textContent = "—";
     });
-    setText("sol-rec-conteo", "—");
-    setText("sol-rec-clientes", "Sin clientes en la cola.");
-    setText("sol-rec-sla-nota", "Sin minutos de SLA medidos.");
-    setText("sol-rec-fecha", "Cola completa");
+    setText("emp-rec-conteo", "—");
+    setText("emp-rec-clientes", "Sin clientes en la cola.");
+    setText("emp-rec-sla-nota", "Sin minutos de SLA medidos.");
+    setText("emp-rec-fecha", "Cola completa");
   }
   function fichaVacia(texto) {
-    setText("sol-rec-codigo", "Sin reclamo");
-    setText("sol-rec-estado", "—");
-    setText("sol-rec-cliente", "Sin cliente");
-    setText("sol-rec-canal", "—");
-    setText("sol-rec-motivo", texto || "Elegí un reclamo de la cola.");
-    setText("sol-rec-viaje", "Sin viaje");
-    setText("sol-rec-crit", "—");
-    setText("sol-rec-sla", "—");
-    setText("sol-rec-sla-sub", "sin minutos medidos");
-    setText("sol-rec-impacto", "—");
-    setText("sol-rec-impacto-sub", "sin monto");
-    setText("sol-rec-pop", "Sin cotejo de POP/POD en este reclamo.");
-    setText("sol-rec-eta", "Sin ETA asociado.");
-    setText("sol-rec-inc", "Sin incidencia vinculada.");
-    setText("sol-rec-conclusion", texto || "Sin conclusión cargada.");
-    setText("sol-rec-linea", "Sin operador asignado.");
-    var hilo = $("sol-rec-hilo");
+    setText("emp-rec-codigo", "Sin reclamo");
+    setText("emp-rec-estado", "—");
+    setText("emp-rec-cliente", "Sin cliente");
+    setText("emp-rec-canal", "—");
+    setText("emp-rec-motivo", texto || "Elegí un reclamo de la cola.");
+    setText("emp-rec-viaje", "Sin viaje");
+    setText("emp-rec-crit", "—");
+    setText("emp-rec-sla", "—");
+    setText("emp-rec-sla-sub", "sin minutos medidos");
+    setText("emp-rec-impacto", "—");
+    setText("emp-rec-impacto-sub", "sin monto");
+    setText("emp-rec-pop", "Sin cotejo de POP/POD en este reclamo.");
+    setText("emp-rec-eta", "Sin ETA asociado.");
+    setText("emp-rec-inc", "Sin incidencia vinculada.");
+    setText("emp-rec-conclusion", texto || "Sin conclusión cargada.");
+    setText("emp-rec-linea", "Sin operador asignado.");
+    var hilo = $("emp-rec-hilo");
     if (hilo) hilo.innerHTML = '<p class="font-body-sm text-body-sm text-on-surface-variant">' + esc(texto || "Sin diálogo.") + "</p>";
   }
   function vacio(texto) {
-    var body = $("sol-rec-body");
+    var body = $("emp-rec-body");
     if (!body) return;
     body.innerHTML = '<tr><td class="py-6 px-4 text-on-surface-variant" colspan="9">' + esc(texto) + "</td></tr>";
-    setText("sol-rec-pagina", "Mostrando 0 de 0");
-    setText("sol-rec-activos", "0");
+    setText("emp-rec-pagina", "Mostrando 0 de 0");
+    setText("emp-rec-activos", "0");
   }
 
   function pintarKpis() {
     var r = resumen || {};
-    setText("sol-rec-kpi-abiertos", r.abiertos != null ? String(r.abiertos) : "—");
-    setText("sol-rec-kpi-abiertos-sub", (r.nuevo || 0) + " nuevos · " + (r.en_proceso || 0) + " en proceso");
-    setText("sol-rec-kpi-sla", "—");
-    setText("sol-rec-kpi-sla-hint", "sin medición");
-    var bar = $("sol-rec-kpi-sla-bar");
+    setText("emp-rec-kpi-abiertos", r.abiertos != null ? String(r.abiertos) : "—");
+    setText("emp-rec-kpi-abiertos-sub", (r.nuevo || 0) + " nuevos · " + (r.en_proceso || 0) + " en proceso");
+    setText("emp-rec-kpi-sla", "—");
+    setText("emp-rec-kpi-sla-hint", "sin medición");
+    var bar = $("emp-rec-kpi-sla-bar");
     if (bar) bar.style.width = "0%";
-    setText("sol-rec-kpi-tiempo", "—");
-    setText("sol-rec-kpi-tiempo-hint", "sin medición");
-    setText("sol-rec-kpi-tiempo-sub", "sin tiempo medido");
-    setText("sol-rec-kpi-ia", "—");
-    setText("sol-rec-kpi-ia-hint", "sin medición");
-    setText("sol-rec-kpi-ia-sub", "sin porcentaje de diálogo");
+    setText("emp-rec-kpi-tiempo", "—");
+    setText("emp-rec-kpi-tiempo-hint", "sin medición");
+    setText("emp-rec-kpi-tiempo-sub", "sin tiempo medido");
+    setText("emp-rec-kpi-ia", "—");
+    setText("emp-rec-kpi-ia-hint", "sin medición");
+    setText("emp-rec-kpi-ia-sub", "sin porcentaje de diálogo");
     var enSla = rows.filter(function (g) { return abierto(g) && fold(g.sla).indexOf("en sla") >= 0; }).length;
     var porVencer = rows.filter(function (g) { return abierto(g) && fold(g.sla).indexOf("vencer") >= 0; }).length;
-    setText("sol-rec-conteo", (r.abiertos || 0) + " abiertos · " + (r.nuevo || 0) + " nuevos · " + (r.escalado || 0) + " escalados · " + (r.resuelto || 0) + " resueltos");
-    setText("sol-rec-sla-nota", enSla + " abiertos en SLA · " + porVencer + " por vencer. Sin minutos medidos.");
+    setText("emp-rec-conteo", (r.abiertos || 0) + " abiertos · " + (r.nuevo || 0) + " nuevos · " + (r.escalado || 0) + " escalados · " + (r.resuelto || 0) + " resueltos");
+    setText("emp-rec-sla-nota", enSla + " abiertos en SLA · " + porVencer + " por vencer. Sin minutos medidos.");
     var clientes = {};
     rows.forEach(function (g) {
       var c = g.cliente && g.cliente !== "—" ? g.cliente : "";
@@ -161,8 +161,8 @@
       clientes[c] = (clientes[c] || 0) + 1;
     });
     var top = Object.keys(clientes).sort(function (a, b) { return clientes[b] - clientes[a]; }).slice(0, 4);
-    setText("sol-rec-clientes", top.length ? top.map(function (c) { return c + " (" + clientes[c] + ")"; }).join(", ") : "Sin clientes en la cola.");
-    setText("sol-rec-fecha", "Cola completa");
+    setText("emp-rec-clientes", top.length ? top.map(function (c) { return c + " (" + clientes[c] + ")"; }).join(", ") : "Sin clientes en la cola.");
+    setText("emp-rec-fecha", "Cola completa");
   }
   function pintarFiltros() {
     var counts = {
@@ -184,7 +184,7 @@
     });
   }
   function pintarHilo(g) {
-    var box = $("sol-rec-hilo");
+    var box = $("emp-rec-hilo");
     if (!box) return;
     if (!g) {
       box.innerHTML = '<p class="font-body-sm text-body-sm text-on-surface-variant">Elegí un reclamo.</p>';
@@ -200,7 +200,7 @@
     }
     box.innerHTML = msgs.map(function (m) {
       var out = m.dir === "out" || m.dir === "bot";
-      var quien = out ? "SOL" : (g.cliente || "Cliente");
+      var quien = out ? "Empliados" : (g.cliente || "Cliente");
       var align = out ? "items-end ml-auto" : "items-start";
       var bubble = out ? "bg-[#dcf8c6] rounded-tr-sm" : "bg-white rounded-tl-sm";
       var foto = media(m.imagen_url || m.imagenUrl);
@@ -215,25 +215,25 @@
       return;
     }
     selectedId = g.id;
-    setText("sol-rec-codigo", g.codigo || g.id || "—");
-    setText("sol-rec-estado", g.estadoLabel || g.estado || "—");
-    setText("sol-rec-cliente", g.cliente || "Sin cliente");
-    setText("sol-rec-canal", g.canal || "WhatsApp");
-    setText("sol-rec-motivo", g.motivoLabel && g.motivoLabel !== "—" ? g.motivoLabel : (g.resumen || "Sin motivo"));
+    setText("emp-rec-codigo", g.codigo || g.id || "—");
+    setText("emp-rec-estado", g.estadoLabel || g.estado || "—");
+    setText("emp-rec-cliente", g.cliente || "Sin cliente");
+    setText("emp-rec-canal", g.canal || "WhatsApp");
+    setText("emp-rec-motivo", g.motivoLabel && g.motivoLabel !== "—" ? g.motivoLabel : (g.resumen || "Sin motivo"));
     var viaje = g.viaje && g.viaje !== "—" ? g.viaje : "Sin viaje";
     if (g.remito) viaje += " · " + g.remito;
-    setText("sol-rec-viaje", viaje);
-    setText("sol-rec-crit", g.criticidadLabel || "—");
-    setText("sol-rec-sla", g.sla || "—");
-    setText("sol-rec-sla-sub", "sin minutos medidos");
-    setText("sol-rec-impacto", "—");
-    setText("sol-rec-impacto-sub", "sin monto");
-    setText("sol-rec-pop", "Sin cotejo de POP/POD en este reclamo.");
-    setText("sol-rec-eta", "Sin ETA asociado.");
-    setText("sol-rec-inc", "Sin incidencia vinculada.");
-    setText("sol-rec-conclusion", g.detalle || g.resumen || g.notaInterna || "Sin conclusión cargada.");
-    if (g.estado === "resuelto") setText("sol-rec-linea", (g.codigo || "Reclamo") + " ya está resuelto.");
-    else setText("sol-rec-linea", "Sin operador asignado. Escalar o resolver intenta avisar por WhatsApp.");
+    setText("emp-rec-viaje", viaje);
+    setText("emp-rec-crit", g.criticidadLabel || "—");
+    setText("emp-rec-sla", g.sla || "—");
+    setText("emp-rec-sla-sub", "sin minutos medidos");
+    setText("emp-rec-impacto", "—");
+    setText("emp-rec-impacto-sub", "sin monto");
+    setText("emp-rec-pop", "Sin cotejo de POP/POD en este reclamo.");
+    setText("emp-rec-eta", "Sin ETA asociado.");
+    setText("emp-rec-inc", "Sin incidencia vinculada.");
+    setText("emp-rec-conclusion", g.detalle || g.resumen || g.notaInterna || "Sin conclusión cargada.");
+    if (g.estado === "resuelto") setText("emp-rec-linea", (g.codigo || "Reclamo") + " ya está resuelto.");
+    else setText("emp-rec-linea", "Sin operador asignado. Escalar o resolver intenta avisar por WhatsApp.");
     pintarHilo(g);
   }
 
@@ -262,14 +262,14 @@
     return '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-label-caps text-label-caps ' + (map[g.estado] || "bg-surface-container text-on-surface-variant") + '"><span class="w-1.5 h-1.5 rounded-full ' + (dot[g.estado] || "bg-slate-400") + '"></span> ' + esc(g.estadoLabel || g.estado || "—") + "</span>";
   }
   function pintarTabla() {
-    var body = $("sol-rec-body");
+    var body = $("emp-rec-body");
     if (!body) return;
     var list = rows.filter(pasa);
     var pages = Math.max(1, Math.ceil(list.length / PAGE));
     if (page >= pages) page = pages - 1;
     if (page < 0) page = 0;
     var slice = list.slice(page * PAGE, page * PAGE + PAGE);
-    setText("sol-rec-activos", String(list.length));
+    setText("emp-rec-activos", String(list.length));
     if (!list.length) {
       vacio(rows.length ? "Ningún reclamo coincide con el filtro o la búsqueda." : "No hay reclamos en la cola.");
       return;
@@ -289,8 +289,8 @@
         '<td class="py-3 px-4 text-right"><button type="button" data-act="ver" class="px-2 py-1 bg-surface-container rounded font-label-md text-label-md hover:bg-surface-container-high transition-colors">' + accion + "</button></td>" +
         "</tr>";
     }).join("");
-    setText("sol-rec-pagina", "Mostrando " + slice.length + " de " + list.length + " · Página " + (page + 1) + " de " + pages);
-    var nav = $("sol-rec-paginacion");
+    setText("emp-rec-pagina", "Mostrando " + slice.length + " de " + list.length + " · Página " + (page + 1) + " de " + pages);
+    var nav = $("emp-rec-paginacion");
     if (nav) {
       var btns = nav.querySelectorAll("button");
       if (btns[0]) btns[0].disabled = page <= 0;
@@ -302,8 +302,8 @@
     live = false;
     dash();
     fichaVacia(SESION);
-    setText("sol-rec-chat", SESION);
-    setText("sol-rec-linea", SESION);
+    setText("emp-rec-chat", SESION);
+    setText("emp-rec-linea", SESION);
     vacio(SESION);
   }
   function load() {
@@ -332,8 +332,8 @@
       else {
         live = false;
         vacio((err && err.message) || "No pude leer los reclamos.");
-        setText("sol-rec-linea", (err && err.message) || "No pude leer los reclamos.");
-        setText("sol-rec-chat", (err && err.message) || "No pude consultar.");
+        setText("emp-rec-linea", (err && err.message) || "No pude leer los reclamos.");
+        setText("emp-rec-chat", (err && err.message) || "No pude consultar.");
       }
     });
   }
@@ -341,15 +341,15 @@
   function decidir(estado) {
     var g = byId[selectedId];
     if (!g || busy) {
-      setText("sol-rec-linea", "Elegí un reclamo de la cola.");
+      setText("emp-rec-linea", "Elegí un reclamo de la cola.");
       return;
     }
     if (g.estado === "resuelto") {
-      setText("sol-rec-linea", (g.codigo || "Este reclamo") + " ya está resuelto.");
+      setText("emp-rec-linea", (g.codigo || "Este reclamo") + " ya está resuelto.");
       return;
     }
     if (g.estado === estado) {
-      setText("sol-rec-linea", (g.codigo || "Este reclamo") + " ya está " + (g.estadoLabel || estado) + ".");
+      setText("emp-rec-linea", (g.codigo || "Este reclamo") + " ya está " + (g.estadoLabel || estado) + ".");
       return;
     }
     var verbo = estado === "escalado" ? "Escalar" : estado === "resuelto" ? "Resolver y notificar" : "Tomar";
@@ -358,19 +358,19 @@
       : "No hay teléfono: no se avisa.";
     var ok = window.confirm(verbo + " " + (g.codigo || "") + "\n" + (g.cliente || "sin cliente") + " · " + (g.motivoLabel || "sin motivo") + "\n" + (g.viaje && g.viaje !== "—" ? g.viaje : "") + "\n\n" + aviso);
     if (!ok) {
-      setText("sol-rec-linea", "No se cambió el reclamo.");
+      setText("emp-rec-linea", "No se cambió el reclamo.");
       return;
     }
     busy = true;
-    setText("sol-rec-linea", "Guardando…");
+    setText("emp-rec-linea", "Guardando…");
     api("/api/reclamos/" + encodeURIComponent(g.id) + "/decidir", {
       method: "POST",
       body: JSON.stringify({ estado: estado, notificar: true }),
     }).then(function () {
-      setText("sol-rec-linea", verbo + " registrado. " + aviso);
+      setText("emp-rec-linea", verbo + " registrado. " + aviso);
       return load();
     }).catch(function (err) {
-      setText("sol-rec-linea", err && err.status === 401 ? SESION : ("No se guardó. " + ((err && err.message) || "")));
+      setText("emp-rec-linea", err && err.status === 401 ? SESION : ("No se guardó. " + ((err && err.message) || "")));
     }).then(function () { busy = false; });
   }
 
@@ -418,44 +418,44 @@
     if (!t || !t.closest) return;
     var pill = t.closest("[data-filtro]");
     var act = t.closest("[data-act]");
-    var row = t.closest("#sol-rec-body tr[data-id]");
+    var row = t.closest("#emp-rec-body tr[data-id]");
     var textoBtn = t.closest("button");
     var texto = textoBtn ? labelOf(textoBtn) : "";
     var chatChip = null;
     var consultar = null;
     var input = null;
-    var nav = t.closest("#sol-rec-paginacion");
+    var nav = t.closest("#emp-rec-paginacion");
     var exportBtn = textoBtn && textoBtn.getAttribute("title") === "Exportar reporte";
-    var handled = pill || act || row || chatChip || consultar || exportBtn || t.closest("#sol-rec-escalar") || t.closest("#sol-rec-resolver") || t.closest("#sol-rec-chofer") || t.closest("#sol-rec-historial");
+    var handled = pill || act || row || chatChip || consultar || exportBtn || t.closest("#emp-rec-escalar") || t.closest("#emp-rec-resolver") || t.closest("#emp-rec-chofer") || t.closest("#emp-rec-historial");
     if (texto.indexOf("sincronizar") >= 0 || texto.indexOf("cargar reclamo") >= 0) handled = textoBtn;
     if (nav && (texto === "anterior" || texto.indexOf("siguiente") >= 0)) handled = textoBtn;
     if (!handled) return;
     ev.preventDefault();
     ev.stopPropagation();
 
-    if (t.closest("#sol-rec-escalar")) { decidir("escalado"); return; }
-    if (t.closest("#sol-rec-resolver")) { decidir("resuelto"); return; }
-    if (t.closest("#sol-rec-chofer")) {
-      setText("sol-rec-linea", "Esta pantalla no llama al chofer. El diálogo con el cliente es el de WhatsApp.");
+    if (t.closest("#emp-rec-escalar")) { decidir("escalado"); return; }
+    if (t.closest("#emp-rec-resolver")) { decidir("resuelto"); return; }
+    if (t.closest("#emp-rec-chofer")) {
+      setText("emp-rec-linea", "Esta pantalla no llama al chofer. El diálogo con el cliente es el de WhatsApp.");
       return;
     }
-    if (t.closest("#sol-rec-historial")) {
+    if (t.closest("#emp-rec-historial")) {
       var g = byId[selectedId];
       var h = g && g.historial && g.historial.length ? g.historial.slice(-6).join(" · ") : "Sin historial cargado.";
-      setText("sol-rec-conclusion", h);
+      setText("emp-rec-conclusion", h);
       return;
     }
     if (texto.indexOf("sincronizar") >= 0) {
-      setText("sol-rec-linea", "Actualizando…");
-      load().then(function () { if (live) setText("sol-rec-linea", "Cola actualizada."); });
+      setText("emp-rec-linea", "Actualizando…");
+      load().then(function () { if (live) setText("emp-rec-linea", "Cola actualizada."); });
       return;
     }
     if (texto.indexOf("cargar reclamo") >= 0) {
-      setText("sol-rec-linea", "El reclamo lo abre el cliente por WhatsApp. Esta pantalla no abre un formulario.");
+      setText("emp-rec-linea", "El reclamo lo abre el cliente por WhatsApp. Esta pantalla no abre un formulario.");
       return;
     }
     if (exportBtn) {
-      setText("sol-rec-linea", "Esta pantalla no exporta el reporte.");
+      setText("emp-rec-linea", "Esta pantalla no exporta el reporte.");
       return;
     }
     if (pill) {
@@ -480,15 +480,15 @@
     }
   }, true);
 
-  var buscar = $("sol-rec-buscar");
+  var buscar = $("emp-rec-buscar");
   if (buscar) buscar.addEventListener("input", function () { page = 0; pintarTabla(); });
-  var crit = $("sol-rec-crit-filtro");
+  var crit = $("emp-rec-crit-filtro");
   if (crit) crit.addEventListener("change", function () { page = 0; pintarTabla(); });
-  var cierre = $("sol-rec-cierre");
+  var cierre = $("emp-rec-cierre");
   if (cierre) cierre.addEventListener("change", function () {
-    setText("sol-rec-linea", "Esa opción de cierre no se ejecuta acá. Usá Escalar o Resolver.");
+    setText("emp-rec-linea", "Esa opción de cierre no se ejecuta acá. Usá Escalar o Resolver.");
   });
-  var pregunta = $("sol-rec-pregunta");
+  var pregunta = $("emp-rec-pregunta");
   if (pregunta) pregunta.addEventListener("keydown", function (ev) {
     if (ev.key !== "Enter") return;
     ev.preventDefault();
@@ -498,5 +498,5 @@
   });
 })();
 
-window.SolDeskChatLocal = window.SolDeskChatLocal || {};
-window.SolDeskChatLocal.reclamos = function (q) { return responder(q); };
+window.EmpliadosDeskChatLocal = window.EmpliadosDeskChatLocal || {};
+window.EmpliadosDeskChatLocal.reclamos = function (q) { return responder(q); };

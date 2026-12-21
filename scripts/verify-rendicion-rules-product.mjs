@@ -1,17 +1,20 @@
 /**
- * Verifica: SOL no exige viaje Delfos; Andreu sí.
+ * Verifica: Empliados no exige viaje Delfos; Andreu sí.
  */
 import assert from "node:assert/strict";
 
+process.env.PRODUCT_PROFILE = "empliados";
+const rules = await import("../lib/rendicion-rules.mjs");
+assert.equal(rules.getProductId(), "empliados");
+assert.equal(rules.getRendicionRules().requireNroViajeDelfosOnApprove, false);
+
+// Compat legacy PRODUCT_PROFILE=sol → empliados
 process.env.PRODUCT_PROFILE = "sol";
-const sol = await import("../lib/rendicion-rules.mjs");
-assert.equal(sol.getProductId(), "sol");
-assert.equal(sol.getRendicionRules().requireNroViajeDelfosOnApprove, false);
+assert.equal(rules.getProductId(), "empliados");
+assert.equal(rules.getRendicionRules().requireNroViajeDelfosOnApprove, false);
 
 process.env.PRODUCT_PROFILE = "andreu";
-// Re-import won't re-evaluate getProductId from env if module cached —
-// getProductId reads env each call, so OK.
-assert.equal(sol.getProductId(), "andreu");
-assert.equal(sol.getRendicionRules().requireNroViajeDelfosOnApprove, true);
+assert.equal(rules.getProductId(), "andreu");
+assert.equal(rules.getRendicionRules().requireNroViajeDelfosOnApprove, true);
 
 console.log("OK verify-rendicion-rules-product");

@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "sol-evidence-"));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "emp-evidence-"));
 process.env.DATA_DIR = tmp;
 
 const evidenceStore = await import("../backend/src/db/evidence-store.mjs");
@@ -99,7 +99,7 @@ try {
 
   // Tenant config
   __resetEvidenceConfigCache();
-  process.env.SOL_EVIDENCE_CONFIG_JSON = JSON.stringify({ tsb: { require_pop: true } });
+  process.env.EMPLIADOS_EVIDENCE_CONFIG_JSON = JSON.stringify({ tsb: { require_pop: true } });
   __resetEvidenceConfigCache();
   if (getEvidenceConfig("tsb").require_pop === true) ok("config tenant require_pop");
 

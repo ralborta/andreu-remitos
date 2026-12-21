@@ -134,7 +134,7 @@
   }
 
   function bind(el) {
-    if ((el.id && el.id.indexOf("sol-trk-") === 0) || el.hasAttribute("data-act") || el.hasAttribute("data-go") || el.hasAttribute("data-page") || el.hasAttribute("data-page-next") || el.hasAttribute("data-tone") || el.hasAttribute("data-tracking-center") || el.hasAttribute("data-tracking-zoom") || el.hasAttribute("data-mkt-camp-from-opp") || el.hasAttribute("data-mkt-camp-status") || el.hasAttribute("data-mkt-gen-email") || el.hasAttribute("data-mkt-del-camp") || el.hasAttribute("data-mkt-del-cat") || el.hasAttribute("data-mkt-see-camp") || el.hasAttribute("data-mkt-weak-camp") || el.closest("[data-trip], [data-sol-desk-chat], #sol-inc-body, #sol-inc-tabs, #sol-inc-paginacion, #mkt-propose, #mkt-catalog, #mkt-campaign, #mkt-offer, #mkt-piece, #mkt-reply, #mkt-rankear, #mkt-menciones, #mkt-analitica")) return;
+    if ((el.id && el.id.indexOf("emp-trk-") === 0) || el.hasAttribute("data-act") || el.hasAttribute("data-go") || el.hasAttribute("data-page") || el.hasAttribute("data-page-next") || el.hasAttribute("data-tone") || el.hasAttribute("data-tracking-center") || el.hasAttribute("data-tracking-zoom") || el.hasAttribute("data-mkt-camp-from-opp") || el.hasAttribute("data-mkt-camp-status") || el.hasAttribute("data-mkt-gen-email") || el.hasAttribute("data-mkt-del-camp") || el.hasAttribute("data-mkt-del-cat") || el.hasAttribute("data-mkt-see-camp") || el.hasAttribute("data-mkt-weak-camp") || el.closest("[data-trip], [data-emp-desk-chat], #emp-inc-body, #emp-inc-tabs, #emp-inc-paginacion, #mkt-propose, #mkt-catalog, #mkt-campaign, #mkt-offer, #mkt-piece, #mkt-reply, #mkt-rankear, #mkt-menciones, #mkt-analitica")) return;
     var href = routeFor(el);
     if (!href) return;
     if (el.tagName === "A") {
@@ -149,8 +149,8 @@
   }
 
   function injectFinanzas() {
-    if (document.querySelector('[data-sol-shell="agents"] a[href="/finanzas"]')) return;
-    if (document.querySelector("[data-sol-finanzas]")) return;
+    if (document.querySelector('[data-emp-shell="agents"] a[href="/finanzas"]')) return;
+    if (document.querySelector("[data-emp-finanzas]")) return;
 
     var anal = null;
     document.querySelectorAll("a").forEach(function (a) {
@@ -160,7 +160,7 @@
     var aside = document.querySelector("aside");
     if (aside && aside.querySelector("nav") && aside.offsetWidth > 120) {
       var block = document.createElement("div");
-      block.setAttribute("data-sol-finanzas", "1");
+      block.setAttribute("data-emp-finanzas", "1");
       block.innerHTML =
         '<h3 class="px-5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 mt-2">Finanzas</h3>' +
         '<nav class="space-y-0.5 px-3">' +
@@ -186,7 +186,7 @@
       });
       if (exists) return;
       var a = document.createElement("a");
-      a.setAttribute("data-sol-finanzas", "1");
+      a.setAttribute("data-emp-finanzas", "1");
       a.className = anal.className;
       a.href = "/finanzas";
       a.target = "_parent";
@@ -197,12 +197,12 @@
   }
 
   function injectMarketing() {
-    if (document.querySelector('[data-sol-shell="agents"] a[href="/marketing"]')) return;
-    if (document.querySelector("[data-sol-marketing]")) return;
+    if (document.querySelector('[data-emp-shell="agents"] a[href="/marketing"]')) return;
+    if (document.querySelector("[data-emp-marketing]")) return;
     var aside = document.querySelector("aside");
     if (aside && aside.querySelector("nav") && aside.offsetWidth > 120) {
       var block = document.createElement("div");
-      block.setAttribute("data-sol-marketing", "1");
+      block.setAttribute("data-emp-marketing", "1");
       block.innerHTML =
         '<h3 class="px-5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 mt-2">Marketing</h3>' +
         '<nav class="space-y-0.5 px-3">' +
@@ -216,7 +216,7 @@
           );
         }).join("") +
         "</nav>";
-      var fin = aside.querySelector("[data-sol-finanzas]");
+      var fin = aside.querySelector("[data-emp-finanzas]");
       var footer = aside.querySelector(".border-t");
       if (fin && fin.nextSibling) aside.insertBefore(block, fin.nextSibling);
       else if (footer && footer.parentNode === aside) aside.insertBefore(block, footer);
@@ -259,7 +259,7 @@
   };
 
   function ensureIconFont() {
-    if (document.getElementById("sol-icon-style")) return;
+    if (document.getElementById("emp-icon-style")) return;
     document.querySelectorAll("link[href*='Material+Symbols'], link[href*='Material%20Symbols']").forEach(function (link) {
       link.remove();
     });
@@ -268,7 +268,7 @@
     face.href = "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block";
     document.head.appendChild(face);
     var style = document.createElement("style");
-    style.id = "sol-icon-style";
+    style.id = "emp-icon-style";
     style.textContent = [
       ".material-symbols-outlined {",
       "font-family: 'Material Symbols Outlined';",
@@ -304,7 +304,7 @@
     ensureIconFont();
     document.querySelectorAll("a, button, span").forEach(function (el) {
       if (el.tagName === "SPAN" && (el.closest("a, button") || labelOf(el) !== "finanzas")) return;
-      if (el.querySelector(".material-symbols-outlined, .sol-menu-icon")) return;
+      if (el.querySelector(".material-symbols-outlined, .emp-menu-icon")) return;
       var label = labelOf(el);
       var icon = MENU_ICONS[label];
       if (!icon) return;
@@ -312,7 +312,7 @@
       if (!bar) return;
       if (label === "finanzas" && !/AGENTES|Agentes/i.test(bar.textContent || "")) return;
       var span = document.createElement("span");
-      span.className = "material-symbols-outlined sol-menu-icon";
+      span.className = "material-symbols-outlined emp-menu-icon";
       span.textContent = icon;
       span.style.fontSize = "17px";
       span.style.lineHeight = "1";
@@ -332,7 +332,7 @@
   function aplicarBusquedaRemito(value) {
     var q = String(value || "").trim();
     if (enRemitos()) {
-      var local = document.getElementById("sol-rem-buscar");
+      var local = document.getElementById("emp-rem-buscar");
       if (local) {
         local.value = q;
         local.dispatchEvent(new Event("input", { bubbles: true }));
@@ -344,8 +344,8 @@
 
   function wireHeaderSearch() {
     document.querySelectorAll("input[placeholder*='⌘K']").forEach(function (input) {
-      if (input.getAttribute("data-sol-search")) return;
-      input.setAttribute("data-sol-search", "1");
+      if (input.getAttribute("data-emp-search")) return;
+      input.setAttribute("data-emp-search", "1");
       try {
         var q0 = new URLSearchParams(window.top.location.search).get("q");
         if (q0 && enRemitos()) input.value = q0;
@@ -487,7 +487,7 @@
         ? "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md bg-[#0e1738] text-white whitespace-nowrap"
         : "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-100 transition-colors whitespace-nowrap";
     }
-    return '<a data-sol-menu="1" class="' + cls + '" href="' + item.href + '">' + icon + nuevo + item.label + caret + badge + "</a>";
+    return '<a data-emp-menu="1" class="' + cls + '" href="' + item.href + '">' + icon + nuevo + item.label + caret + badge + "</a>";
   }
 
   function shortest(pred) {
@@ -495,7 +495,7 @@
     var bestLen = Infinity;
     document.querySelectorAll("nav, div").forEach(function (el) {
       if (el.closest("main, footer")) return;
-      if (el.getAttribute("data-sol-shell")) return;
+      if (el.getAttribute("data-emp-shell")) return;
       var text = el.textContent || "";
       if (text.length < 24 || text.length > 1600) return;
       if (!pred(norm(text))) return;
@@ -518,11 +518,11 @@
 
   function unifyShell() {
     var path = here();
-    var top = document.querySelector('[data-sol-shell="top"]') || shortest(function (text) {
+    var top = document.querySelector('[data-emp-shell="top"]') || shortest(function (text) {
       return text.indexOf("torre de control") >= 0 && text.indexOf("metricas") >= 0 && text.indexOf("gestion de viajes") < 0;
     });
     if (top) {
-      top.setAttribute("data-sol-shell", "top");
+      top.setAttribute("data-emp-shell", "top");
       top.className = "flex items-center space-x-1 overflow-x-auto";
       top.innerHTML = TOP_LINKS.map(function (item) {
         return linkHtml(item, isActive(item.href, path), false);
@@ -533,14 +533,14 @@
     var foundAgents = shortest(function (text) {
       return text.indexOf("agente") >= 0 && text.indexOf("gestion de viajes") >= 0 && text.indexOf("analitica") >= 0 && text.indexOf("dashboard") < 0;
     });
-    var agents = document.querySelector('[data-sol-shell="agents"]') || (foundAgents ? agentHost(foundAgents) : null);
+    var agents = document.querySelector('[data-emp-shell="agents"]') || (foundAgents ? agentHost(foundAgents) : null);
     if (!agents) {
       var main = document.querySelector("main");
       if (!main || !main.parentNode) return;
       agents = document.createElement("nav");
       main.parentNode.insertBefore(agents, main);
     }
-    agents.setAttribute("data-sol-shell", "agents");
+    agents.setAttribute("data-emp-shell", "agents");
     agents.className = "flex items-center space-x-1 overflow-x-auto py-2 px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-200 text-xs";
     agents.innerHTML =
       '<span class="font-extrabold uppercase tracking-wider text-[10px] text-slate-400 mr-2 inline-flex items-center gap-1 shrink-0">' +
@@ -560,7 +560,7 @@
     var best = null;
     var bestLen = Infinity;
     document.querySelectorAll("div").forEach(function (el) {
-      if (el.closest("main, footer, [data-sol-shell='chrome']")) return;
+      if (el.closest("main, footer, [data-emp-shell='chrome']")) return;
       var text = norm(el.textContent || "");
       if (text.indexOf("dashboard") < 0 || text.indexOf("conciliacion") < 0) return;
       if (text.indexOf("gestion de viajes") >= 0) return;
@@ -581,10 +581,10 @@
 
   function installChrome() {
     var path = here();
-    var chrome = document.querySelector('[data-sol-shell="chrome"]');
+    var chrome = document.querySelector('[data-emp-shell="chrome"]');
     if (!chrome) {
       chrome = document.createElement("header");
-      chrome.setAttribute("data-sol-shell", "chrome");
+      chrome.setAttribute("data-emp-shell", "chrome");
       chrome.className = "bg-white border-b border-slate-200 sticky top-0 z-50";
       chrome.innerHTML =
         '<div class="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8">' +
@@ -601,31 +601,31 @@
         '<input class="w-full pl-9 pr-12 py-1.5 text-xs bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-700 placeholder-slate-400 rounded-lg border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all font-medium outline-none" placeholder="Buscar remito, chofer o patente... ⌘K" type="text"/>' +
         '<div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none"><kbd class="text-[10px] font-mono px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-400 shadow-xs">⌘K</kbd></div>' +
         "</div></div>" +
-        '<nav data-sol-shell="top" class="flex items-center space-x-1 overflow-x-auto"></nav>' +
+        '<nav data-emp-shell="top" class="flex items-center space-x-1 overflow-x-auto"></nav>' +
         '<div class="flex items-center gap-4 shrink-0">' +
-        '<div data-sol-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">' +
+        '<div data-emp-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">' +
         '<span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>' +
         "<span>Sistemas activos</span></div>" +
-        '<div class="relative" data-sol-notif="wrap">' +
-        '<button class="relative p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors" type="button" title="Notificaciones operativas" data-sol-notif-bell="1" aria-haspopup="true" aria-expanded="false">' +
+        '<div class="relative" data-emp-notif="wrap">' +
+        '<button class="relative p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors" type="button" title="Notificaciones operativas" data-emp-notif-bell="1" aria-haspopup="true" aria-expanded="false">' +
         '<span class="material-symbols-outlined text-lg">notifications</span>' +
-        '<span class="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-2 ring-white" data-sol-notif-count>5</span>' +
+        '<span class="absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-2 ring-white" data-emp-notif-count>5</span>' +
         "</button>" +
-        '<div class="hidden absolute right-0 top-full mt-2 w-[360px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 bg-white shadow-xl z-[80] overflow-hidden" data-sol-notif-panel role="menu" aria-label="Notificaciones operativas"></div>' +
+        '<div class="hidden absolute right-0 top-full mt-2 w-[360px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 bg-white shadow-xl z-[80] overflow-hidden" data-emp-notif-panel role="menu" aria-label="Notificaciones operativas"></div>' +
         "</div>" +
-        '<div class="relative flex items-center gap-2.5 pl-2 border-l border-slate-200" data-sol-user-menu="wrap">' +
-        '<button type="button" class="flex items-center gap-2.5 rounded-lg px-1.5 py-1 hover:bg-slate-50 transition-colors" data-sol-user-menu-btn="1" aria-haspopup="true" aria-expanded="false" title="Menú de usuario">' +
+        '<div class="relative flex items-center gap-2.5 pl-2 border-l border-slate-200" data-emp-user-menu="wrap">' +
+        '<button type="button" class="flex items-center gap-2.5 rounded-lg px-1.5 py-1 hover:bg-slate-50 transition-colors" data-emp-user-menu-btn="1" aria-haspopup="true" aria-expanded="false" title="Menú de usuario">' +
         '<div class="w-8 h-8 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center ring-2 ring-indigo-100">GD</div>' +
         '<div class="hidden lg:flex flex-col text-left"><span class="text-xs font-bold text-slate-900 leading-tight">Gonzalo Demo</span><span class="text-[10px] text-slate-400 font-medium leading-tight">Administrador</span></div>' +
         '<span class="material-symbols-outlined text-slate-400 text-xs hidden lg:block">expand_more</span>' +
         "</button>" +
-        '<div class="hidden absolute right-0 top-full mt-2 w-48 rounded-xl border border-slate-200 bg-white shadow-xl z-[80] overflow-hidden py-1" data-sol-user-menu-panel role="menu">' +
-        '<button type="button" role="menuitem" class="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50" data-sol-logout="1">Cerrar sesión</button>' +
+        '<div class="hidden absolute right-0 top-full mt-2 w-48 rounded-xl border border-slate-200 bg-white shadow-xl z-[80] overflow-hidden py-1" data-emp-user-menu-panel role="menu">' +
+        '<button type="button" role="menuitem" class="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50" data-emp-logout="1">Cerrar sesión</button>' +
         "</div></div></div></div></div>";
       document.body.insertBefore(chrome, document.body.firstChild);
       installUserMenu(chrome);
     }
-    var top = chrome.querySelector('[data-sol-shell="top"]');
+    var top = chrome.querySelector('[data-emp-shell="top"]');
     if (top) {
       top.className = "flex items-center space-x-1 overflow-x-auto";
       top.innerHTML = TOP_LINKS.map(function (item) {
@@ -634,13 +634,13 @@
       top.querySelectorAll("a").forEach(bind);
     }
 
-    var agents = document.querySelector('[data-sol-shell="agents"]');
+    var agents = document.querySelector('[data-emp-shell="agents"]');
     if (agents && !chrome.contains(agents)) parkAfter(agents, chrome);
-    var finance = document.querySelector('[data-sol-shell="finance"]') || financeRow();
+    var finance = document.querySelector('[data-emp-shell="finance"]') || financeRow();
     var onMarketing = path === "/marketing" || path.indexOf("/marketing/") === 0;
     var onFinanzas = path === "/finanzas" || path.indexOf("/finanzas/") === 0;
     if (finance && onFinanzas) {
-      finance.setAttribute("data-sol-shell", "finance");
+      finance.setAttribute("data-emp-shell", "finance");
       finance.className =
         "flex items-center gap-1 overflow-x-auto py-2 px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-200 text-xs";
       finance.innerHTML =
@@ -654,11 +654,11 @@
       finance.style.display = "none";
     }
 
-    var marketing = document.querySelector('[data-sol-shell="marketing"]');
+    var marketing = document.querySelector('[data-emp-shell="marketing"]');
     if (onMarketing) {
       if (!marketing) {
         marketing = document.createElement("div");
-        marketing.setAttribute("data-sol-shell", "marketing");
+        marketing.setAttribute("data-emp-shell", "marketing");
         parkAfter(marketing, agents || chrome);
       }
       marketing.style.display = "";
@@ -680,18 +680,18 @@
       marketing.style.display = "none";
     }
 
-    document.querySelectorAll('[data-sol-shell="top"]').forEach(function (el) {
+    document.querySelectorAll('[data-emp-shell="top"]').forEach(function (el) {
       if (!chrome.contains(el)) el.style.display = "none";
     });
     document.querySelectorAll("header").forEach(function (header) {
       if (header === chrome) return;
-      if (header.querySelector("[data-sol-shell='agents'], [data-sol-shell='finance']")) return;
+      if (header.querySelector("[data-emp-shell='agents'], [data-emp-shell='finance']")) return;
       header.style.display = "none";
     });
     document.querySelectorAll("nav").forEach(function (nav) {
       if (chrome.contains(nav) || nav.closest("main, footer")) return;
-      if (nav.getAttribute("data-sol-shell") === "agents") return;
-      if (nav.querySelector("[data-sol-shell='agents'], [data-sol-shell='finance']")) return;
+      if (nav.getAttribute("data-emp-shell") === "agents") return;
+      if (nav.querySelector("[data-emp-shell='agents'], [data-emp-shell='finance']")) return;
       var text = norm(nav.textContent || "");
       if (text.indexOf("torre de control") >= 0 || text.indexOf("agente") >= 0) nav.style.display = "none";
     });
@@ -754,7 +754,7 @@
     var rows = NOTIF_ITEMS.map(function (item) {
       var dot = NOTIF_DOT[item.level] || NOTIF_DOT.info;
       return (
-        '<button type="button" class="w-full text-left flex items-start gap-3 px-3.5 py-3 hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-0" data-sol-notif-item data-href="' +
+        '<button type="button" class="w-full text-left flex items-start gap-3 px-3.5 py-3 hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-0" data-emp-notif-item data-href="' +
         escNotif(item.href) +
         '" role="menuitem">' +
         '<span class="mt-1.5 h-2 w-2 rounded-full shrink-0" style="background:' +
@@ -784,30 +784,30 @@
       rows +
       "</div>" +
       '<div class="px-3.5 py-2 border-t border-slate-100 bg-white">' +
-      '<button type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700" data-sol-notif-close>Cerrar</button>' +
+      '<button type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700" data-emp-notif-close>Cerrar</button>' +
       "</div>"
     );
   }
 
   function closeNotif(wrap) {
     if (!wrap) return;
-    var panel = wrap.querySelector("[data-sol-notif-panel]");
-    var bell = wrap.querySelector("[data-sol-notif-bell]");
+    var panel = wrap.querySelector("[data-emp-notif-panel]");
+    var bell = wrap.querySelector("[data-emp-notif-bell]");
     if (panel) panel.classList.add("hidden");
     if (bell) bell.setAttribute("aria-expanded", "false");
   }
 
   function openNotif(wrap) {
-    document.querySelectorAll("[data-sol-notif='wrap']").forEach(function (other) {
+    document.querySelectorAll("[data-emp-notif='wrap']").forEach(function (other) {
       if (other !== wrap) closeNotif(other);
     });
-    var panel = wrap.querySelector("[data-sol-notif-panel]");
-    var bell = wrap.querySelector("[data-sol-notif-bell]");
+    var panel = wrap.querySelector("[data-emp-notif-panel]");
+    var bell = wrap.querySelector("[data-emp-notif-bell]");
     if (!panel) return;
     if (!panel.getAttribute("data-ready")) {
       panel.innerHTML = notifPanelHtml();
       panel.setAttribute("data-ready", "1");
-      panel.querySelectorAll("[data-sol-notif-item]").forEach(function (btn) {
+      panel.querySelectorAll("[data-emp-notif-item]").forEach(function (btn) {
         btn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
@@ -816,7 +816,7 @@
           if (href) go(href);
         });
       });
-      var closer = panel.querySelector("[data-sol-notif-close]");
+      var closer = panel.querySelector("[data-emp-notif-close]");
       if (closer) {
         closer.addEventListener("click", function (e) {
           e.preventDefault();
@@ -831,28 +831,28 @@
 
   function ensureNotifWrap(bell) {
     if (!bell) return null;
-    var wrap = bell.closest("[data-sol-notif='wrap']");
+    var wrap = bell.closest("[data-emp-notif='wrap']");
     if (wrap) return wrap;
     wrap = document.createElement("div");
     wrap.className = "relative";
-    wrap.setAttribute("data-sol-notif", "wrap");
+    wrap.setAttribute("data-emp-notif", "wrap");
     bell.parentNode.insertBefore(wrap, bell);
     wrap.appendChild(bell);
-    bell.setAttribute("data-sol-notif-bell", "1");
+    bell.setAttribute("data-emp-notif-bell", "1");
     bell.setAttribute("aria-haspopup", "true");
     bell.setAttribute("aria-expanded", "false");
-    if (!bell.querySelector("[data-sol-notif-count]")) {
+    if (!bell.querySelector("[data-emp-notif-count]")) {
       var badge = document.createElement("span");
       badge.className =
         "absolute top-1.5 right-1.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-2 ring-white";
-      badge.setAttribute("data-sol-notif-count", "1");
+      badge.setAttribute("data-emp-notif-count", "1");
       badge.textContent = String(NOTIF_ITEMS.length);
       bell.appendChild(badge);
     }
     var panel = document.createElement("div");
     panel.className =
       "hidden absolute right-0 top-full mt-2 w-[360px] max-w-[calc(100vw-1.5rem)] rounded-xl border border-slate-200 bg-white shadow-xl z-[80] overflow-hidden";
-    panel.setAttribute("data-sol-notif-panel", "1");
+    panel.setAttribute("data-emp-notif-panel", "1");
     panel.setAttribute("role", "menu");
     panel.setAttribute("aria-label", "Notificaciones operativas");
     wrap.appendChild(panel);
@@ -862,22 +862,22 @@
   function installUserMenu(root) {
     var scope = root || document;
     var wraps = scope.querySelectorAll
-      ? scope.querySelectorAll("[data-sol-user-menu='wrap']")
+      ? scope.querySelectorAll("[data-emp-user-menu='wrap']")
       : [];
-    if (!wraps.length && scope.getAttribute && scope.getAttribute("data-sol-user-menu") === "wrap") {
+    if (!wraps.length && scope.getAttribute && scope.getAttribute("data-emp-user-menu") === "wrap") {
       wraps = [scope];
     }
     Array.prototype.forEach.call(wraps, function (wrap) {
-      if (wrap.getAttribute("data-sol-user-wired")) return;
-      wrap.setAttribute("data-sol-user-wired", "1");
-      var btn = wrap.querySelector("[data-sol-user-menu-btn]");
-      var panel = wrap.querySelector("[data-sol-user-menu-panel]");
+      if (wrap.getAttribute("data-emp-user-wired")) return;
+      wrap.setAttribute("data-emp-user-wired", "1");
+      var btn = wrap.querySelector("[data-emp-user-menu-btn]");
+      var panel = wrap.querySelector("[data-emp-user-menu-panel]");
       if (!btn || !panel) return;
       btn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
         var open = !panel.classList.contains("hidden");
-        document.querySelectorAll("[data-sol-user-menu-panel]").forEach(function (p) {
+        document.querySelectorAll("[data-emp-user-menu-panel]").forEach(function (p) {
           p.classList.add("hidden");
         });
         if (!open) {
@@ -887,7 +887,7 @@
           btn.setAttribute("aria-expanded", "false");
         }
       });
-      var logoutBtn = wrap.querySelector("[data-sol-logout]");
+      var logoutBtn = wrap.querySelector("[data-emp-logout]");
       if (logoutBtn) {
         logoutBtn.addEventListener("click", function (e) {
           e.preventDefault();
@@ -906,21 +906,21 @@
         });
       }
     });
-    if (!document.documentElement.getAttribute("data-sol-user-global")) {
-      document.documentElement.setAttribute("data-sol-user-global", "1");
+    if (!document.documentElement.getAttribute("data-emp-user-global")) {
+      document.documentElement.setAttribute("data-emp-user-global", "1");
       document.addEventListener("click", function (e) {
         var t = e.target;
-        if (t && t.closest && t.closest("[data-sol-user-menu='wrap']")) return;
-        document.querySelectorAll("[data-sol-user-menu-panel]").forEach(function (p) {
+        if (t && t.closest && t.closest("[data-emp-user-menu='wrap']")) return;
+        document.querySelectorAll("[data-emp-user-menu-panel]").forEach(function (p) {
           p.classList.add("hidden");
         });
-        document.querySelectorAll("[data-sol-user-menu-btn]").forEach(function (b) {
+        document.querySelectorAll("[data-emp-user-menu-btn]").forEach(function (b) {
           b.setAttribute("aria-expanded", "false");
         });
       });
       document.addEventListener("keydown", function (e) {
         if (e.key !== "Escape") return;
-        document.querySelectorAll("[data-sol-user-menu-panel]").forEach(function (p) {
+        document.querySelectorAll("[data-emp-user-menu-panel]").forEach(function (p) {
           p.classList.add("hidden");
         });
       });
@@ -929,13 +929,13 @@
 
   function wireNotifications() {
     var bells = [];
-    document.querySelectorAll("[data-sol-notif-bell]").forEach(function (b) {
+    document.querySelectorAll("[data-emp-notif-bell]").forEach(function (b) {
       bells.push(b);
     });
     document.querySelectorAll('button[title*="Notificaciones"], button[aria-label*="Notificaciones"], button[aria-label*="notificaciones"]').forEach(function (b) {
       if (bells.indexOf(b) < 0) bells.push(b);
     });
-    document.querySelectorAll("header button, [data-sol-shell='chrome'] button").forEach(function (b) {
+    document.querySelectorAll("header button, [data-emp-shell='chrome'] button").forEach(function (b) {
       if (b.querySelector(".material-symbols-outlined") && /notifications/.test(b.textContent || "")) {
         if (bells.indexOf(b) < 0) bells.push(b);
       }
@@ -945,36 +945,36 @@
     });
 
     bells.forEach(function (bell) {
-      if (bell.getAttribute("data-sol-notif-wired")) return;
+      if (bell.getAttribute("data-emp-notif-wired")) return;
       var wrap = ensureNotifWrap(bell);
       if (!wrap) return;
-      bell.setAttribute("data-sol-notif-wired", "1");
+      bell.setAttribute("data-emp-notif-wired", "1");
       bell.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
-        var panel = wrap.querySelector("[data-sol-notif-panel]");
+        var panel = wrap.querySelector("[data-emp-notif-panel]");
         if (panel && !panel.classList.contains("hidden")) closeNotif(wrap);
         else openNotif(wrap);
       });
     });
 
-    if (!document.documentElement.getAttribute("data-sol-notif-global")) {
-      document.documentElement.setAttribute("data-sol-notif-global", "1");
+    if (!document.documentElement.getAttribute("data-emp-notif-global")) {
+      document.documentElement.setAttribute("data-emp-notif-global", "1");
       document.addEventListener("click", function (e) {
         var t = e.target;
-        if (t && t.closest && t.closest("[data-sol-notif='wrap']")) return;
-        document.querySelectorAll("[data-sol-notif='wrap']").forEach(closeNotif);
+        if (t && t.closest && t.closest("[data-emp-notif='wrap']")) return;
+        document.querySelectorAll("[data-emp-notif='wrap']").forEach(closeNotif);
       });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
-          document.querySelectorAll("[data-sol-notif='wrap']").forEach(closeNotif);
+          document.querySelectorAll("[data-emp-notif='wrap']").forEach(closeNotif);
         }
       });
     }
   }
 
   function paintSystemStatus() {
-    var pills = document.querySelectorAll('[data-sol-system-status]');
+    var pills = document.querySelectorAll('[data-emp-system-status]');
     if (!pills.length) return;
     
     fetch("/backend/api/monitor/status", { credentials: "include" })

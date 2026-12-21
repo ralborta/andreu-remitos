@@ -1,0 +1,14 @@
+---
+description: Marca Empliados Logística — jamás usar SOL como nombre de producto
+alwaysApply: true
+---
+
+# Marca: Empliados Logística
+
+El producto es **Empliados Logística** / **Empliados Logistics Cloud** (o **Empliados**).
+
+**Nunca** uses la marca antigua "SOL" / "Sol" en código, UI, reportes, ejemplos, prompts, plantillas, mensajes del bot ni docs de producto.
+
+Sí está bien: `solo`, `solicitud`, `solución`, `console`, `resolve`, `absolute`, `solid`, `Autopistas del Sol`.
+
+Env nuevas: `EMPLIADOS_*` (con fallback opcional a `SOL_*` solo para compat Easypanel). Textos visibles: cero menciones a esa marca antigua.

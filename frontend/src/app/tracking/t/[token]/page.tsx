@@ -2,11 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { TrackingDriverApp } from "@/components/tracking/TrackingDriverApp";
 
 export const metadata: Metadata = {
-  title: "Seguimiento de viaje — SOL",
+  title: "Seguimiento de viaje — Empliados",
   description: "Tracking Express — seguimiento operativo sin instalar apps",
   appleWebApp: {
     capable: true,
-    title: "SOL Tracking",
+    title: "Empliados Tracking",
     statusBarStyle: "default",
   },
 };

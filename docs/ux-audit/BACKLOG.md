@@ -626,11 +626,11 @@ Tareas priorizadas y mapeadas a archivos del código, derivadas de la auditoría
 ### 32. Torre de Control por excepción
 
 **Módulo:** Torre de Control  
-**Problema:** El centro lo ocupa SOL (chat), las excepciones quedan abajo del pliegue.  
+**Problema:** El centro lo ocupa Empliados (chat), las excepciones quedan abajo del pliegue.  
 **Criterios de aceptación:**
 - Layout rediseñado:
   - **Arriba:** Cola priorizada de excepciones (sin asignar, demorados, paradas no previstas, incidencias críticas)
-  - **Derecha:** Panel SOL colapsable
+  - **Derecha:** Panel Empliados colapsable
   - **Abajo:** Mapa y KPIs secundarios
 - Click en excepción lleva a acción directa
 - Excepciones ordenadas por criticidad y tiempo

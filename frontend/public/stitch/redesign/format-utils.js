@@ -1,5 +1,5 @@
 /**
- * Utilidades de formato centralizadas para SOL
+ * Utilidades de formato centralizadas para Empliados
  * Garantiza consistencia en números, fechas, monedas y estados en toda la app.
  */
 
@@ -335,7 +335,7 @@ function demoBadge() {
 // ============================================================================
 
 if (typeof window !== "undefined") {
-  window.SOL_FORMAT = {
+  window.EMPLIADOS_FORMAT = {
     // Números
     number: formatNumber,
     currency: formatCurrency,

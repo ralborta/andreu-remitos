@@ -2,15 +2,15 @@
   var AVISO = "Finanzas todavía no tiene un agente de consulta. No muestro saldos ni vencimientos inventados.";
 
   document.addEventListener("click", function (e) {
-    var root = e.target.closest("[data-sol-chat]");
+    var root = e.target.closest("[data-emp-chat]");
     if (!root) return;
     var btn = e.target.closest("button");
     if (!btn || !root.contains(btn)) return;
     var input = root.querySelector("input");
-    var out = root.querySelector("[data-sol-chat-out]");
+    var out = root.querySelector("[data-emp-chat-out]");
     var label = (btn.textContent || "").replace(/\s+/g, " ").trim();
     var fold = label.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    if (btn.className.indexOf("sol-chat-chip") >= 0) {
+    if (btn.className.indexOf("emp-chat-chip") >= 0) {
       e.preventDefault();
       e.stopPropagation();
       if (input) input.value = label;

@@ -1,5 +1,5 @@
 # Reporte Final: Implementación Auditoría UX/UI TransitOne
-**Proyecto**: Sol (TransitOne / SOL · Empliados)  
+**Proyecto**: Empliados (TransitOne / Empliados · Empliados)  
 **Branch**: `sol-borrador`  
 **Deploy**: https://transitone-transitone-borrador.wd75db.easypanel.host  
 **Fecha**: 4 de noviembre de 2026  
@@ -61,7 +61,7 @@ Implementación del sistema de confirmación modal para acciones críticas de di
    - **Modal**: "¿Aprobar el match automático de pasarela?"
 
 ### Características técnicas
-- Usa `window.SOL_MODAL.confirm()` del sistema `modal.js` existente
+- Usa `window.EMPLIADOS_MODAL.confirm()` del sistema `modal.js` existente
 - Fallback seguro: si modal no disponible, ejecuta con warning en consola
 - Mantiene 100% la lógica de negocio original (solo envuelve en confirmación)
 - Botones semánticos: "Confirmar cobro" en verde, "Cancelar" neutral
@@ -111,12 +111,12 @@ Creación de un sistema de diseño completo con tokens CSS y simplificación de 
 - Variables: `--space-1` a `--space-12`
 
 **Componentes base**:
-- Botones: `.sol-btn-primary`, `.sol-btn-secondary`, `.sol-btn-success`, `.sol-btn-danger`
-- Badges: `.sol-badge-success`, `.sol-badge-warning`, `.sol-badge-error`, etc.
-- Cards: `.sol-card`, `.sol-kpi-card`
-- Tablas: `.sol-table` con columnas `.col-id`, `.col-money`
-- Page headers: `.sol-page-header`, `.sol-page-title`, `.sol-page-subtitle`
-- Empty states: `.sol-empty-state`
+- Botones: `.emp-btn-primary`, `.emp-btn-secondary`, `.emp-btn-success`, `.emp-btn-danger`
+- Badges: `.emp-badge-success`, `.emp-badge-warning`, `.emp-badge-error`, etc.
+- Cards: `.emp-card`, `.emp-kpi-card`
+- Tablas: `.emp-table` con columnas `.col-id`, `.col-money`
+- Page headers: `.emp-page-header`, `.emp-page-title`, `.emp-page-subtitle`
+- Empty states: `.emp-empty-state`
 
 **Utilidades**:
 - `.tabular-nums` para columnas numéricas alineadas
@@ -240,7 +240,7 @@ PARCIAL → "Pago parcial"
 - Auto-traducción de badges, chips, pills en el DOM
 - Preserva íconos Material Symbols
 - MutationObserver para updates dinámicos
-- Función global `SOL_UX.translateStatus()`
+- Función global `EMPLIADOS_UX.translateStatus()`
 
 #### 2. Formatos Consistentes
 
@@ -260,7 +260,7 @@ Antes: "$ 2.372.500", "$1.8M (58%)", "$30.800"
 Después: "$2.372.500"
 ```
 - Formato: `$1.234.567` (sin espacios, punto separador miles)
-- Función: `SOL_UX.formatMoney(amount)`
+- Función: `EMPLIADOS_UX.formatMoney(amount)`
 
 **Fechas corregidas** (BACKLOG item 4):
 ```
@@ -269,7 +269,7 @@ Solución: Ajuste por offset timezone local (ART)
 ```
 - Formato: `dd/mm/aaaa` consistente
 - DateTime: `dd/mm/aaaa hh:mm` (24h)
-- Funciones: `SOL_UX.formatDate()`, `SOL_UX.formatDateTime()`
+- Funciones: `EMPLIADOS_UX.formatDate()`, `EMPLIADOS_UX.formatDateTime()`
 
 **Números limpios**:
 - Formato: `1.234` con separador de miles español
@@ -294,11 +294,11 @@ Feedback visual: border-red-500 en error
 
 **Implementación**:
 ```html
-<td colspan="100" class="sol-empty-state py-12">
+<td colspan="100" class="emp-empty-state py-12">
   <div class="flex flex-col items-center gap-4 text-center">
-    <span class="material-symbols-outlined sol-empty-icon">inbox</span>
-    <p class="sol-empty-title">Sin resultados</p>
-    <p class="sol-empty-description">No se encontraron registros...</p>
+    <span class="material-symbols-outlined emp-empty-icon">inbox</span>
+    <p class="emp-empty-title">Sin resultados</p>
+    <p class="emp-empty-description">No se encontraron registros...</p>
   </div>
 </td>
 ```

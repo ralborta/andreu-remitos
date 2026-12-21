@@ -4,7 +4,7 @@
   function $(id) { return document.getElementById(id); }
 
   function paintViajesCount() {
-    var el = $("sol-met-viajes-count");
+    var el = $("emp-met-viajes-count");
     if (!el) return;
     fetch("/backend/api/viajes?limit=100", { credentials: "include" })
       .then(function (r) {
@@ -22,7 +22,7 @@
   paintViajesCount();
 
   function decir(texto) {
-    var p = $("sol-met-chat");
+    var p = $("emp-met-chat");
     if (p) p.textContent = texto;
   }
 
@@ -53,14 +53,14 @@
   }
 
   document.addEventListener("click", function (e) {
-    var root = e.target.closest("#sol-met-chat-box");
+    var root = e.target.closest("#emp-met-chat-box");
     if (!root) return;
     var btn = e.target.closest("button");
     if (!btn) return;
     e.preventDefault();
     e.stopPropagation();
-    var input = $("sol-met-pregunta");
-    if (String(btn.className).indexOf("sol-chat-chip") >= 0) {
+    var input = $("emp-met-pregunta");
+    if (String(btn.className).indexOf("emp-chat-chip") >= 0) {
       var q = (btn.textContent || "").replace(/\s+/g, " ").trim();
       if (input) input.value = q;
       preguntar(q);
@@ -70,7 +70,7 @@
     if (input) input.value = "";
   }, true);
 
-  var pregunta = $("sol-met-pregunta");
+  var pregunta = $("emp-met-pregunta");
   if (pregunta) pregunta.addEventListener("keydown", function (e) {
     if (e.key !== "Enter") return;
     e.preventDefault();

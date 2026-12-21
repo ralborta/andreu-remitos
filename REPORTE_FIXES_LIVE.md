@@ -250,8 +250,8 @@ Directorio: `screenshots-responsive/`
    - El HTML de Stitch tiene su propia navegación responsive (PR #10)
    - No es un bug; es la arquitectura actual del proyecto
 
-3. **Footer "Monitor SOL Activo" sigue hardcoded**:
-   - Los footers de los HTMLs de Stitch aún tienen `<span>Monitor SOL Activo</span>` hardcoded en verde
+3. **Footer "Monitor Empliados Activo" sigue hardcoded**:
+   - Los footers de los HTMLs de Stitch aún tienen `<span>Monitor Empliados Activo</span>` hardcoded en verde
    - El usuario reportó Issue #1 solo para el **header** (Topbar), no para footers
    - Si se requiere footer dinámico, necesita modificar ~20 archivos HTML o crear script JS compartido
    - **Decisión**: No incluido en este PR (Issue #1 específicamente mencionaba header)
@@ -279,7 +279,7 @@ Directorio: `screenshots-responsive/`
 ## Próximos Pasos (Opcional)
 
 1. **Smoke test manual exhaustivo**: Verificar status pill dinámico simulando WhatsApp desconectado
-2. **Footer "Monitor SOL Activo"**: Si se requiere dinámico, actualizar ~20 footers HTML o crear script compartido
+2. **Footer "Monitor Empliados Activo"**: Si se requiere dinámico, actualizar ~20 footers HTML o crear script compartido
 3. **Performance torre**: Investigar timeouts en carga inicial de `/`
 4. **Hamburger menu en Stitch HTMLs**: Si se desea unificar navegación, considerar rediseñar arquitectura para que todas las rutas usen AppShell
 

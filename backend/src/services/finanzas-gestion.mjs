@@ -195,7 +195,7 @@ export async function listarCobrosFinanzas(query) {
 function mensajeDefault(fac) {
   const vto = fac.fecha_vto || "sin vencimiento";
   return (
-    `Hola ${fac.razon_social || ""}, te escribo de SOL por la factura ${fac.numero}. ` +
+    `Hola ${fac.razon_social || ""}, te escribo de Empliados por la factura ${fac.numero}. ` +
     `Saldo ${money(saldoDe(fac))}, vencimiento ${vto}. ¿Me confirmás el pago o una fecha?`
   );
 }
