@@ -557,6 +557,9 @@ export interface GastoRendicion {
   notaAprobacion: string | null;
   aprobadoPor: string | null;
   historial: string[];
+  sapDocentry?: string | number | null;
+  sapDocnum?: string | number | null;
+  sapCompany?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -721,7 +724,7 @@ export async function downloadAuthenticatedFile(url: string, fallbackName: strin
   URL.revokeObjectURL(objectUrl);
 }
 
-/** Envío semi-fake al ERP (demo). */
+/** Preview asiento SAP (cuenta chofer + concepto). No postea. */
 export function enviarRendicionErp(body?: {
   estado?: string;
   q?: string;
@@ -735,21 +738,36 @@ export function enviarRendicionErp(body?: {
     mensaje: string;
     jobId: string;
     enviados: number;
+    listos?: number;
+    erroresCount?: number;
     montoTotal: number;
-    endpointSimulado: string;
-    preview: Array<{
-      codigo: string;
-      fecha: string;
-      chofer: string;
-      categoria: string;
-      monto: number | string;
-      estado: string;
-    }>;
+    preview: Array<Record<string, unknown>>;
     generadoEn: string;
   }>("/api/rendicion/enviar-erp", {
     method: "POST",
     body: JSON.stringify(body ?? {}),
   });
+}
+
+export function periodoRendicion() {
+  return api<{
+    actual: { id: string; desde: string; hasta: string } | null;
+    cerrados: Array<{
+      id: string;
+      desde: string;
+      hasta: string;
+      cerrado_por?: string | null;
+      cerrado_at?: string;
+    }>;
+    puedeCerrar: boolean;
+  }>("/api/rendicion/periodo");
+}
+
+export function cerrarPeriodoRendicion(body?: { id?: string; desde?: string; hasta?: string }) {
+  return api<{ ok: boolean; periodo: { id: string; desde: string; hasta: string } }>(
+    "/api/rendicion/periodo/cerrar",
+    { method: "POST", body: JSON.stringify(body ?? {}) },
+  );
 }
 
 export function resumenRendicion() {

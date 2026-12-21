@@ -23,6 +23,17 @@ import * as hojaStore from "../db/hoja-ruta-store.mjs";
 import { resumenAnticipoPorViaje } from "../services/rendicion-anticipo.mjs";
 import { sendWhatsAppMessage } from "../../../lib/builderbot-send.mjs";
 import * as convStore from "../db/conversations-store.mjs";
+import * as master from "../db/master-data-store.mjs";
+import { findChoferPorNombre } from "../../../lib/maestros-match.mjs";
+import { buildPurchaseInvoiceRendicion } from "../../../lib/sap-b1-rendicion.mjs";
+import {
+  periodoActual21a20,
+  puedeCerrarPeriodoRendicion,
+} from "../../../lib/rendicion-periodo.mjs";
+import {
+  listPeriodosCerrados,
+  cerrarPeriodo,
+} from "../db/rendicion-periodo-store.mjs";
 
 function mapGasto(row) {
   if (!row) return null;
@@ -74,6 +85,9 @@ function mapGasto(row) {
     textoOcr: row.texto_ocr || null,
     notaAprobacion: row.nota_aprobacion,
     aprobadoPor: row.aprobado_por,
+    sapDocentry: row.sap_docentry || null,
+    sapDocnum: row.sap_docnum || null,
+    sapCompany: row.sap_company || null,
     historial: row.historial ?? [],
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -193,9 +207,38 @@ export default async function rendicionRoutes(fastify) {
       .send(buf);
   });
 
+  fastify.get("/periodo", async (request) => {
+    const actual = periodoActual21a20();
+    const cerrados = await listPeriodosCerrados();
+    return {
+      actual,
+      cerrados,
+      puedeCerrar: puedeCerrarPeriodoRendicion(request.user),
+    };
+  });
+
+  fastify.post("/periodo/cerrar", async (request, reply) => {
+    if (!puedeCerrarPeriodoRendicion(request.user)) {
+      return reply.code(403).send({ error: "Solo Mayra puede cerrar el período de rendición." });
+    }
+    try {
+      const body = request.body ?? {};
+      const actual = periodoActual21a20();
+      const row = await cerrarPeriodo({
+        id: body.id || actual?.id,
+        desde: body.desde || actual?.desde,
+        hasta: body.hasta || actual?.hasta,
+        cerrado_por: request.user?.username || request.user?.nombre,
+      });
+      return { ok: true, periodo: row };
+    } catch (err) {
+      return reply.code(err.statusCode || 400).send({ error: err.message });
+    }
+  });
+
   /**
-   * Envío semi-fake al ERP (demo).
-   * No llama a un ERP real: arma el payload, simula latencia y responde OK con job id.
+   * Previsualiza el asiento SAP: cuenta del chofer + cuenta del concepto.
+   * No postea a producción. confirmar=true solo contra CompanyDB TEST_*.
    */
   fastify.post("/enviar-erp", async (request) => {
     const body = request.body ?? {};
@@ -207,30 +250,45 @@ export default async function rendicionRoutes(fastify) {
       desde: body.desde || undefined,
       hasta: body.hasta || undefined,
     });
-    const data = buildPlanillaRendicion(rows, { formato: "erp" });
+    const choferes = await master.listCollection("choferes", { activo: true });
+    const asientos = [];
+    for (const row of rows) {
+      if (row.sap_docentry) {
+        asientos.push({
+          ok: true,
+          skip: true,
+          preview: { codigo: row.codigo, motivo: `Ya está en SAP (${row.sap_docnum || row.sap_docentry}).` },
+        });
+        continue;
+      }
+      const tel = String(row.telefono || "").replace(/\D/g, "");
+      let chofer =
+        (tel &&
+          choferes.find(
+            (c) =>
+              String(c.telefono || "").replace(/\D/g, "") === tel ||
+              String(c.documento || "").replace(/\D/g, "") === tel,
+          )) ||
+        findChoferPorNombre(choferes, row.chofer_nombre);
+      asientos.push(buildPurchaseInvoiceRendicion({ gasto: row, chofer: chofer || {} }));
+    }
+    const listos = asientos.filter((a) => a.ok && !a.skip);
+    const errores = asientos.filter((a) => !a.ok);
     const jobId = `ERP-RND-${Date.now().toString(36).toUpperCase()}`;
     const montoTotal = rows.reduce((a, r) => a + (Number(r.monto) || 0), 0);
-    // Simula “handshake” con el ERP
-    await new Promise((r) => setTimeout(r, 650));
     return {
       ok: true,
-      modo: "demo",
+      modo: "preview",
       mensaje:
         rows.length === 0
-          ? "No hay gastos para enviar con ese filtro."
-          : `Simulación OK: ${rows.length} gasto(s) listos para el ERP (no se envió a un sistema real).`,
+          ? "No hay gastos para armar asiento."
+          : `Preview SAP: ${listos.length} listos (cuenta chofer + concepto). ${errores.length} con falta de cuenta/empresa. No se envió a SAP.`,
       jobId,
-      enviados: rows.length,
+      enviados: 0,
+      listos: listos.length,
+      erroresCount: errores.length,
       montoTotal,
-      endpointSimulado: "https://erp.demo.local/api/v1/gastos/import",
-      preview: data.filas.slice(0, 5).map((f) => ({
-        codigo: f.codigo,
-        fecha: f.fecha_iso,
-        chofer: f.chofer,
-        categoria: f.categoria_id,
-        monto: f.monto_num,
-        estado: f.estado_id,
-      })),
+      preview: asientos.slice(0, 12).map((a) => a.preview),
       generadoEn: new Date().toISOString(),
     };
   });

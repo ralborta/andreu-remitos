@@ -35,6 +35,7 @@ import * as convStore from "../db/conversations-store.mjs";
 import * as master from "../db/master-data-store.mjs";
 import { persistChatMedia } from "./chat-media.mjs";
 import { findChoferPorNombre } from "../../../lib/maestros-match.mjs";
+import { viajeBloqueadoPorCierre } from "../db/rendicion-periodo-store.mjs";
 
 function esAdministracion(chofer) {
   return String(chofer?.observacion || "").toUpperCase() === "ADMINISTRACION";
@@ -366,6 +367,7 @@ export async function procesarPendientesRendicionWhatsApp({
     const payload = draft.payload;
     const gasto = await rendicionStore.crearGasto({
       ...payload,
+      forzar_duplicado: true,
       nota_chofer: [
         payload.nota_chofer,
         `forzar_duplicado · ${forzar.motivo}`,
@@ -422,6 +424,12 @@ export async function asignarViajeRendicionWhatsApp({
     const msg = mensajeRendicionSoloChoferes();
     await enviar(phone, msg, { nombre });
     return { flow: "rendicion_solo_choferes", mensaje: msg, message: msg, bloqueado: true };
+  }
+
+  const cerrado = await viajeBloqueadoPorCierre(nro);
+  if (cerrado) {
+    await enviar(phone, cerrado.mensaje, { nombre });
+    return { flow: "rendicion_viaje_periodo_cerrado", mensaje: cerrado.mensaje, message: cerrado.mensaje };
   }
 
   const hoja = await hojaStore.findHojaPorNroViaje({
@@ -549,6 +557,14 @@ export async function procesarGastoWhatsApp({
   const conv = await convStore.getConversacion(phone);
   const nroViaje = convStore.nroViajeDelfosActivo(conv);
   const hojaId = conv?.hoja_ruta_activa_id || null;
+  if (nroViaje) {
+    const cerrado = await viajeBloqueadoPorCierre(nroViaje);
+    if (cerrado) {
+      await convStore.clearEsperandoComprobantesRendicion(phone).catch(() => {});
+      await enviar(phone, cerrado.mensaje, { nombre });
+      return { flow: "rendicion_viaje_periodo_cerrado", mensaje: cerrado.mensaje, message: cerrado.mensaje };
+    }
+  }
   if (!nroViaje) {
     const msg = mensajePedirViajeOHoja();
     await enviar(phone, msg, { nombre });
@@ -557,13 +573,8 @@ export async function procesarGastoWhatsApp({
   }
 
   const dup = await rendicionStore.buscarDuplicadoGasto({
-    telefono: phone,
-    nro_viaje_delfos: nroViaje,
     nro_t: interp.nro_t,
-    cuit_proveedor: interp.cuit_proveedor,
-    monto: interp.monto,
-    fecha_comprobante: interp.fecha_comprobante,
-    proveedor: interp.proveedor,
+    punto_venta: interp.punto_venta,
   });
   if (dup) {
     const notaParts = [
@@ -985,6 +996,24 @@ export async function procesarCargaEncargadoRendicion({
         ocrTexto,
         log,
       })) || {};
+  }
+
+  if (pending.nro_viaje) {
+    const cerrado = await viajeBloqueadoPorCierre(pending.nro_viaje);
+    if (cerrado) {
+      await enviar(phone, cerrado.mensaje, { nombre });
+      return { flow: "rendicion_viaje_periodo_cerrado", mensaje: cerrado.mensaje, message: cerrado.mensaje };
+    }
+  }
+
+  const dupEnc = await rendicionStore.buscarDuplicadoGasto({
+    nro_t: interp.nro_t,
+    punto_venta: interp.punto_venta,
+  });
+  if (dupEnc) {
+    const msg = mensajeDuplicadoGasto(dupEnc);
+    await enviar(phone, msg, { nombre });
+    return { flow: "rendicion_duplicado", gasto: dupEnc, mensaje: msg, message: msg };
   }
 
   if (pending.moneda === "CLP" && pending.tipo_cambio) {

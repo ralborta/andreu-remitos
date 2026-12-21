@@ -13,7 +13,6 @@ import {
   RENDICION_CATEGORIAS,
 } from "../../../lib/rendicion.mjs";
 import { getRendicionRules } from "../../../lib/rendicion-rules.mjs";
-import { normalizarFecha } from "../../../lib/horarios.mjs";
 
 const DATA_DIR = process.env.DATA_DIR || "./data";
 const FILE = path.join(DATA_DIR, "rendicion-gastos.json");
@@ -120,69 +119,50 @@ export async function getGasto(id) {
   return readAll().find((r) => r.id === id) ?? null;
 }
 
-function normNroTicket(raw) {
+export function normNroTicket(raw) {
   return String(raw || "")
     .replace(/\D/g, "")
     .replace(/^0+/, "");
 }
 
-/** 16/09/2026, 2026-09-16 y 16-09-2026 son el mismo día. */
-function normFechaClave(raw) {
-  if (raw == null || raw === "") return "";
-  return normalizarFecha(String(raw).trim()) || "";
-}
-
-/** Clave de dedupe: nº ticket + (CUIT|proveedor) + monto + fecha normalizada. */
-export function claveDuplicadoGasto(g = {}) {
-  const nro = normNroTicket(g.nro_t);
-  const cuit = String(g.cuit_proveedor || "").replace(/\D/g, "");
-  const monto =
-    g.monto != null && Number.isFinite(Number(g.monto))
-      ? Number(g.monto).toFixed(2)
-      : "";
-  const fecha = normFechaClave(g.fecha_comprobante);
-  const proveedor = String(g.proveedor || "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 40);
-  if (nro && (cuit.length >= 8 || proveedor) && monto !== "") {
-    return `nro:${nro}|id:${cuit || proveedor}|m:${monto}|f:${fecha}`;
-  }
-  if (nro && monto !== "") return `nro:${nro}|m:${monto}|f:${fecha}`;
-  if (cuit.length >= 8 && monto !== "" && fecha) {
-    return `cuit:${cuit}|m:${monto}|f:${fecha}`;
-  }
-  return null;
+function normPuntoVenta(raw) {
+  return String(raw || "")
+    .replace(/\D/g, "")
+    .replace(/^0+/, "");
 }
 
 /**
- * Busca el mismo comprobante ya cargado por este chofer.
- * No considera rechazados. El viaje no importa: un ticket fiscal no se carga dos veces.
+ * Duplicado = mismo Nº T (y P.V. si está).
+ * No usa monto ni concepto: hay miles de peajes al mismo valor.
+ */
+export function claveDuplicadoGasto(g = {}) {
+  const nro = normNroTicket(g.nro_t);
+  if (!nro) return null;
+  const pv = normPuntoVenta(g.punto_venta);
+  return pv ? `pv:${pv}|nro:${nro}` : `nro:${nro}`;
+}
+
+/**
+ * Mismo ticket fiscal ya cargado (cualquier chofer / admin).
+ * No considera rechazados. El viaje no importa.
  */
 export async function buscarDuplicadoGasto({
-  telefono,
   nro_t,
-  cuit_proveedor,
-  monto,
-  fecha_comprobante,
-  proveedor,
+  punto_venta,
 } = {}) {
-  const clave = claveDuplicadoGasto({
-    nro_t,
-    cuit_proveedor,
-    monto,
-    fecha_comprobante,
-    proveedor,
-  });
+  const clave = claveDuplicadoGasto({ nro_t, punto_venta });
   if (!clave) return null;
-  const phone = sanitizePhone(telefono);
   const rows = readAll().filter((r) => {
     if (r.estado === "rechazado") return false;
-    if (phone && r.telefono !== phone) return false;
     return claveDuplicadoGasto(r) === clave;
   });
   return rows[0] || null;
+}
+
+export async function listGastosPorViaje(nroViaje) {
+  const nro = String(nroViaje || "").trim();
+  if (!nro) return [];
+  return readAll().filter((r) => String(r.nro_viaje_delfos || "").trim() === nro);
 }
 
 export async function crearGasto(body = {}) {
@@ -193,6 +173,19 @@ export async function crearGasto(body = {}) {
   if (!RENDICION_CATEGORIAS.includes(categoria)) categoria = "otro";
   let estado = String(body.estado || "pendiente_aprobacion");
   if (!GASTO_ESTADOS.includes(estado)) estado = "pendiente_aprobacion";
+
+  if (!body.forzar_duplicado) {
+    const dup = await buscarDuplicadoGasto({
+      nro_t: body.nro_t,
+      punto_venta: body.punto_venta || body.pv,
+    });
+    if (dup) {
+      throw Object.assign(
+        new Error(`Ticket duplicado: ${dup.codigo} (Nº T ${dup.nro_t})`),
+        { statusCode: 409, duplicado: dup },
+      );
+    }
+  }
 
   const row = {
     id: `RG-${randomUUID().slice(0, 8).toUpperCase()}`,
@@ -250,6 +243,11 @@ export async function crearGasto(body = {}) {
     texto_ocr: body.texto_ocr ? String(body.texto_ocr).slice(0, 12000) : null,
     nota_aprobacion: null,
     aprobado_por: null,
+    sap_docentry: null,
+    sap_docnum: null,
+    sap_company: null,
+    sap_cuenta_chofer: null,
+    sap_cuenta_concepto: null,
     historial: [`${now} · Creado (${estado})`],
     created_at: now,
     updated_at: now,
@@ -289,6 +287,11 @@ const PATCH_KEYS = [
   "texto_ocr",
   "nota_aprobacion",
   "aprobado_por",
+  "sap_docentry",
+  "sap_docnum",
+  "sap_company",
+  "sap_cuenta_chofer",
+  "sap_cuenta_concepto",
 ];
 
 export async function actualizarGasto(id, patch = {}) {
@@ -391,6 +394,12 @@ export async function decidirGasto(
 
   const actual = await getGasto(id);
   if (!actual) return null;
+  if (estado === "rechazado" && actual.sap_docentry) {
+    throw Object.assign(
+      new Error("Este gasto ya está en SAP; no se puede anular desde acá."),
+      { statusCode: 400 },
+    );
+  }
 
   const rules = getRendicionRules();
   let nroDelfos = normStr(nro_viaje_delfos) || normStr(actual.nro_viaje_delfos);

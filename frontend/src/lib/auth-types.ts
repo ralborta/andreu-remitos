@@ -27,3 +27,8 @@ export function canDeleteRemitos(user: SessionUser | null | undefined) {
 export function canMutateParametros(user: SessionUser | null | undefined) {
   return user?.rol === "administrador" || user?.rol === "supervisor";
 }
+
+/** Cierre de período de rendición (21 al 20): Mayra. */
+export function canCerrarPeriodoRendicion(user: SessionUser | null | undefined) {
+  return String(user?.username || "").trim().toLowerCase() === "mduarte";
+}

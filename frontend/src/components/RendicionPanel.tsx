@@ -8,6 +8,8 @@ import {
   decidirGastosRendicionLote,
   downloadAuthenticatedFile,
   enviarRendicionErp,
+  periodoRendicion,
+  cerrarPeriodoRendicion,
   listGastosRendicion,
   listViajesAnticipoRendicion,
   metaRendicion,
@@ -27,6 +29,7 @@ import { browsableMediaUrl } from "@/lib/media-url";
 import { KpiCard } from "./ui";
 import { useConfirm } from "@/lib/confirm-context";
 import { useAuth } from "@/lib/auth-context";
+import { canCerrarPeriodoRendicion } from "@/lib/auth-types";
 import { RemitoImageLightbox } from "./RemitoImageLightbox";
 
 type Filtro = "todos" | "pendiente_aprobacion" | "aprobado" | "rechazado";
@@ -343,6 +346,16 @@ function GastoDetalleModal({
                 <span className="text-slate-400"> ({caso.montoOrigenLabel})</span>
               ) : null}
             </p>
+            {esClp ? (
+              <span className="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800">
+                Viaje Chile{caso.tcClpArs != null ? ` · TC ${caso.tcClpArs}` : ""}
+              </span>
+            ) : null}
+            {caso.sapDocentry ? (
+              <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-800">
+                SAP {caso.sapDocnum || caso.sapDocentry}
+              </span>
+            ) : null}
           </div>
           <button
             type="button"
@@ -706,7 +719,8 @@ function GastoDetalleModal({
           )}
         </div>
 
-        {caso.estado === "pendiente_aprobacion" && (
+        {(caso.estado === "pendiente_aprobacion" ||
+          (caso.estado === "aprobado" && !caso.sapDocentry)) && (
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
             <button
               type="button"
@@ -715,8 +729,9 @@ function GastoDetalleModal({
               className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
             >
               <X size={14} />
-              Rechazar
+              {caso.estado === "aprobado" ? "Sacar (antes de SAP)" : "Rechazar"}
             </button>
+            {caso.estado === "pendiente_aprobacion" && (
             <button
               type="button"
               disabled={busyId === caso.id || !puedeAprobar}
@@ -731,6 +746,7 @@ function GastoDetalleModal({
               <Check size={14} />
               Aprobar
             </button>
+            )}
           </div>
         )}
           </div>
@@ -762,6 +778,12 @@ export function RendicionPanel() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [erpBusy, setErpBusy] = useState(false);
   const [excelBusy, setExcelBusy] = useState<"mesa" | "erp" | null>(null);
+  const [periodo, setPeriodo] = useState<{
+    actual: { id: string; desde: string; hasta: string } | null;
+    cerrados: Array<{ id: string; desde: string; hasta: string }>;
+    puedeCerrar: boolean;
+  } | null>(null);
+  const [periodoBusy, setPeriodoBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [foto, setFoto] = useState<FotoPreview | null>(null);
   const [detalle, setDetalle] = useState<GastoRendicion | null>(null);
@@ -809,6 +831,18 @@ export function RendicionPanel() {
   useEffect(() => {
     void loadCotiz(false);
   }, [loadCotiz]);
+
+  const loadPeriodo = useCallback(async () => {
+    try {
+      setPeriodo(await periodoRendicion());
+    } catch {
+      setPeriodo(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadPeriodo();
+  }, [loadPeriodo]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -1139,12 +1173,10 @@ export function RendicionPanel() {
         : exportParams.estado;
 
     const ok = await confirm({
-      title: "Enviar al ERP (demo)",
+      title: "Previsualizar asiento SAP",
       message:
-        estadoErp === "aprobado"
-          ? "Va a simular el envío de gastos aprobados al ERP.\nNo conecta con un sistema real todavía."
-          : `Va a simular el envío de gastos en estado “${estadoErp}” al ERP.\nNo conecta con un sistema real todavía.`,
-      confirmLabel: "Simular envío",
+        "Arma el asiento: cuenta del chofer + cuenta del concepto (Felipe o Transportes).\nNo se envía a SAP todavía: es preview para controlar.",
+      confirmLabel: "Armar preview",
     });
     if (!ok) return;
 
@@ -1161,19 +1193,48 @@ export function RendicionPanel() {
       const preview =
         res.preview?.length > 0
           ? `\n\nPreview:\n${res.preview
-              .map((p) => `· ${p.codigo} · ${p.chofer || "—"} · $${p.monto}`)
+              .map((p) => {
+                const codigo = String(p.codigo ?? p.motivo ?? "—");
+                const chofer = p.chofer ? String(p.chofer) : "";
+                const cta = p.cuentaChofer ? ` chofer ${p.cuentaChofer}` : "";
+                const conc = p.cuentaConcepto ? ` concepto ${p.cuentaConcepto}` : "";
+                const emp = p.empresa ? String(p.empresa) : "";
+                return `· ${codigo} · ${chofer} ${emp}${cta}${conc}`.trim();
+              })
               .join("\n")}`
           : "";
       await confirm({
-        title: res.enviados > 0 ? "Envío simulado OK" : "Sin gastos para enviar",
-        message: `${res.mensaje}\n\nJob: ${res.jobId}\nEndpoint: ${res.endpointSimulado}${preview}`,
+        title: "Preview SAP",
+        message: `${res.mensaje}${preview}`,
         alert: true,
         confirmLabel: "Entendido",
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No pude simular el envío al ERP");
+      setError(err instanceof Error ? err.message : "No pude armar el preview SAP");
     } finally {
       setErpBusy(false);
+    }
+  }
+
+  async function cerrarPeriodoUi() {
+    if (!periodo?.actual) return;
+    const ok = await confirm({
+      title: "Cerrar período de rendición",
+      message:
+        `Vas a cerrar ${periodo.actual.desde} → ${periodo.actual.hasta}.\n` +
+        "Después nadie reabre esos viajes. Lo que falte va a un viaje nuevo.",
+      confirmLabel: "Cerrar período",
+    });
+    if (!ok) return;
+    setPeriodoBusy(true);
+    setError(null);
+    try {
+      await cerrarPeriodoRendicion(periodo.actual);
+      await loadPeriodo();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pude cerrar el período");
+    } finally {
+      setPeriodoBusy(false);
     }
   }
 
@@ -1373,11 +1434,22 @@ export function RendicionPanel() {
                   disabled={erpBusy}
                   onClick={() => void enviarAlErp()}
                   className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-[#fff] shadow-sm hover:bg-indigo-700 disabled:opacity-50"
-                  title="Simula el envío de gastos aprobados al ERP (demo, no es integración real)"
+                  title="Preview: cuenta del chofer + cuenta del concepto. No envía a SAP."
                 >
                   <Send size={14} className={erpBusy ? "animate-pulse" : undefined} />
-                  {erpBusy ? "Enviando…" : "Enviar al ERP"}
+                  {erpBusy ? "Armando…" : "Preview SAP"}
                 </button>
+                {canCerrarPeriodoRendicion(user) && periodo?.actual && (
+                  <button
+                    type="button"
+                    disabled={periodoBusy}
+                    onClick={() => void cerrarPeriodoUi()}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                    title={`Cierra ${periodo.actual.desde} → ${periodo.actual.hasta}. Después nadie reabre viajes de ese ciclo.`}
+                  >
+                    {periodoBusy ? "Cerrando…" : `Cerrar período ${periodo.actual.id}`}
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -1591,7 +1663,8 @@ export function RendicionPanel() {
                         {g.montoLabel}
                         {g.monedaOrigen === "CLP" && g.montoOrigenLabel ? (
                           <span className="ml-1 text-[11px] font-normal text-sky-600">
-                            ({g.montoOrigenLabel})
+                            (Chile {g.montoOrigenLabel}
+                            {g.tcClpArs != null ? ` · TC ${g.tcClpArs}` : ""})
                           </span>
                         ) : null}
                         {g.imagenUrl ? (
