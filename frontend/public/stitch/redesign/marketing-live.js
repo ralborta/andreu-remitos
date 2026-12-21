@@ -508,8 +508,9 @@
       ".mkt-post-tracking .mkt-post-brand{font-size:18px;margin-bottom:18px}" +
       ".mkt-post-tracking .mkt-post-kicker{color:#60a5fa}" +
       ".mkt-post-tracking .mkt-post-kicker i{display:none}" +
-      ".mkt-post-tracking .mkt-post-headline{margin-top:10px;font-size:24px;color:#fff}" +
-      ".mkt-post-lg.mkt-post-tracking .mkt-post-headline{font-size:30px}" +
+      ".mkt-post-tracking .mkt-post-headline{margin-top:10px;font-size:22px;color:#fff}" +
+      ".mkt-post-lg.mkt-post-tracking .mkt-post-headline{font-size:26px}" +
+      ".mkt-post-head,.mkt-post-headline,.mkt-post-sub{overflow:hidden}" +
       ".mkt-post-tracking .mkt-post-sub{margin-top:10px;font-size:12px;color:#cbd5e1}" +
       ".mkt-post-tracking .mkt-post-photo{width:48%;border-top-left-radius:42px;border-bottom-left-radius:42px}" +
       ".mkt-post-tracking .mkt-post-foot{padding:12px 14px 14px}" +
@@ -2828,18 +2829,30 @@
     return text.slice(0, max - 1).replace(/\s+\S*$/, "") + "…";
   }
 
+  function shortHeadline(p) {
+    if (p && p.headline) return clipText(p.headline, 46);
+    var title = String((p && p.title) || "TransitOne")
+      .replace(/[¡!]/g, "")
+      .trim();
+    var words = title.split(/\s+/).filter(Boolean);
+    if (words.length > 7) title = words.slice(0, 7).join(" ");
+    return clipText(title, 46);
+  }
+
   function pieceVisual(p) {
-    var title = String((p && (p.headline || p.title)) || "TransitOne").trim();
-    var excerpt = String((p && (p.subtitle || p.excerpt || p.body)) || "")
+    var excerpt = String((p && (p.subtitle || p.excerpt || p.concept || p.body)) || "")
       .replace(/\s+/g, " ")
       .trim();
     return {
-      kicker: String((p && p.kicker) || "Logística para tu negocio").trim(),
-      headline: clipText(title, 72),
-      subtitle: clipText(excerpt, 110) || "Conectá tu operación con cada entrega.",
-      cta: String((p && p.cta) || "Hablemos de tus envíos")
-        .replace(/\s*→\s*$/, "")
-        .trim(),
+      kicker: clipText(String((p && p.kicker) || "Logística para tu negocio").trim(), 32),
+      headline: shortHeadline(p),
+      subtitle: clipText(excerpt, 78) || "Conectá tu operación con cada entrega.",
+      cta: clipText(
+        String((p && p.cta) || "Hablemos de tus envíos")
+          .replace(/\s*→\s*$/, "")
+          .trim(),
+        28,
+      ),
     };
   }
 
