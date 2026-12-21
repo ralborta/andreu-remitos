@@ -917,21 +917,21 @@ export async function getResultados() {
     recommendations.push({
       level: "alta",
       text: `Hay ${operations.incidencias.abiertas} incidencias abiertas en la operación.`,
-      route: "/incidencias",
+      route: "/agentes/incidencias",
     });
   }
   if ((operations.reclamos.abiertos || 0) > 0) {
     recommendations.push({
       level: "alta",
       text: `Hay ${operations.reclamos.abiertos} reclamos abiertos.`,
-      route: "/reclamos",
+      route: "/agentes/reclamos",
     });
   }
   if ((operations.eta.demorasAbiertas || 0) > 0) {
     recommendations.push({
       level: "media",
       text: `Hay ${operations.eta.demorasAbiertas} demoras abiertas en la cola de ETA.`,
-      route: "/eta",
+      route: "/agentes/eta",
     });
   }
   if (expired > 0) {

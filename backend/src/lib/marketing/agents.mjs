@@ -690,7 +690,7 @@ export function buildResultsBrief(input) {
       agent: "operación",
       action: "Revisar incidencias",
       reason: `Hay ${incidencias.abiertas} incidencias abiertas. Conviene cerrar las de criticidad alta antes de comunicar plazos.`,
-      route: "/incidencias",
+      route: "/agentes/incidencias",
     });
   }
   if ((reclamos.abiertos || 0) > 0) {
@@ -698,7 +698,7 @@ export function buildResultsBrief(input) {
       agent: "operación",
       action: "Revisar reclamos",
       reason: `Hay ${reclamos.abiertos} reclamos abiertos. El mensaje comercial tiene que alinearse con esa carga.`,
-      route: "/reclamos",
+      route: "/agentes/reclamos",
     });
   }
   if ((eta.demorasAbiertas || 0) > 0) {
@@ -706,7 +706,7 @@ export function buildResultsBrief(input) {
       agent: "operación",
       action: "Mirar demoras",
       reason: `Hay ${eta.demorasAbiertas} demoras abiertas en la cola de ETA.`,
-      route: "/eta",
+      route: "/agentes/eta",
     });
   }
   if ((mkt.offersExpired || 0) > 0) {
