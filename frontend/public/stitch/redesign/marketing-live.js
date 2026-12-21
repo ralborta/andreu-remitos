@@ -3,11 +3,11 @@
  * Un solo IIFE, vanilla JS. Reemplaza el <main> según pageKey.
  */
 (function () {
-  var CARD = "rounded-2xl border border-slate-200 bg-white p-5";
+  var CARD = "rounded-xl border border-slate-200 bg-white p-4 shadow-sm";
   var BTN =
     "inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg text-[12px] font-semibold transition-colors";
   var BTN_PRIMARY =
-    BTN + " bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-60 disabled:cursor-wait";
+    BTN + " bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-60 disabled:cursor-wait";
   var BTN_SECONDARY = BTN + " border border-slate-200 bg-white hover:bg-slate-50 text-slate-800";
   var BTN_DANGER = BTN + " border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700";
   var INPUT =
@@ -81,15 +81,17 @@
 
   function notice(msg, tone) {
     return (
-      '<div class="rounded-xl border px-3 py-2 text-[12px] font-semibold ' +
+      '<div class="rounded-xl border px-3 py-2 text-[12px] font-semibold flex items-start gap-2 ' +
       (tone === "err"
         ? "border-rose-200 bg-rose-50 text-rose-800"
         : tone === "ok"
           ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-          : "border-slate-200 bg-slate-50 text-slate-700") +
+          : "border-slate-200 bg-white text-slate-700") +
       '">' +
+      icon(tone === "err" ? "error" : "info", 16) +
+      "<span>" +
       esc(msg) +
-      "</div>"
+      "</span></div>"
     );
   }
 
@@ -247,15 +249,22 @@
     );
   }
 
-  function statCard(label, value, hint) {
+  function statCard(label, value, hint, iconName) {
     return (
       '<div class="' +
       CARD +
       '">' +
-      '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">' +
+      '<div class="flex items-start justify-between gap-3">' +
+      '<div class="text-[12px] font-semibold text-slate-500">' +
       esc(label) +
       "</div>" +
-      '<div class="mt-1 text-[28px] font-bold tracking-tight text-slate-900">' +
+      (iconName
+        ? '<span class="w-8 h-8 rounded-lg bg-slate-50 text-slate-500 flex items-center justify-center">' +
+          icon(iconName, 18) +
+          "</span>"
+        : "") +
+      "</div>" +
+      '<div class="mt-2 text-[28px] font-bold tracking-tight text-slate-900">' +
       esc(String(value == null ? "—" : value)) +
       "</div>" +
       (hint
@@ -265,19 +274,74 @@
     );
   }
 
-  function pageHeader(title, subtitle, iconName) {
+  function pageHeader(title, subtitle, iconName, actionHtml) {
     return (
-      '<div class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-4 border-b border-slate-200">' +
+      '<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">' +
+      '<div class="flex items-start gap-3">' +
+      (iconName
+        ? '<span class="mt-0.5 w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-700 flex items-center justify-center shadow-sm">' +
+          icon(iconName, 20) +
+          "</span>"
+        : "") +
       "<div>" +
-      '<h1 class="text-[24px] font-bold tracking-tight text-slate-900 flex items-center gap-2">' +
-      (iconName ? icon(iconName, 26) : "") +
+      '<h1 class="text-[26px] font-bold tracking-tight text-slate-900">' +
       esc(title) +
       "</h1>" +
       (subtitle
-        ? '<p class="mt-1 text-[14px] text-slate-500 max-w-2xl">' + esc(subtitle) + "</p>"
+        ? '<p class="mt-1 text-[13px] text-slate-500 max-w-2xl">' + esc(subtitle) + "</p>"
         : "") +
-      "</div></div>"
+      "</div></div>" +
+      (actionHtml || "") +
+      "</div>"
     );
+  }
+
+  function relDay(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return fmtDate(iso);
+    var now = new Date();
+    var a = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    var b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.round((b - a) / 86400000);
+    if (diff === 0) return "Hoy";
+    if (diff === 1) return "Ayer";
+    return fmtDate(iso);
+  }
+
+  function sparkline(values) {
+    var nums = (values || []).map(Number).filter(function (n) {
+      return Number.isFinite(n);
+    });
+    if (nums.length < 2) nums = [nums[0] || 0, nums[0] || 0];
+    var min = Math.min.apply(null, nums);
+    var max = Math.max.apply(null, nums);
+    var span = max - min || 1;
+    var pts = nums
+      .map(function (n, i) {
+        var x = (i / (nums.length - 1)) * 120;
+        var y = 28 - ((n - min) / span) * 22;
+        return x.toFixed(1) + "," + y.toFixed(1);
+      })
+      .join(" ");
+    return (
+      '<svg viewBox="0 0 120 32" class="w-[120px] h-8" aria-hidden="true">' +
+      '<polyline fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' +
+      pts +
+      '"></polyline></svg>'
+    );
+  }
+
+  function applyMarketingChrome() {
+    if (document.getElementById("mkt-hub-style")) return;
+    var style = document.createElement("style");
+    style.id = "mkt-hub-style";
+    style.textContent =
+      "main{background:transparent}" +
+      ".sol-desk-root{border-radius:16px!important;border-color:#e2e8f0!important;box-shadow:0 1px 2px rgba(15,23,42,.04)!important}" +
+      ".sol-desk-root .sol-desk-send,.sol-desk-root [data-sol-desk-nueva]{background:#0f172a!important}" +
+      ".sol-desk-root [data-sol-desk-historial]{background:#f8fafc}";
+    document.head.appendChild(style);
   }
 
   function emptyState(msg) {
@@ -301,30 +365,45 @@
       );
     }
     var snap = cleexs.snapshot;
-    var score = snap.cleexsScore != null ? Math.round(snap.cleexsScore) : "—";
+    var score = snap.cleexsScore != null ? Math.round(snap.cleexsScore) : null;
     var brand = (snap.brand && snap.brand.name) || "—";
     var domain = (snap.brand && snap.brand.domain) || "";
     var latest = snap.latest || {};
-    var top3 = latest.brandInTop3Pct != null ? Math.round(latest.brandInTop3Pct) + "%" : "—";
+    var top3 = latest.brandInTop3Pct != null ? Math.round(latest.brandInTop3Pct) : null;
+    var history = (snap.history || [])
+      .slice()
+      .reverse()
+      .map(function (h) {
+        return h.cleexsScore;
+      });
+    var ring = score == null ? 0 : Math.max(0, Math.min(100, score));
     return (
-      '<div class="' +
-      CARD +
-      ' bg-gradient-to-br from-slate-900 to-slate-800 text-white border-slate-800">' +
-      '<div class="flex flex-wrap items-start justify-between gap-4">' +
+      '<div class="rounded-xl bg-slate-900 text-white p-4 shadow-sm">' +
+      '<div class="flex flex-wrap items-center gap-5">' +
       "<div>" +
       '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Cleexs Score</div>' +
       '<div class="mt-1 text-[40px] font-bold tracking-tight leading-none">' +
-      esc(String(score)) +
+      esc(score == null ? "—" : String(score)) +
       "</div>" +
-      '<div class="mt-2 text-[13px] text-slate-300">' +
+      '<div class="mt-2 text-[12px] text-slate-300">' +
       esc(brand) +
       (domain ? " · " + esc(domain) : "") +
       "</div></div>" +
-      '<div class="grid grid-cols-2 gap-3 text-right">' +
-      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Top 3</div><div class="text-[18px] font-bold">' +
-      esc(String(top3)) +
+      '<div class="relative h-16 w-16 rounded-full" style="background:conic-gradient(#60a5fa ' +
+      ring +
+      '%, #1e293b 0)">' +
+      '<div class="absolute inset-1.5 rounded-full bg-slate-900 flex items-center justify-center text-[12px] font-bold">' +
+      esc(score == null ? "—" : score + "/100") +
       "</div></div>" +
-      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Prompts</div><div class="text-[18px] font-bold">' +
+      '<div class="min-w-[140px]">' +
+      '<div class="text-[11px] text-slate-400 mb-1">Visibilidad de marca</div>' +
+      sparkline(history) +
+      "</div>" +
+      '<div class="ml-auto grid grid-cols-2 gap-4 text-right">' +
+      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Cobertura</div><div class="text-[20px] font-bold">' +
+      esc(top3 == null ? "—" : top3 + "%") +
+      "</div></div>" +
+      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Prompts analizados</div><div class="text-[20px] font-bold">' +
       esc(String(latest.promptsAnalyzed != null ? latest.promptsAnalyzed : "—")) +
       "</div></div>" +
       "</div></div></div>"
@@ -369,6 +448,7 @@
     var s = data.summary || {};
     var agents = data.agents || [];
     var campaigns = (data.campaigns || []).slice(0, 5);
+    var opportunities = (data.opportunities || []).slice(0, 4);
     var agentIcons = {
       estrategia: "calendar_month",
       email: "mail",
@@ -378,84 +458,257 @@
       difusion: "campaign",
       resultados: "monitoring",
     };
+    var agentMeta = {
+      estrategia: {
+        hint: s.campaigns ? s.campaigns + " campañas en el planificador" : "Organiza y propone campañas",
+        chip: s.campaigns ? "Propuesta lista" : "Sin campañas",
+        tone: s.campaigns ? "amber" : "slate",
+      },
+      email: {
+        hint: "Redacta y prepara emails.",
+        chip: (s.emailsApproved || 0) + " aprobado" + ((s.emailsApproved || 0) === 1 ? "" : "s"),
+        tone: "emerald",
+      },
+      contenidos: {
+        hint: "Genera ideas y piezas de contenido.",
+        chip: (s.pieces || 0) + " piezas",
+        tone: "amber",
+      },
+      ofertas: {
+        hint: "Crea y actualiza ofertas comerciales.",
+        chip: (s.offersExpired || 0) ? s.offersExpired + " ofertas requieren actualización" : "Ofertas al día",
+        tone: (s.offersExpired || 0) ? "amber" : "emerald",
+      },
+      visibilidad: {
+        hint: "Analiza la presencia de la marca en IA y Google.",
+        chip: "Visibilidad",
+        tone: "emerald",
+      },
+      difusion: {
+        hint: "Identifica ideas, blogs y directorios.",
+        chip: (s.diffusionOpportunities || 0) + " oportunidades de contenido",
+        tone: "sky",
+      },
+      resultados: {
+        hint: "Mide el desempeño y recomienda mejoras.",
+        chip: "Lista",
+        tone: "emerald",
+      },
+    };
+
+    function chip(text, tone) {
+      var cls =
+        tone === "emerald"
+          ? "bg-emerald-50 text-emerald-700"
+          : tone === "sky"
+            ? "bg-sky-50 text-sky-700"
+            : tone === "amber"
+              ? "bg-amber-50 text-amber-800"
+              : "bg-slate-100 text-slate-600";
+      return (
+        '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ' +
+        cls +
+        '">' +
+        esc(text) +
+        "</span>"
+      );
+    }
 
     var agentsHtml = agents
       .map(function (a) {
+        var meta = agentMeta[a.key] || { hint: a.description, chip: "Abrir", tone: "slate" };
         return (
-          '<button type="button" data-mkt-go="' +
+          '<button type="button" data-act="1" data-mkt-go="' +
           esc(a.route) +
-          '" class="' +
-          CARD +
-          ' text-left hover:border-blue-300 hover:shadow-sm transition-all group">' +
-          '<div class="flex items-center gap-2 text-blue-600">' +
-          icon(agentIcons[a.key] || "campaign", 22) +
-          '<span class="text-[14px] font-bold text-slate-900 group-hover:text-blue-700">' +
+          '" class="rounded-xl border border-slate-200 bg-white p-3 text-left hover:border-slate-300 hover:shadow-sm transition-all">' +
+          '<div class="flex items-start gap-2">' +
+          '<span class="w-8 h-8 rounded-lg bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">' +
+          icon(agentIcons[a.key] || "campaign", 18) +
+          "</span>" +
+          '<div class="min-w-0">' +
+          '<div class="text-[13px] font-bold text-slate-900">' +
           esc(a.name) +
-          "</span></div>" +
-          '<p class="mt-2 text-[12px] text-slate-500 leading-relaxed">' +
-          esc(a.description) +
-          "</p></button>"
+          "</div>" +
+          '<p class="mt-0.5 text-[11px] text-slate-500 leading-snug">' +
+          esc(meta.hint) +
+          "</p></div></div>" +
+          '<div class="mt-3 flex items-center justify-between gap-2">' +
+          '<span class="text-[11px] text-slate-500 truncate">' +
+          esc(meta.hint) +
+          "</span>" +
+          chip(meta.chip, meta.tone) +
+          "</div></button>"
+        );
+      })
+      .join("");
+
+    var actions = [];
+    if (campaigns[0]) {
+      actions.push({
+        title: "Revisar campaña de " + (campaigns[0].sourceLabel || campaigns[0].title),
+        hint: "Propuesta lista · " + (campaigns[0].audience || "Planificador"),
+        route: "/marketing/estrategia",
+      });
+    }
+    if (s.offersExpired) {
+      actions.push({
+        title: "Actualizar " + s.offersExpired + " ofertas vencidas",
+        hint: "Revisá y renová las ofertas que se vencieron.",
+        route: "/marketing/ofertas",
+      });
+    }
+    if (!data.sendingEnabled) {
+      actions.push({
+        title: "Conectar dominio para enviar emails",
+        hint: "Configurá tu dominio para habilitar el envío de campañas.",
+        route: "/marketing/email",
+      });
+    }
+    var actionsHtml = actions
+      .map(function (a) {
+        return (
+          '<button type="button" data-act="1" data-mkt-go="' +
+          esc(a.route) +
+          '" class="w-full flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0 text-left">' +
+          "<div><div class=\"text-[13px] font-semibold text-slate-900\">" +
+          esc(truncate(a.title, 54)) +
+          '</div><div class="text-[11px] text-slate-500">' +
+          esc(truncate(a.hint, 64)) +
+          '</div></div><span class="text-slate-400">' +
+          icon("arrow_forward", 16) +
+          "</span></button>"
         );
       })
       .join("");
 
     var campsHtml = campaigns.length
-      ? campaigns
+      ? '<div class="overflow-x-auto"><table class="w-full text-left">' +
+        '<thead><tr class="text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-100">' +
+        "<th class=\"py-2 font-semibold\">Campaña</th><th class=\"py-2 font-semibold\">Canal</th><th class=\"py-2 font-semibold\">Estado</th><th class=\"py-2 font-semibold\">Actualización</th><th></th></tr></thead><tbody>" +
+        campaigns
           .map(function (c) {
+            var channel = (c._count && c._count.emails ? "Email" : c.sourceType === "opportunity" ? "Rankear" : "Planificador");
             return (
-              '<div class="flex items-start justify-between gap-3 py-3 border-b border-slate-100 last:border-0">' +
-              "<div>" +
-              '<div class="text-[13px] font-semibold text-slate-900">' +
-              esc(truncate(c.title, 120)) +
-              "</div>" +
-              '<div class="mt-0.5 text-[11px] text-slate-500">' +
-              esc(c.audience || c.sourceLabel || "") +
-              "</div></div>" +
+              '<tr class="border-b border-slate-50 last:border-0">' +
+              '<td class="py-3 pr-3"><div class="text-[13px] font-semibold text-slate-900">' +
+              esc(truncate(c.title, 42)) +
+              '</div><div class="text-[11px] text-slate-500">' +
+              esc(truncate(c.objective || c.audience || "", 64)) +
+              "</div></td>" +
+              '<td class="py-3 pr-3 text-[12px] text-slate-600">' +
+              esc(channel) +
+              "</td>" +
+              '<td class="py-3 pr-3">' +
               badge(c.status) +
-              "</div>"
+              "</td>" +
+              '<td class="py-3 pr-3 text-[12px] text-slate-500">' +
+              esc(relDay(c.updatedAt || c.createdAt)) +
+              "</td>" +
+              '<td class="py-3 text-right"><button type="button" data-act="1" data-mkt-go="/marketing/estrategia" class="text-slate-400 hover:text-slate-700">' +
+              icon("arrow_forward", 16) +
+              "</button></td></tr>"
+            );
+          })
+          .join("") +
+        "</tbody></table></div>"
+      : emptyState("Todavía no hay campañas.");
+
+    var oppHtml = opportunities.length
+      ? opportunities
+          .map(function (o) {
+            return (
+              '<button type="button" data-act="1" data-mkt-go="/marketing/estrategia" class="w-full flex items-center justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0 text-left">' +
+              '<div class="min-w-0"><div class="text-[13px] font-semibold text-slate-900 truncate">' +
+              esc(o.keyword) +
+              '</div><div class="text-[11px] text-slate-500">Sugerida por Rankear</div></div>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+              chip("IA", "sky") +
+              chip("Google", "slate") +
+              icon("arrow_forward", 16) +
+              "</div></button>"
             );
           })
           .join("")
-      : emptyState("Todavía no hay campañas.");
+      : emptyState("Sin oportunidades abiertas.");
+
+    var steps = [
+      ["search", "Detecta"],
+      ["edit_calendar", "Planifica"],
+      ["inventory_2", "Prepara"],
+      ["check_circle", "Aprobás"],
+      ["monitoring", "Mide"],
+    ]
+      .map(function (step, i) {
+        return (
+          (i ? '<span class="text-slate-300">' + icon("arrow_forward", 14) + "</span>" : "") +
+          '<div class="flex flex-col items-center gap-1 min-w-[52px]">' +
+          '<span class="w-8 h-8 rounded-full bg-slate-50 border border-slate-200 text-slate-600 flex items-center justify-center">' +
+          icon(step[0], 16) +
+          '</span><span class="text-[10px] font-semibold text-slate-500">' +
+          esc(step[1]) +
+          "</span></div>"
+        );
+      })
+      .join("");
 
     return (
-      '<div class="space-y-5">' +
+      '<div class="space-y-4">' +
       opsBanner(true, null, data.workspaceName) +
       pageHeader(
         "Hub de Marketing",
         data.tagline ||
-          "Detectamos oportunidades, creamos tus campañas, las publicamos y medimos si funcionaron.",
+          "Detectamos oportunidades, creamos campañas y medimos resultados.",
         "campaign",
+        '<div class="flex items-center gap-2">' +
+          chip("Operativo", "sky") +
+          '<button type="button" data-act="1" data-mkt-go="/marketing/estrategia" class="' +
+          BTN_PRIMARY +
+          '">' +
+          icon("add", 16) +
+          " Nueva campaña</button></div>",
       ) +
+      '<div class="grid xl:grid-cols-[1.35fr_1fr] gap-3">' +
       cleexsScoreBlock(data.cleexs) +
-      '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
-      statCard("Campañas", s.campaigns, (s.campaignsApprovedOrActive || 0) + " activas/aprobadas") +
-      statCard("Ofertas", s.offersActive, (s.offersExpired || 0) + " vencidas") +
-      statCard("Emails", s.emailsDraft, (s.emailsApproved || 0) + " aprobados") +
-      statCard("Oportunidades", s.opportunitiesOpen, (s.pieces || 0) + " piezas") +
-      "</div>" +
-      '<div><h2 class="text-[15px] font-bold text-slate-900 mb-3">Agentes</h2>' +
-      '<div class="grid sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">' +
-      agentsHtml +
+      '<div class="grid grid-cols-2 gap-3">' +
+      statCard("Campañas", s.campaigns, (s.campaignsApprovedOrActive || 0) + " activas / aprobadas", "campaign") +
+      statCard("Ofertas", s.offersActive, (s.offersExpired || 0) + " vencidas", "sell") +
+      statCard("Emails", s.emailsDraft, (s.emailsApproved || 0) + " aprobados", "mail") +
+      statCard("Oportunidades", s.opportunitiesOpen, (s.pieces || 0) + " piezas por preparar", "track_changes") +
       "</div></div>" +
-      '<div class="grid lg:grid-cols-2 gap-4">' +
-      '<div class="' +
+      '<div class="grid xl:grid-cols-[1.4fr_0.8fr] gap-3">' +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-2">Últimas campañas</h2>' +
+      '"><div class="mb-3"><h2 class="text-[15px] font-bold text-slate-900">Agentes de Marketing</h2>' +
+      '<p class="text-[12px] text-slate-500">Agentes especializados que proponen acciones. Vos revisás, aprobás y definís los próximos pasos.</p></div>' +
+      '<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">' +
+      agentsHtml +
+      "</div></section>" +
+      '<div class="space-y-3">' +
+      '<section class="' +
+      CARD +
+      '"><h2 class="text-[15px] font-bold text-slate-900">Próximas acciones</h2>' +
+      '<p class="text-[12px] text-slate-500 mb-1">Acciones clave sugeridas por los agentes.</p>' +
+      (actionsHtml || emptyState("Sin acciones pendientes.")) +
+      "</section>" +
+      '<section class="' +
+      CARD +
+      '"><h2 class="text-[15px] font-bold text-slate-900 mb-3">Cómo trabaja</h2>' +
+      '<div class="flex items-center justify-between gap-1">' +
+      steps +
+      "</div></section></div></div>" +
+      '<div class="grid xl:grid-cols-[1.4fr_0.8fr] gap-3">' +
+      '<section class="' +
+      CARD +
+      '"><h2 class="text-[15px] font-bold text-slate-900">Últimas campañas</h2>' +
+      '<p class="text-[12px] text-slate-500 mb-2">Campañas recientes con su canal, estado y última actualización.</p>' +
       campsHtml +
-      '<button type="button" data-mkt-go="/marketing/estrategia" class="' +
-      BTN_SECONDARY +
-      ' mt-3 w-full">Ir al Planificador</button></div>' +
-      '<div class="' +
+      "</section>" +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-2">Cómo trabaja</h2>' +
-      '<ol class="space-y-3 text-[13px] text-slate-600 list-decimal list-inside">' +
-      "<li><strong class=\"text-slate-900\">Rankear</strong> detecta oportunidades de visibilidad en IA y Google.</li>" +
-      "<li><strong class=\"text-slate-900\">Planificador</strong> propone campañas desde el catálogo y esas oportunidades.</li>" +
-      "<li><strong class=\"text-slate-900\">Email y Promociones</strong> dejan borradores aprobables (sin envío hasta dominio).</li>" +
-      "<li><strong class=\"text-slate-900\">Contenidos y Menciones</strong> preparan piezas y contactos.</li>" +
-      "<li><strong class=\"text-slate-900\">Analítica</strong> recomienda el próximo movimiento.</li>" +
-      "</ol></div></div></div>"
+      '"><h2 class="text-[15px] font-bold text-slate-900">Oportunidades detectadas</h2>' +
+      '<p class="text-[12px] text-slate-500 mb-1">Temas y piezas sugeridas por los agentes para aumentar la visibilidad.</p>' +
+      oppHtml +
+      "</section></div></div>"
     );
   }
 
@@ -3417,6 +3670,7 @@
   }
 
   function boot() {
+    applyMarketingChrome();
     var key = pageKey();
     var main = document.querySelector("main");
     if (main) {
