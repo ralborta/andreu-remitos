@@ -577,7 +577,7 @@
       '">' +
       "<h2 class=\"text-[16px] font-bold text-slate-900\">No hay datos de Marketing</h2>" +
       '<p class="mt-2 text-[13px] text-slate-600">La API falló; no se muestran KPIs inventados. Reintentá cuando el backend esté disponible.</p>' +
-      '<button type="button" data-mkt="reload" class="' +
+      '<button type="button" data-act="1" data-mkt="reload" class="' +
       BTN_PRIMARY +
       ' mt-4">Reintentar</button>' +
       "</div></div>";
@@ -1214,7 +1214,7 @@
       '">' +
       '<h2 class="text-[16px] font-bold text-slate-900">Proponer desde catálogo</h2>' +
       '<p class="mt-1 mb-4 text-[12px] text-slate-500">Elegí el servicio, el objetivo y el público. La propuesta queda abajo, lista para aprobar.</p>' +
-      '<form id="mkt-propose" class="space-y-3.5">' +
+      '<form id="mkt-propose" class="space-y-3.5" novalidate>' +
       '<div><label class="' +
       LABEL +
       '">Servicio / producto</label><select name="catalogItemId" class="' +
@@ -1239,6 +1239,7 @@
       '">Notas</label><textarea name="notes" class="' +
       TEXTAREA +
       '" placeholder="Contexto adicional"></textarea></div>' +
+      formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
       ' w-full h-10">' +
@@ -1250,7 +1251,7 @@
       ' space-y-4">' +
       '<div><h2 class="text-[16px] font-bold text-slate-900">Catálogo</h2>' +
       '<p class="mt-1 text-[12px] text-slate-500">Estos ítems alimentan las propuestas.</p></div>' +
-      '<form id="mkt-catalog" class="grid sm:grid-cols-2 gap-3" autocomplete="off">' +
+      '<form id="mkt-catalog" class="grid sm:grid-cols-2 gap-3" autocomplete="off" novalidate>' +
       '<div><label class="' +
       LABEL +
       '">Tipo</label><select name="catKind" class="' +
@@ -1276,9 +1277,11 @@
       '">Audiencia</label><input name="catAudience" class="' +
       INPUT +
       '" maxlength="1000" placeholder="Público típico"/></div>' +
-      '<div class="sm:col-span-2"><button type="submit" data-act="1" class="' +
+      '<div class="sm:col-span-2">' +
+      formErrorSlot() +
+      '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
-      '">Agregar al catálogo</button></div></form>' +
+      ' mt-2">Agregar al catálogo</button></div></form>' +
       '<div class="space-y-2">' +
       catalogList +
       "</div></section>" +
@@ -1286,7 +1289,7 @@
       CARD +
       '">' +
       '<h2 class="text-[16px] font-bold text-slate-900 mb-3">Nueva campaña manual</h2>' +
-      '<form id="mkt-campaign" class="space-y-3">' +
+      '<form id="mkt-campaign" class="space-y-3" novalidate>' +
       '<div><label class="' +
       LABEL +
       '">Título</label><input name="title" class="' +
@@ -1313,6 +1316,7 @@
       '">Hasta</label><input type="date" name="endsAt" class="' +
       INPUT +
       '"/></div></div>' +
+      formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
       '">Crear campaña</button></form>' +
@@ -1339,6 +1343,51 @@
     };
   }
 
+  function formErrorSlot() {
+    return '<p data-mkt-form-error class="hidden text-[12px] font-semibold text-rose-700"></p>';
+  }
+
+  function formError(form, message, fieldName) {
+    toast(message, "err");
+    if (!form) return;
+    var slot = form.querySelector("[data-mkt-form-error]");
+    if (!slot) {
+      slot = document.createElement("p");
+      slot.setAttribute("data-mkt-form-error", "1");
+      slot.className = "text-[12px] font-semibold text-rose-700";
+      form.appendChild(slot);
+    }
+    slot.textContent = message;
+    slot.classList.remove("hidden");
+    var field = fieldName ? form.querySelector('[name="' + fieldName + '"]') : form.querySelector("[required]");
+    if (field) {
+      field.classList.add("border-rose-400", "ring-2", "ring-rose-200");
+      try {
+        field.focus();
+      } catch (e) {}
+      field.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function clearFormError(form) {
+    if (!form) return;
+    var slot = form.querySelector("[data-mkt-form-error]");
+    if (slot) {
+      slot.textContent = "";
+      slot.classList.add("hidden");
+    }
+    form.querySelectorAll(".border-rose-400").forEach(function (el) {
+      el.classList.remove("border-rose-400", "ring-2", "ring-rose-200");
+    });
+  }
+
+  function prepareMarketingForms(root) {
+    if (!root) return;
+    root.querySelectorAll("form").forEach(function (form) {
+      form.setAttribute("novalidate", "novalidate");
+    });
+  }
+
   function wireEstrategia(root) {
     var propose = root.querySelector("#mkt-propose");
     if (propose) {
@@ -1348,9 +1397,10 @@
         var catalogItemId = String(fd.get("catalogItemId") || "");
         var goal = String(fd.get("goal") || "");
         if (!catalogItemId || !goal) {
-          toast("Elegí servicio y objetivo para proponer la campaña.", "err");
+          formError(propose, "Elegí servicio y objetivo para proponer la campaña.", !catalogItemId ? "catalogItemId" : "goal");
           return;
         }
+        clearFormError(propose);
         var btn = propose.querySelector('button[type="submit"]');
         var restore = setBusy(btn, "Proponiendo…");
         mut(
@@ -1381,13 +1431,14 @@
         var priceText = String(fd.get("catPrice") || "").trim();
         var audience = String(fd.get("catAudience") || "").trim();
         if (name.length < 2 || description.length < 5) {
-          toast("Completá nombre y descripción.", "err");
+          formError(cat, "Completá nombre y descripción.", name.length < 2 ? "catName" : "catDescription");
           return;
         }
         if (priceText && !/\d/.test(priceText)) {
-          toast("El precio debe incluir un número (ej: $ 18.500).", "err");
+          formError(cat, "El precio debe incluir un número (ej: $ 18.500).", "catPrice");
           return;
         }
+        clearFormError(cat);
         mut(
           "/api/marketing/catalog",
           {
@@ -1418,9 +1469,10 @@
           audience: String(fd.get("audience") || "").trim() || undefined,
         };
         if (!body.title || body.title.length < 3 || !body.objective || body.objective.length < 5) {
-          toast("Completá título y objetivo.", "err");
+          formError(camp, "Completá título y objetivo.", !body.title || body.title.length < 3 ? "title" : "objective");
           return;
         }
+        clearFormError(camp);
         var starts = dateInputToIso(fd.get("startsAt"));
         var ends = dateInputToIso(fd.get("endsAt"));
         if (starts) body.startsAt = starts;
@@ -1713,7 +1765,7 @@
       "</div>" +
       '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Acción principal</span>' +
       "</div>" +
-      '<form id="mkt-reply" class="space-y-3.5">' +
+      '<form id="mkt-reply" class="space-y-3.5" novalidate>' +
       '<div class="grid sm:grid-cols-2 gap-3">' +
       '<div><label class="' +
       LABEL +
@@ -1731,6 +1783,7 @@
       '">Qué pidió o preguntó</label><textarea name="requestText" class="' +
       TEXTAREA +
       '" required minlength="5" placeholder="Ej. Quiere saber tiempos de última milla en CABA y pide que lo llamen"></textarea></div>' +
+      formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
       ' h-10 px-5">' +
@@ -1768,9 +1821,10 @@
         var fd = new FormData(reply);
         var requestText = String(fd.get("requestText") || "").trim();
         if (requestText.length < 5) {
-          toast("Contá qué pidió el cliente.", "err");
+          formError(reply, "Contá qué pidió el cliente.", "requestText");
           return;
         }
+        clearFormError(reply);
         var btn = reply.querySelector('button[type="submit"]');
         var restore = setBusy(btn, "Generando…");
         mut(
@@ -2095,7 +2149,7 @@
       "</div>" +
       '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de promociones</span>' +
       "</div>" +
-      '<form id="mkt-offer" class="space-y-3.5">' +
+      '<form id="mkt-offer" class="space-y-3.5" novalidate>' +
       '<div><label class="' +
       LABEL +
       '">Concepto</label><textarea name="concept" class="' +
@@ -2157,6 +2211,7 @@
       ymdFromDate(later) +
       '"/></div>' +
       "</div>" +
+      formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
       ' h-10 px-5">' +
@@ -2186,14 +2241,15 @@
         var fd = new FormData(form);
         var concept = String(fd.get("concept") || "").trim();
         if (concept.length < 8) {
-          toast("Contá el concepto de la promoción.", "err");
+          formError(form, "Contá el concepto de la promoción.", "concept");
           return;
         }
         var priceText = String(fd.get("priceText") || "").trim();
         if (priceText && !/\d/.test(priceText)) {
-          toast("El precio debe incluir un número (ej: $ 18.500).", "err");
+          formError(form, "El precio debe incluir un número (ej: $ 18.500).", "priceText");
           return;
         }
+        clearFormError(form);
         var channels = fd.getAll("channel").map(function (x) {
           return String(x);
         });
@@ -2502,7 +2558,7 @@
       "</div>" +
       '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de visibilidad</span>' +
       "</div>" +
-      '<form id="mkt-rankear" class="space-y-3.5">' +
+      '<form id="mkt-rankear" class="space-y-3.5" novalidate>' +
       '<div><label class="' +
       LABEL +
       '">Concepto</label><textarea name="concept" class="' +
@@ -2527,6 +2583,7 @@
       goalOpts +
       "</select></div>" +
       "</div>" +
+      formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
       ' h-10 px-5">' +
@@ -2565,9 +2622,10 @@
         var fd = new FormData(form);
         var concept = String(fd.get("concept") || "").trim();
         if (concept.length < 8) {
-          toast("Contá el concepto del análisis.", "err");
+          formError(form, "Contá el concepto del análisis.", "concept");
           return;
         }
+        clearFormError(form);
         var btn = form.querySelector('button[type="submit"]');
         var restore = setBusy(btn, "Analizando…");
         mut(
@@ -2938,7 +2996,7 @@
       "</div>" +
       '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de contenidos</span>' +
       "</div>" +
-      '<form id="mkt-piece" class="space-y-3.5">' +
+      '<form id="mkt-piece" class="space-y-3.5" novalidate>' +
       '<div><label class="' +
       LABEL +
       '">Concepto</label><textarea name="concept" class="' +
@@ -2991,6 +3049,7 @@
       toneOpts +
       "</select></div>" +
       "</div>" +
+      formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
       ' h-10 px-5">' +
@@ -3020,9 +3079,10 @@
         var fd = new FormData(form);
         var concept = String(fd.get("concept") || "").trim();
         if (concept.length < 8) {
-          toast("Contá el concepto de la pieza.", "err");
+          formError(form, "Contá el concepto de la pieza.", "concept");
           return;
         }
+        clearFormError(form);
         var btn = form.querySelector('button[type="submit"]');
         var restore = setBusy(btn, "Generando…");
         mut(
@@ -3226,6 +3286,13 @@
               "</div>" +
               '<button type="button" data-act="1" data-mkt-mention-pitch="' +
               esc(o.id) +
+              '" data-fallback-concept="' +
+              esc(
+                "Presentar a TransitOne en " +
+                  title +
+                  (topic ? " sobre " + topic : "") +
+                  " con tracking y última milla",
+              ) +
               '" class="' +
               BTN_PRIMARY +
               ' shrink-0">Generar propuesta</button></div>' +
@@ -3301,7 +3368,7 @@
       "</div>" +
       '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de menciones</span>' +
       "</div>" +
-      '<form id="mkt-menciones" class="space-y-3.5">' +
+      '<form id="mkt-menciones" class="space-y-3.5" novalidate>' +
       '<div><label class="' +
       LABEL +
       '">Concepto</label><textarea name="concept" class="' +
@@ -3326,6 +3393,7 @@
       catOpts +
       "</select></div>" +
       "</div>" +
+      formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
       ' h-10 px-5">' +
@@ -3357,9 +3425,10 @@
         e.preventDefault();
         var brief = mentionConceptFromForm(root);
         if (!brief.concept || brief.concept.length < 8) {
-          toast("Contá el concepto de la mención.", "err");
+          formError(form, "Contá el concepto de la mención.", "concept");
           return;
         }
+        clearFormError(form);
         var btn = form.querySelector('button[type="submit"]');
         var restore = setBusy(btn, "Generando…");
         mut(
@@ -3382,7 +3451,14 @@
       btn.addEventListener("click", function () {
         var brief = mentionConceptFromForm(root);
         if (!brief.concept || brief.concept.length < 8) {
-          toast("Primero completá el concepto del agente.", "err");
+          var fallback = String(btn.getAttribute("data-fallback-concept") || "").trim();
+          if (fallback.length >= 8) {
+            brief.concept = fallback;
+            brief.criteria = brief.criteria || "Tono profesional, sin inventar cifras, y pedir un espacio en el medio.";
+          }
+        }
+        if (!brief.concept || brief.concept.length < 8) {
+          formError(form, "Contá el concepto de la mención.", "concept");
           return;
         }
         var restore = setBusy(btn, "Generando…");
@@ -3732,7 +3808,7 @@
       "</div>" +
       '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de resultados</span>' +
       "</div>" +
-      '<form id="mkt-analitica" class="space-y-3.5">' +
+      '<form id="mkt-analitica" class="space-y-3.5" novalidate>' +
       '<div><label class="' +
       LABEL +
       '">Concepto</label><textarea name="concept" class="' +
@@ -3756,6 +3832,7 @@
       '">' +
       goalOpts +
       "</select></div></div>" +
+      formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
       ' h-10 px-5">' +
@@ -3811,9 +3888,10 @@
       e.preventDefault();
       var concept = String((form.concept && form.concept.value) || "").trim();
       if (concept.length < 8) {
-        toast("Contá el concepto del análisis.", "err");
+        formError(form, "Contá el concepto del análisis.", "concept");
         return;
       }
+      clearFormError(form);
       var btn = form.querySelector('button[type="submit"]');
       var restore = setBusy(btn, "Generando…");
       mut(
@@ -3856,6 +3934,7 @@
       return;
     }
     main.innerHTML = html;
+    prepareMarketingForms(main);
     wireNav(main);
     if (typeof wireFn === "function") wireFn(main);
   }
