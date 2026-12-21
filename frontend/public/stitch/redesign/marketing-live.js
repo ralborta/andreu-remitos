@@ -1121,7 +1121,7 @@
             return (
               '<article class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center gap-3">' +
               '<div class="min-w-0 flex-1">' +
-              '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Consulta de cliente</div>' +
+              '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Pregunta</div>' +
               '<p class="mt-1 text-[14px] font-semibold text-slate-900">' +
               esc(text) +
               "</p></div>" +
@@ -1248,28 +1248,25 @@
         data.sendingEnabled
           ? "Envío habilitado."
           : "Los correos quedan en borrador para revisar. El envío real se habilita cuando esté conectado el dominio.",
-        data.sendingEnabled ? "ok" : "err",
+        data.sendingEnabled ? "ok" : "",
       ) +
       '<div class="grid sm:grid-cols-3 gap-3">' +
       statCard("Borradores", emails.filter(function (e) { return e.status === "draft"; }).length, "Para revisar") +
       statCard("Aprobados", emails.filter(function (e) { return e.status === "approved"; }).length, "Listos cuando haya envío") +
-      statCard("Consultas", questions.length, "Clientes que preguntaron") +
+      statCard("Consultas", questions.length, "Preguntas abiertas") +
       "</div>" +
-      '<div class="grid xl:grid-cols-[1.1fr_0.9fr] gap-4">' +
       '<section class="' +
       CARD +
-      ' space-y-3">' +
-      '<div><h2 class="text-[16px] font-bold text-slate-900">Clientes que pidieron contacto</h2>' +
-      '<p class="mt-1 text-[12px] text-slate-500">Estas consultas salen de Rankear. Generá la respuesta y revisala abajo.</p></div>' +
-      '<div class="space-y-3">' +
-      questionHtml +
-      "</div></section>" +
-      '<section class="' +
-      CARD +
-      '">' +
-      '<h2 class="text-[16px] font-bold text-slate-900">Nueva respuesta</h2>' +
-      '<p class="mt-1 mb-4 text-[12px] text-slate-500">Usalo cuando un cliente escribe o pide que lo contacten. No hace falta una campaña.</p>' +
+      ' border-blue-200 bg-gradient-to-br from-white to-blue-50/40">' +
+      '<div class="flex flex-wrap items-start justify-between gap-3 mb-4">' +
+      "<div>" +
+      '<h2 class="text-[18px] font-bold text-slate-900">Responder a un cliente</h2>' +
+      '<p class="mt-1 text-[13px] text-slate-600">Si alguien escribe o pide que lo contacten, armá el correo acá. No hace falta una campaña.</p>' +
+      "</div>" +
+      '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Acción principal</span>' +
+      "</div>" +
       '<form id="mkt-reply" class="space-y-3.5">' +
+      '<div class="grid sm:grid-cols-2 gap-3">' +
       '<div><label class="' +
       LABEL +
       '">Nombre (opcional)</label><input name="contactName" class="' +
@@ -1277,19 +1274,28 @@
       '" placeholder="Ej. María"/></div>' +
       '<div><label class="' +
       LABEL +
-      '">Qué pidió o preguntó</label><textarea name="requestText" class="' +
-      TEXTAREA +
-      '" required minlength="5" placeholder="Ej. Quiere saber tiempos de última milla en CABA y pide que lo llamen"></textarea></div>' +
-      '<div><label class="' +
-      LABEL +
       '">Canal</label><select name="channel" class="' +
       SELECT +
       '"><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="telefono">Teléfono</option><option value="web">Formulario web</option></select></div>' +
+      "</div>" +
+      '<div><label class="' +
+      LABEL +
+      '">Qué pidió o preguntó</label><textarea name="requestText" class="' +
+      TEXTAREA +
+      '" required minlength="5" placeholder="Ej. Quiere saber tiempos de última milla en CABA y pide que lo llamen"></textarea></div>' +
       '<button type="submit" data-act="1" class="' +
       BTN_PRIMARY +
-      ' w-full h-10">' +
+      ' h-10 px-5">' +
       icon("mail", 16) +
-      " Generar correo</button></form></section></div>" +
+      " Generar correo</button></form></section>" +
+      '<section class="' +
+      CARD +
+      ' space-y-3">' +
+      '<div><h2 class="text-[16px] font-bold text-slate-900">Preguntas de clientes</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Si ya hay una consulta cargada, generá la respuesta con un clic.</p></div>' +
+      '<div class="space-y-3">' +
+      questionHtml +
+      "</div></section>" +
       '<section class="' +
       CARD +
       ' space-y-3">' +
