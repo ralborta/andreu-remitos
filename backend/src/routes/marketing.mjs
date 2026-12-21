@@ -16,6 +16,7 @@ import {
   getOverview,
   getResultados,
   getVisibilidad,
+  analyzeVisibility,
   patchCampaign,
   patchCatalogItem,
   patchEmail,
@@ -77,6 +78,14 @@ export default async function marketingRoutes(fastify) {
   fastify.get("/visibilidad", async (_request, reply) => {
     try {
       return await getVisibilidad();
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  fastify.post("/visibilidad", async (request, reply) => {
+    try {
+      return reply.code(201).send(await analyzeVisibility(request.body ?? {}));
     } catch (err) {
       return sendError(reply, err);
     }

@@ -146,7 +146,7 @@
           "Rankear: " +
           (data.score != null ? "score " + data.score + " · " : "") +
           opps.length +
-          " oportunidades."
+          " oportunidades. Pedime un concepto y un criterio en la pantalla y armo el análisis."
         );
       });
     }

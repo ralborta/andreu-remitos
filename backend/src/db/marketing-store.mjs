@@ -15,6 +15,7 @@ const COLLECTIONS = [
   "pieces",
   "growthOpportunities",
   "growthRuns",
+  "visibilityRuns",
 ];
 
 function emptyDb() {

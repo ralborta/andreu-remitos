@@ -195,6 +195,7 @@
     covered: "Cubierta",
     candidate: "Candidata",
     recommended: "Recomendada",
+    ready: "Listo",
     servicio: "Servicio",
     producto: "Producto",
   };
@@ -1827,10 +1828,39 @@
   }
 
   /* ─── Visibilidad ─── */
+  var rankearFlash = null;
+
+  function refreshVisibilidad(flash) {
+    if (flash) rankearFlash = flash;
+    return api("/api/marketing/visibilidad")
+      .then(function (data) {
+        mount(renderVisibilidad(data), wireVisibilidad);
+        var targetId = rankearFlash && rankearFlash.runId;
+        if (targetId) {
+          var card = document.querySelector('[data-mkt-rankear-run="' + targetId + '"]');
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      })
+      .catch(function (err) {
+        toast((err && err.message) || "No se pudo actualizar Rankear.", "err");
+        throw err;
+      });
+  }
+
+  function campaignForOpportunity(campaigns, oppId) {
+    return (campaigns || []).find(function (c) {
+      return c.sourceType === "opportunity" && c.sourceRefId === oppId;
+    });
+  }
+
   function renderVisibilidad(data) {
     var google = data.google || {};
     var opps = data.opportunities || [];
     var questions = data.questions || [];
+    var campaigns = data.campaigns || [];
+    var runs = data.runs || [];
+    var goals = data.goals || [];
+    var latest = runs[0] || null;
     var weak =
       (data.cleexs &&
         data.cleexs.configured &&
@@ -1839,80 +1869,162 @@
         data.cleexs.snapshot.latest.weakPrompts) ||
       [];
 
+    var flashHtml = "";
+    if (rankearFlash && rankearFlash.text) {
+      flashHtml =
+        '<div class="rounded-2xl border px-4 py-3 text-[13px] font-semibold ' +
+        (rankearFlash.tone === "err"
+          ? "border-rose-200 bg-rose-50 text-rose-800"
+          : "border-emerald-200 bg-emerald-50 text-emerald-800") +
+        '">' +
+        esc(rankearFlash.text) +
+        "</div>";
+    }
+
+    var goalOpts = goals
+      .map(function (g) {
+        return '<option value="' + esc(g.key) + '">' + esc(g.label) + "</option>";
+      })
+      .join("");
+
+    var analysisHtml = latest
+      ? '<article data-mkt-rankear-run="' +
+        esc(latest.id) +
+        '" class="rounded-2xl border border-emerald-200 bg-white p-4 space-y-3' +
+        (rankearFlash && rankearFlash.runId === latest.id ? " ring-2 ring-emerald-400" : "") +
+        '">' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+        '<h3 class="text-[15px] font-bold text-slate-900">' +
+        esc(latest.title || latest.concept) +
+        "</h3>" +
+        badge(latest.status || "ready") +
+        "</div>" +
+        '<div class="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Concepto</div><p class="mt-1 text-[13px] text-slate-800">' +
+        esc(latest.concept) +
+        "</p></div>" +
+        '<div class="rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-blue-700">Criterio</div><p class="mt-1 text-[13px] text-slate-800">' +
+        esc(latest.criterionSummary || "") +
+        "</p></div>" +
+        '<p class="text-[13px] leading-6 text-slate-700">' +
+        esc(latest.diagnosis || "") +
+        "</p>" +
+        ((latest.recommendations || []).length
+          ? '<div class="space-y-2">' +
+            latest.recommendations
+              .map(function (r) {
+                return (
+                  '<div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">' +
+                  '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">' +
+                  esc(r.agent || "agente") +
+                  " · " +
+                  esc(r.action || "") +
+                  "</div>" +
+                  '<p class="mt-1 text-[13px] text-slate-800">' +
+                  esc(r.reason || "") +
+                  "</p></div>"
+                );
+              })
+              .join("") +
+            "</div>"
+          : "") +
+        "</article>"
+      : emptyState("Todavía no hay un análisis. Pedile a Rankear un concepto y un criterio.");
+
     var weakHtml = weak.length
       ? weak
           .map(function (w) {
             return (
-              '<div class="flex flex-wrap items-center justify-between gap-2 py-3 border-b border-slate-100 last:border-0">' +
-              "<div>" +
-              '<div class="text-[13px] font-semibold text-slate-900">' +
+              '<article class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center gap-3">' +
+              '<div class="min-w-0 flex-1">' +
+              '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Prompt débil</div>' +
+              '<p class="mt-1 text-[14px] font-semibold text-slate-900">' +
               esc(w.prompt) +
-              "</div>" +
-              '<div class="text-[11px] text-slate-500">Score ' +
+              "</p>" +
+              '<p class="mt-1 text-[12px] text-slate-500">Score ' +
               esc(String(w.score != null ? w.score : "—")) +
               " · Ganan: " +
               esc((w.top || []).join(", ") || "otros") +
-              "</div></div>" +
-              '<button type="button" data-mkt-weak-camp="' +
+              "</p></div>" +
+              '<button type="button" data-act="1" data-mkt-weak-camp="' +
               esc(w.prompt) +
               '" class="' +
               BTN_PRIMARY +
-              '">Crear campaña</button></div>'
+              ' shrink-0">Crear campaña</button></article>'
             );
           })
           .join("")
       : emptyState("Sin prompts débiles o Cleexs sin datos.");
 
-    var oppRows = opps.length
-      ? '<div class="overflow-x-auto"><table class="w-full text-left text-[12px]">' +
-        "<thead><tr class=\"text-[10px] uppercase tracking-wide text-slate-500 border-b border-slate-200\">" +
-        "<th class=\"py-2 pr-3\">Keyword</th><th class=\"py-2 pr-3\">Cluster</th><th class=\"py-2 pr-3\">Score</th>" +
-        "<th class=\"py-2 pr-3\">Búsquedas</th><th class=\"py-2 pr-3\">GSC</th><th class=\"py-2\">Acción</th></tr></thead><tbody>" +
-        opps
+    var oppHtml = opps.length
+      ? opps
           .map(function (o) {
+            var existing = campaignForOpportunity(campaigns, o.id);
             return (
-              "<tr class=\"border-b border-slate-100\">" +
-              '<td class="py-2.5 pr-3 font-semibold text-slate-900">' +
+              '<article class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center gap-3">' +
+              '<div class="min-w-0 flex-1">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+              '<h3 class="text-[14px] font-semibold text-slate-900">' +
               esc(o.keyword) +
-              "</td>" +
-              '<td class="py-2.5 pr-3 text-slate-600">' +
-              esc(o.cluster || "—") +
-              "</td>" +
-              '<td class="py-2.5 pr-3">' +
+              "</h3>" +
+              badge(o.status) +
+              "</div>" +
+              '<p class="mt-1 text-[12px] text-slate-500">' +
+              esc(o.cluster || "Sin cluster") +
+              " · score " +
               esc(String(o.opportunityScore ?? o.priority ?? "—")) +
-              "</td>" +
-              '<td class="py-2.5 pr-3">' +
+              " · " +
               fmtNum(o.monthlySearches) +
-              "</td>" +
-              '<td class="py-2.5 pr-3">' +
-              fmtNum(o.gscImpressions) +
-              " / " +
-              fmtNum(o.gscClicks) +
-              "</td>" +
-              '<td class="py-2.5"><button type="button" data-mkt-camp-from-opp="' +
-              esc(o.id) +
-              '" class="' +
-              BTN_PRIMARY +
-              '">Campaña</button></td></tr>'
+              " búsquedas</p>" +
+              (o.scoreReason
+                ? '<p class="mt-1 text-[12px] text-slate-600">' + esc(o.scoreReason) + "</p>"
+                : "") +
+              "</div>" +
+              (existing
+                ? '<button type="button" data-act="1" data-mkt-go="/marketing/estrategia" class="' +
+                  BTN_SECONDARY +
+                  ' shrink-0">Ver campaña</button>'
+                : '<button type="button" data-act="1" data-mkt-camp-from-opp="' +
+                  esc(o.id) +
+                  '" class="' +
+                  BTN_PRIMARY +
+                  ' shrink-0">Crear campaña</button>') +
+              "</article>"
             );
           })
-          .join("") +
-        "</tbody></table></div>"
+          .join("")
       : emptyState("Sin oportunidades.");
 
     var qHtml = questions.length
       ? questions
           .map(function (q) {
             return (
-              '<div class="py-2.5 border-b border-slate-100 last:border-0">' +
-              '<div class="text-[13px] font-semibold text-slate-900">' +
+              '<article class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">' +
+              '<div>' +
+              '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Pregunta real</div>' +
+              '<p class="mt-1 text-[14px] font-semibold text-slate-900">' +
               esc(q.question) +
-              "</div>" +
-              '<div class="text-[11px] text-slate-500">' +
+              "</p>" +
+              '<p class="mt-1 text-[12px] text-slate-500">' +
               esc(q.cluster || "") +
-              " · prioridad " +
-              esc(String(q.priority ?? "—")) +
-              "</div></div>"
+              "</p></div>" +
+              '<div class="flex flex-wrap gap-2">' +
+              '<button type="button" data-act="1" data-mkt-rankear-content="' +
+              esc(q.id || "") +
+              '" data-concept="' +
+              esc(q.question || "") +
+              '" data-keyword="' +
+              esc(q.cluster || "") +
+              '" class="' +
+              BTN_PRIMARY +
+              '">Generar contenido</button>' +
+              '<button type="button" data-act="1" data-mkt-rankear-reply="' +
+              esc(q.id || "") +
+              '" data-request="' +
+              esc(q.question || "") +
+              '" class="' +
+              BTN_SECONDARY +
+              '">Generar respuesta</button>' +
+              "</div></article>"
             );
           })
           .join("")
@@ -1923,46 +2035,142 @@
       opsBanner(true, null, data.workspaceName) +
       pageHeader(
         "Rankear",
-        "Presencia de marca en IA y Google, oportunidades y preguntas reales.",
+        "El agente lee la presencia de marca, pide concepto y criterio, y pasa el trabajo a campañas, contenidos y email.",
         "visibility",
       ) +
+      flashHtml +
       cleexsScoreBlock(data.cleexs) +
       '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' +
       statCard("Impresiones GSC", fmtNum(google.impressions)) +
       statCard("Clicks GSC", fmtNum(google.clicks)) +
       statCard("Búsquedas/mes", fmtNum(google.searches)) +
       "</div>" +
-      '<div class="' +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-2">Prompts débiles → campaña</h2>' +
+      ' border-blue-200 bg-gradient-to-br from-white to-blue-50/40">' +
+      '<div class="flex flex-wrap items-start justify-between gap-3 mb-4">' +
+      "<div>" +
+      '<h2 class="text-[18px] font-bold text-slate-900">Pedirle un análisis a Rankear</h2>' +
+      '<p class="mt-1 text-[13px] text-slate-600">Decile el concepto y el criterio. El agente cruza Cleexs, oportunidades y preguntas reales.</p>' +
+      "</div>" +
+      '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de visibilidad</span>' +
+      "</div>" +
+      '<form id="mkt-rankear" class="space-y-3.5">' +
+      '<div><label class="' +
+      LABEL +
+      '">Concepto</label><textarea name="concept" class="' +
+      TEXTAREA +
+      '" required minlength="8" placeholder="Ej. Entender por qué no aparecemos en última milla para e-commerce"></textarea></div>' +
+      '<div><label class="' +
+      LABEL +
+      '">Criterio</label><textarea name="criteria" class="' +
+      TEXTAREA +
+      '" placeholder="Ej. Priorizar consultas de contratación, no inventar scores y pasar solo lo accionable"></textarea></div>' +
+      '<div class="grid sm:grid-cols-2 gap-3">' +
+      '<div><label class="' +
+      LABEL +
+      '">Público</label><input name="audience" class="' +
+      INPUT +
+      '" placeholder="Ej. e-commerces en AMBA"/></div>' +
+      '<div><label class="' +
+      LABEL +
+      '">Objetivo</label><select name="goal" class="' +
+      SELECT +
+      '">' +
+      goalOpts +
+      "</select></div>" +
+      "</div>" +
+      '<button type="submit" data-act="1" class="' +
+      BTN_PRIMARY +
+      ' h-10 px-5">' +
+      icon("visibility", 16) +
+      " Generar análisis</button></form></section>" +
+      '<section class="space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Último análisis</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Diagnóstico con concepto, criterio y pase a los otros agentes.</p></div>' +
+      analysisHtml +
+      "</section>" +
+      '<section class="' +
+      CARD +
+      ' space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Prompts débiles</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Donde la marca no aparece y conviene pasar a campaña.</p></div>' +
       weakHtml +
-      "</div>" +
-      '<div class="' +
+      "</section>" +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-3">Oportunidades</h2>' +
-      oppRows +
-      "</div>" +
-      '<div class="' +
+      ' space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Oportunidades</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Cada oportunidad puede pasar a una campaña.</p></div>' +
+      oppHtml +
+      "</section>" +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-2">Preguntas</h2>' +
+      ' space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Preguntas reales</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Rankear las pasa a Contenidos o a Email.</p></div>' +
       qHtml +
-      "</div></div>"
+      "</section></div>"
     );
   }
 
   function wireVisibilidad(root) {
+    var form = root.querySelector("#mkt-rankear");
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var fd = new FormData(form);
+        var concept = String(fd.get("concept") || "").trim();
+        if (concept.length < 8) {
+          toast("Contá el concepto del análisis.", "err");
+          return;
+        }
+        var btn = form.querySelector('button[type="submit"]');
+        var restore = setBusy(btn, "Analizando…");
+        mut(
+          "/api/marketing/visibilidad",
+          {
+            method: "POST",
+            body: {
+              concept: concept,
+              criteria: String(fd.get("criteria") || "").trim() || undefined,
+              audience: String(fd.get("audience") || "").trim() || undefined,
+              goal: String(fd.get("goal") || "visibilidad"),
+            },
+          },
+          "Análisis generado",
+          function (data) {
+            var run = data && data.run;
+            refreshVisibilidad({
+              tone: "ok",
+              text: run && run.title ? "Análisis generado: " + run.title : "Análisis generado",
+              runId: run && run.id,
+            });
+          },
+        ).then(function (data) {
+          if (!data) restore();
+        });
+      });
+    }
     root.querySelectorAll("[data-mkt-camp-from-opp]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        var restore = setBusy(btn, "Creando…");
         mut(
           "/api/marketing/campaigns",
           { method: "POST", body: { opportunityId: btn.getAttribute("data-mkt-camp-from-opp") } },
           "Campaña creada",
-        );
+          function (data) {
+            var camp = data && data.campaign;
+            refreshVisibilidad({
+              tone: "ok",
+              text: camp && camp.title ? "Campaña lista: " + camp.title : "Campaña creada",
+            });
+          },
+        ).then(function (data) {
+          if (!data) restore();
+        });
       });
     });
     root.querySelectorAll("[data-mkt-weak-camp]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var prompt = btn.getAttribute("data-mkt-weak-camp") || "";
+        var restore = setBusy(btn, "Creando…");
         mut(
           "/api/marketing/campaigns",
           {
@@ -1977,7 +2185,79 @@
             },
           },
           "Campaña desde prompt débil",
-        );
+          function (data) {
+            var camp = data && data.campaign;
+            refreshVisibilidad({
+              tone: "ok",
+              text: camp && camp.title ? "Campaña lista: " + camp.title : "Campaña desde prompt débil",
+            });
+          },
+        ).then(function (data) {
+          if (!data) restore();
+        });
+      });
+    });
+    root.querySelectorAll("[data-mkt-rankear-content]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var restore = setBusy(btn, "Generando…");
+        mut(
+          "/api/marketing/contenidos",
+          {
+            method: "POST",
+            body: {
+              concept: btn.getAttribute("data-concept") || "",
+              questionId: btn.getAttribute("data-mkt-rankear-content") || undefined,
+              questionText: btn.getAttribute("data-concept") || "",
+              keyword: btn.getAttribute("data-keyword") || undefined,
+              type: "article",
+              goal: "visibilidad",
+              tone: "claro",
+              criteria: "Responder la consulta con claridad, sin inventar datos.",
+            },
+          },
+          "Contenido generado",
+          function (data) {
+            var piece = data && data.piece;
+            refreshVisibilidad({
+              tone: "ok",
+              text: piece && piece.title ? "Contenido generado: " + piece.title : "Contenido generado",
+            });
+          },
+        ).then(function (data) {
+          if (!data) restore();
+        });
+      });
+    });
+    root.querySelectorAll("[data-mkt-rankear-reply]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var restore = setBusy(btn, "Generando…");
+        mut(
+          "/api/marketing/emails",
+          {
+            method: "POST",
+            body: {
+              kind: "reply",
+              questionId: btn.getAttribute("data-mkt-rankear-reply") || undefined,
+              requestText: btn.getAttribute("data-request") || "",
+              channel: "rankear",
+            },
+          },
+          "Respuesta generada",
+          function (data) {
+            var email = data && data.email;
+            refreshVisibilidad({
+              tone: "ok",
+              text: email && email.subject ? "Respuesta generada: " + email.subject : "Respuesta generada",
+            });
+          },
+        ).then(function (data) {
+          if (!data) restore();
+        });
+      });
+    });
+    root.querySelectorAll("[data-mkt-go]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        go(btn.getAttribute("data-mkt-go"));
       });
     });
   }
@@ -2606,11 +2886,7 @@
     }
 
     if (key === "visibilidad") {
-      api("/api/marketing/visibilidad")
-        .then(function (data) {
-          mount(renderVisibilidad(data), wireVisibilidad);
-        })
-        .catch(errorMain);
+      refreshVisibilidad().catch(errorMain);
       return;
     }
 

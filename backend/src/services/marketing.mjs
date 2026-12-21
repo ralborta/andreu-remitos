@@ -9,6 +9,7 @@ import {
   buildEmailDraft,
   buildOfferDraft,
   buildReplyDraft,
+  buildVisibilityBrief,
   campaignFromOpportunity,
   offerDerivedStatus,
 } from "../lib/marketing/agents.mjs";
@@ -385,7 +386,60 @@ export async function getVisibilidad() {
     clicks: all.reduce((a, o) => a + (o.gscClicks ?? 0), 0),
     searches: all.reduce((a, o) => a + (o.monthlySearches ?? 0), 0),
   };
-  return { workspace: WORKSPACE_SLUG, cleexs, google, opportunities, questions };
+  const campaigns = listCollection("campaigns", { take: 40, orderBy: "createdAt", order: "desc" });
+  const runs = listCollection("visibilityRuns", {
+    take: 8,
+    orderBy: "createdAt",
+    order: "desc",
+  });
+  return {
+    workspace: WORKSPACE_SLUG,
+    workspaceName: workspaceName(),
+    agent: MKT_AGENTS.find((a) => a.key === "visibilidad"),
+    cleexs,
+    google,
+    opportunities,
+    questions,
+    campaigns,
+    runs,
+    goals: CAMPAIGN_GOALS,
+  };
+}
+
+export async function analyzeVisibility(body) {
+  ensureSeed();
+  const concept = String(body?.concept || "").trim();
+  if (concept.length < 8) {
+    const err = new Error("Contá el concepto del análisis (mínimo 8 caracteres)");
+    err.statusCode = 400;
+    throw err;
+  }
+  const goal = String(body?.goal || "visibilidad");
+  if (!CAMPAIGN_GOALS.some((g) => g.key === goal)) {
+    const err = new Error("Objetivo de Rankear inválido");
+    err.statusCode = 400;
+    throw err;
+  }
+  const vis = await getVisibilidad();
+  const brief = buildVisibilityBrief({
+    concept,
+    criteria: body?.criteria,
+    audience: body?.audience,
+    goal,
+    cleexs: vis.cleexs,
+    opportunities: vis.opportunities,
+    questions: vis.questions,
+  });
+  const run = insertItem("visibilityRuns", {
+    id: mktId("vis"),
+    ...brief,
+    status: "ready",
+  });
+  return {
+    ok: true,
+    run,
+    note: "Rankear armó el diagnóstico con el concepto y el criterio pedidos.",
+  };
 }
 
 function serializePiece(p) {
@@ -735,6 +789,10 @@ export function createCampaign(body) {
       err.statusCode = 404;
       throw err;
     }
+    const existing = listCollection("campaigns").find(
+      (c) => c.sourceType === "opportunity" && c.sourceRefId === opp.id,
+    );
+    if (existing) return { ok: true, campaign: existing, existed: true };
     const built = campaignFromOpportunity(opp);
     title = title ?? built.title;
     objective = objective ?? built.objective;
