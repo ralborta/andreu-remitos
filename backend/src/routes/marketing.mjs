@@ -13,9 +13,13 @@ import {
   getCatalog,
   getContenidos,
   getDifusion,
+  analyzeDifusion,
+  createMentionPitch,
+  patchMentionDraft,
   getOverview,
   getResultados,
   getVisibilidad,
+  analyzeVisibility,
   patchCampaign,
   patchCatalogItem,
   patchEmail,
@@ -82,6 +86,14 @@ export default async function marketingRoutes(fastify) {
     }
   });
 
+  fastify.post("/visibilidad", async (request, reply) => {
+    try {
+      return reply.code(201).send(await analyzeVisibility(request.body ?? {}));
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
   fastify.get("/contenidos", async (_request, reply) => {
     try {
       return getContenidos();
@@ -117,6 +129,30 @@ export default async function marketingRoutes(fastify) {
   fastify.get("/difusion", async (_request, reply) => {
     try {
       return getDifusion();
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  fastify.post("/difusion", async (request, reply) => {
+    try {
+      return reply.code(201).send(analyzeDifusion(request.body ?? {}));
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  fastify.post("/difusion/:id/pitch", async (request, reply) => {
+    try {
+      return reply.code(201).send(createMentionPitch(request.params.id, request.body ?? {}));
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  fastify.patch("/difusion/:id/drafts/:draftId", async (request, reply) => {
+    try {
+      return patchMentionDraft(request.params.id, request.params.draftId, request.body ?? {});
     } catch (err) {
       return sendError(reply, err);
     }

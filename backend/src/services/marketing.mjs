@@ -9,6 +9,8 @@ import {
   buildEmailDraft,
   buildOfferDraft,
   buildReplyDraft,
+  buildVisibilityBrief,
+  buildMentionPitch,
   campaignFromOpportunity,
   offerDerivedStatus,
 } from "../lib/marketing/agents.mjs";
@@ -385,7 +387,60 @@ export async function getVisibilidad() {
     clicks: all.reduce((a, o) => a + (o.gscClicks ?? 0), 0),
     searches: all.reduce((a, o) => a + (o.monthlySearches ?? 0), 0),
   };
-  return { workspace: WORKSPACE_SLUG, cleexs, google, opportunities, questions };
+  const campaigns = listCollection("campaigns", { take: 40, orderBy: "createdAt", order: "desc" });
+  const runs = listCollection("visibilityRuns", {
+    take: 8,
+    orderBy: "createdAt",
+    order: "desc",
+  });
+  return {
+    workspace: WORKSPACE_SLUG,
+    workspaceName: workspaceName(),
+    agent: MKT_AGENTS.find((a) => a.key === "visibilidad"),
+    cleexs,
+    google,
+    opportunities,
+    questions,
+    campaigns,
+    runs,
+    goals: CAMPAIGN_GOALS,
+  };
+}
+
+export async function analyzeVisibility(body) {
+  ensureSeed();
+  const concept = String(body?.concept || "").trim();
+  if (concept.length < 8) {
+    const err = new Error("Contá el concepto del análisis (mínimo 8 caracteres)");
+    err.statusCode = 400;
+    throw err;
+  }
+  const goal = String(body?.goal || "visibilidad");
+  if (!CAMPAIGN_GOALS.some((g) => g.key === goal)) {
+    const err = new Error("Objetivo de Rankear inválido");
+    err.statusCode = 400;
+    throw err;
+  }
+  const vis = await getVisibilidad();
+  const brief = buildVisibilityBrief({
+    concept,
+    criteria: body?.criteria,
+    audience: body?.audience,
+    goal,
+    cleexs: vis.cleexs,
+    opportunities: vis.opportunities,
+    questions: vis.questions,
+  });
+  const run = insertItem("visibilityRuns", {
+    id: mktId("vis"),
+    ...brief,
+    status: "ready",
+  });
+  return {
+    ok: true,
+    run,
+    note: "Rankear armó el diagnóstico con el concepto y el criterio pedidos.",
+  };
 }
 
 function serializePiece(p) {
@@ -602,13 +657,162 @@ export function getDifusion() {
     take: 10,
     orderBy: "createdAt",
     order: "desc",
-  }).map((r) => ({
-    id: r.id,
-    status: r.status,
-    opportunityCount: r.opportunityCount,
-    createdAt: r.createdAt,
-  }));
-  return { workspace: WORKSPACE_SLUG, opportunities, runs };
+  });
+  const catalog = listCollection("catalog", { orderBy: "createdAt", order: "desc" });
+  return {
+    workspace: WORKSPACE_SLUG,
+    workspaceName: workspaceName(),
+    agent: MKT_AGENTS.find((a) => a.key === "difusion"),
+    opportunities,
+    runs,
+    catalog,
+    goals: CAMPAIGN_GOALS,
+  };
+}
+
+function applyMentionPitch(opportunity, pitch) {
+  const drafts = Array.isArray(opportunity.drafts) ? [...opportunity.drafts] : [];
+  drafts.unshift({
+    id: mktId("dft"),
+    ...pitch,
+  });
+  return updateItem("growthOpportunities", opportunity.id, {
+    drafts,
+    pitch: pitch.body,
+    lastPitch: pitch,
+    editorialStatus: opportunity.editorialStatus === "new" ? "review" : opportunity.editorialStatus,
+  });
+}
+
+export function createMentionPitch(id, body) {
+  ensureSeed();
+  const opportunity = getItem("growthOpportunities", id);
+  if (!opportunity) {
+    const err = new Error("Medio no encontrado");
+    err.statusCode = 404;
+    throw err;
+  }
+  const concept = String(body?.concept || "").trim();
+  if (concept.length < 8) {
+    const err = new Error("Contá el concepto de la mención (mínimo 8 caracteres)");
+    err.statusCode = 400;
+    throw err;
+  }
+  let product = null;
+  if (body?.catalogItemId) {
+    product = getItem("catalog", body.catalogItemId);
+    if (!product) {
+      const err = new Error("Servicio/producto no encontrado");
+      err.statusCode = 404;
+      throw err;
+    }
+  }
+  const pitch = buildMentionPitch({
+    workspaceName: workspaceName(),
+    concept,
+    criteria: body?.criteria,
+    audience: body?.audience,
+    opportunity,
+    product,
+  });
+  const saved = applyMentionPitch(opportunity, pitch);
+  return { ok: true, opportunity: saved, pitch };
+}
+
+export function analyzeDifusion(body) {
+  ensureSeed();
+  const concept = String(body?.concept || "").trim();
+  if (concept.length < 8) {
+    const err = new Error("Contá el concepto de la corrida (mínimo 8 caracteres)");
+    err.statusCode = 400;
+    throw err;
+  }
+  let product = null;
+  if (body?.catalogItemId) {
+    product = getItem("catalog", body.catalogItemId);
+    if (!product) {
+      const err = new Error("Servicio/producto no encontrado");
+      err.statusCode = 404;
+      throw err;
+    }
+  }
+  const opportunities = listCollection("growthOpportunities", {
+    take: 40,
+    orderBy: "opportunityScore",
+    order: "desc",
+  });
+  const pitches = opportunities.map((opportunity) => {
+    const pitch = buildMentionPitch({
+      workspaceName: workspaceName(),
+      concept,
+      criteria: body?.criteria,
+      audience: body?.audience,
+      opportunity,
+      product,
+    });
+    applyMentionPitch(opportunity, pitch);
+    return {
+      opportunityId: opportunity.id,
+      outlet: opportunity.conversation?.title || opportunity.conversation?.domain,
+      subject: pitch.subject,
+    };
+  });
+  const run = insertItem("growthRuns", {
+    id: mktId("grn"),
+    status: "completed",
+    opportunityCount: pitches.length,
+    concept,
+    criteria: {
+      audience: body?.audience || null,
+      notes: body?.criteria || null,
+      catalogItemId: product?.id ?? null,
+    },
+    criterionSummary: [
+      body?.audience ? `Público: ${body.audience}` : null,
+      product ? `Servicio: ${product.name}` : null,
+      body?.criteria ? `Criterio: ${body.criteria}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    pitches,
+    source: "agent",
+  });
+  return {
+    ok: true,
+    run,
+    note: "Menciones armó las propuestas con el concepto y el criterio pedidos.",
+  };
+}
+
+const MENTION_DRAFT_STATUSES = new Set(["draft", "approved", "discarded"]);
+
+export function patchMentionDraft(opportunityId, draftId, body) {
+  const opportunity = getItem("growthOpportunities", opportunityId);
+  if (!opportunity) {
+    const err = new Error("Medio no encontrado");
+    err.statusCode = 404;
+    throw err;
+  }
+  const drafts = Array.isArray(opportunity.drafts) ? [...opportunity.drafts] : [];
+  const i = drafts.findIndex((d) => d.id === draftId);
+  if (i < 0) {
+    const err = new Error("Propuesta no encontrada");
+    err.statusCode = 404;
+    throw err;
+  }
+  if (body.status !== undefined && !MENTION_DRAFT_STATUSES.has(body.status)) {
+    const err = new Error("Estado de propuesta inválido");
+    err.statusCode = 400;
+    throw err;
+  }
+  drafts[i] = { ...drafts[i], status: body.status ?? drafts[i].status };
+  const editorialStatus =
+    body.status === "approved" ? "ready" : opportunity.editorialStatus;
+  const saved = updateItem("growthOpportunities", opportunityId, {
+    drafts,
+    editorialStatus,
+  });
+  return { ok: true, opportunity: saved, draft: drafts[i] };
 }
 
 export async function getResultados() {
@@ -735,6 +939,10 @@ export function createCampaign(body) {
       err.statusCode = 404;
       throw err;
     }
+    const existing = listCollection("campaigns").find(
+      (c) => c.sourceType === "opportunity" && c.sourceRefId === opp.id,
+    );
+    if (existing) return { ok: true, campaign: existing, existed: true };
     const built = campaignFromOpportunity(opp);
     title = title ?? built.title;
     objective = objective ?? built.objective;

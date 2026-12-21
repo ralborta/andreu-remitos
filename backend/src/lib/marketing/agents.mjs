@@ -467,3 +467,184 @@ export function buildOfferDraft(input) {
     source: "agent",
   };
 }
+
+/**
+ * Rankear pide concepto y criterio.
+ * Con Cleexs, oportunidades y preguntas reales, arma el diagnóstico y el pase a los otros agentes.
+ */
+export function buildVisibilityBrief(input) {
+  const concept = String(input.concept || "").trim();
+  const criteriaNotes = String(input.criteria || "").trim();
+  const audience =
+    String(input.audience || "").trim() ||
+    "Personas que buscan un operador o software logístico";
+  const goal =
+    CAMPAIGN_GOALS.find((g) => g.key === input.goal) ??
+    CAMPAIGN_GOALS.find((g) => g.key === "visibilidad");
+  const cleexs = input.cleexs || {};
+  const snapshot = cleexs.snapshot || {};
+  const weak = snapshot.latest?.weakPrompts || [];
+  const opportunities = input.opportunities || [];
+  const questions = input.questions || [];
+  const hay = `${concept} ${criteriaNotes} ${audience}`.toLowerCase();
+  const relatedOpps = opportunities
+    .filter((o) =>
+      hay
+        .split(/\s+/)
+        .filter((w) => w.length > 4)
+        .some((w) => `${o.keyword} ${o.cluster}`.toLowerCase().includes(w)),
+    )
+    .slice(0, 3);
+  const relatedQuestions = questions
+    .filter((q) =>
+      hay
+        .split(/\s+/)
+        .filter((w) => w.length > 4)
+        .some((w) => String(q.question || "").toLowerCase().includes(w)),
+    )
+    .slice(0, 3);
+  const topWeak = weak[0] || null;
+  const topOpp = relatedOpps[0] || opportunities[0] || null;
+  const score =
+    snapshot.cleexsScore != null ? Math.round(snapshot.cleexsScore) : null;
+  const competitors = (snapshot.brand?.competitors || []).map((c) => c.name);
+
+  const diagnosis = [
+    score != null
+      ? `Cleexs Score ${score} para ${snapshot.brand?.name || "la marca"}.`
+      : "Cleexs todavía no tiene un score usable.",
+    topWeak
+      ? `La marca no aparece bien en "${topWeak.prompt}". Ganan: ${(topWeak.top || []).join(", ") || "otros"}.`
+      : "No hay un prompt débil dominante en esta corrida.",
+    topOpp
+      ? `La oportunidad más cercana al brief es "${topOpp.keyword}" (${topOpp.cluster || "sin cluster"}).`
+      : "No hay una oportunidad clara para este concepto.",
+    relatedQuestions.length
+      ? `Hay ${relatedQuestions.length} pregunta(s) reales para responder.`
+      : "No apareció una pregunta real pegada a este concepto.",
+  ].join(" ");
+
+  const recommendations = [
+    topWeak
+      ? {
+          agent: "campañas",
+          action: "Crear campaña",
+          reason: `Atacar el prompt débil: ${topWeak.prompt}`,
+        }
+      : null,
+    topOpp
+      ? {
+          agent: "contenidos",
+          action: "Generar contenido",
+          reason: `Cubrir la búsqueda "${topOpp.keyword}" con una pieza alineada al criterio.`,
+        }
+      : null,
+    relatedQuestions[0]
+      ? {
+          agent: "email",
+          action: "Generar respuesta",
+          reason: `Responder la consulta: ${relatedQuestions[0].question}`,
+        }
+      : null,
+  ].filter(Boolean);
+
+  const criterionSummary = [
+    `Público: ${audience}`,
+    `Objetivo: ${goal.label}`,
+    criteriaNotes ? `Criterio: ${criteriaNotes}` : null,
+    competitors.length ? `Competidores: ${competitors.join(", ")}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return {
+    title: concept.length <= 90 ? concept : `${concept.slice(0, 87)}…`,
+    concept,
+    criteria: {
+      audience,
+      goal: goal.key,
+      goalLabel: goal.label,
+      notes: criteriaNotes || null,
+    },
+    criterionSummary,
+    diagnosis,
+    recommendations,
+    relatedOpportunities: relatedOpps.map((o) => ({
+      id: o.id,
+      keyword: o.keyword,
+      cluster: o.cluster,
+      score: o.opportunityScore ?? o.priority,
+    })),
+    relatedQuestions: relatedQuestions.map((q) => ({
+      id: q.id,
+      question: q.question,
+      cluster: q.cluster,
+    })),
+    weakPrompts: weak.slice(0, 3),
+    score,
+    source: "agent",
+  };
+}
+
+/**
+ * Menciones pide concepto y criterio.
+ * Arma la propuesta de contacto para un medio, blog o directorio.
+ */
+export function buildMentionPitch(input) {
+  const concept = String(input.concept || "").trim();
+  const criteriaNotes = String(input.criteria || "").trim();
+  const audience =
+    String(input.audience || "").trim() ||
+    "Editores, partners y directorios del sector";
+  const opportunity = input.opportunity || {};
+  const conv = opportunity.conversation || {};
+  const outlet = conv.title || opportunity.title || conv.domain || "el medio";
+  const topic = conv.topic || opportunity.topic || "logística";
+  const workspaceName = input.workspaceName || "el equipo";
+  const product = input.product || null;
+
+  const criterionSummary = [
+    `Público: ${audience}`,
+    `Medio: ${outlet}`,
+    `Tema: ${topic}`,
+    product ? `Servicio: ${product.name}` : null,
+    criteriaNotes ? `Criterio: ${criteriaNotes}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const body = [
+    `Hola, equipo de ${outlet}:`,
+    "",
+    `Les escribimos desde ${workspaceName}. ${concept}`,
+    "",
+    product
+      ? `${product.name}: ${product.description}`
+      : "Trabajamos distribución urbana, tracking y torre de control para operaciones logísticas.",
+    "",
+    `Creemos que puede servirles para una nota o ficha sobre ${topic}.`,
+    criteriaNotes ? `Criterio de esta propuesta: ${criteriaNotes}` : "",
+    "",
+    "Si les interesa, respondan este mensaje y les mandamos datos concretos, sin cifras inventadas.",
+    "",
+    `— ${workspaceName}`,
+  ]
+    .filter((line) => line !== "")
+    .join("\n");
+
+  return {
+    subject: `Propuesta para ${outlet}: ${concept.slice(0, 72)}`,
+    body,
+    concept,
+    criteria: {
+      audience,
+      notes: criteriaNotes || null,
+      outlet,
+      topic,
+    },
+    criterionSummary,
+    rationale: `El agente armó la propuesta para ${outlet} con el concepto y el criterio pedidos.`,
+    source: "agent",
+    status: "draft",
+  };
+}
