@@ -6,6 +6,7 @@ import {
   deleteCatalogItem,
   deleteEmail,
   deleteOffer,
+  createEmail,
   generateEmail,
   getCatalog,
   getContenidos,
@@ -175,6 +176,14 @@ export default async function marketingRoutes(fastify) {
   fastify.delete("/offers/:id", async (request, reply) => {
     try {
       return deleteOffer(request.params.id);
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  fastify.post("/emails", async (request, reply) => {
+    try {
+      return reply.code(201).send(createEmail(request.body ?? {}));
     } catch (err) {
       return sendError(reply, err);
     }
