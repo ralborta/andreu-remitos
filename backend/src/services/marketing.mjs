@@ -672,14 +672,15 @@ export function getDifusion() {
 
 function applyMentionPitch(opportunity, pitch) {
   const drafts = Array.isArray(opportunity.drafts) ? [...opportunity.drafts] : [];
-  drafts.unshift({
+  const draft = {
     id: mktId("dft"),
     ...pitch,
-  });
+  };
+  drafts.unshift(draft);
   return updateItem("growthOpportunities", opportunity.id, {
     drafts,
     pitch: pitch.body,
-    lastPitch: pitch,
+    lastPitch: draft,
     editorialStatus: opportunity.editorialStatus === "new" ? "review" : opportunity.editorialStatus,
   });
 }
@@ -807,9 +808,18 @@ export function patchMentionDraft(opportunityId, draftId, body) {
   }
   drafts[i] = { ...drafts[i], status: body.status ?? drafts[i].status };
   const editorialStatus =
-    body.status === "approved" ? "ready" : opportunity.editorialStatus;
+    body.status === "approved"
+      ? "ready"
+      : body.status === "discarded"
+        ? "review"
+        : opportunity.editorialStatus;
+  const lastPitch =
+    opportunity.lastPitch && opportunity.lastPitch.id === draftId
+      ? { ...opportunity.lastPitch, status: drafts[i].status }
+      : drafts[0] || opportunity.lastPitch || null;
   const saved = updateItem("growthOpportunities", opportunityId, {
     drafts,
+    lastPitch,
     editorialStatus,
   });
   return { ok: true, opportunity: saved, draft: drafts[i] };

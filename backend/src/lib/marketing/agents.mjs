@@ -616,7 +616,7 @@ export function buildMentionPitch(input) {
   const body = [
     `Hola, equipo de ${outlet}:`,
     "",
-    `Les escribimos desde ${workspaceName}. ${concept}`,
+    `Les escribimos desde ${workspaceName} con esta propuesta: ${concept}.`,
     "",
     product
       ? `${product.name}: ${product.description}`
