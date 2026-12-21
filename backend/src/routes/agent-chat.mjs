@@ -23,6 +23,14 @@ const SUPPORTED = new Set([
   "clientes",
   "comunicacion",
   "tracking",
+  "marketing",
+  "marketing-estrategia",
+  "marketing-email",
+  "marketing-contenidos",
+  "marketing-ofertas",
+  "marketing-visibilidad",
+  "marketing-difusion",
+  "marketing-resultados",
 ]);
 
 function titleFromConversation(row) {

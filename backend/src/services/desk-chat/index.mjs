@@ -12,6 +12,7 @@ import { registerDestinosCapabilities } from "./capabilities/destinos.mjs";
 import { registerCommanderCapabilities } from "./capabilities/commander.mjs";
 import { registerFinanzasCapabilities } from "./capabilities/finanzas.mjs";
 import { registerTrackingCapabilities } from "./capabilities/tracking.mjs";
+import { registerMarketingCapabilities } from "./capabilities/marketing.mjs";
 import { listCapabilities } from "./capability-registry.mjs";
 
 let booted = false;
@@ -29,6 +30,7 @@ export function ensureDeskChatCapabilities() {
   registerCommanderCapabilities();
   registerFinanzasCapabilities();
   registerTrackingCapabilities();
+  registerMarketingCapabilities();
   booted = true;
 }
 

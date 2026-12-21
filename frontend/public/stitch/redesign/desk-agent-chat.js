@@ -22,6 +22,14 @@
     clientes: 1,
     comunicacion: 1,
     tracking: 1,
+    marketing: 1,
+    "marketing-estrategia": 1,
+    "marketing-email": 1,
+    "marketing-contenidos": 1,
+    "marketing-ofertas": 1,
+    "marketing-visibilidad": 1,
+    "marketing-difusion": 1,
+    "marketing-resultados": 1,
   };
 
   function $(root, sel) {

@@ -1,5 +1,6 @@
 /**
- * Chat desk de Marketing — un handler por pantalla, solo su dominio.
+ * Chat desk de Marketing — respaldo local si el agente API no responde.
+ * Contexto: marketing de TransitOne y la logística que esa marca comunica.
  */
 (function (global) {
   function fold(s) {
@@ -20,14 +21,16 @@
       .catch(function () { return null; });
   }
 
-  var OFFTOPIC =
-    /(viaje|remito|destino|incidencia|factura|cobranza|finanzas|chofer|eta|pod|conciliacion)/;
+  var FINANCE =
+    /(factura|cobranza|finanzas|conciliacion|cuenta corriente|sueldo|nomina|rrhh)/;
+  var OPS_DESK =
+    /(asignar viaje|chofer|despacho|hoja de ruta|pod pendiente|incidencia abierta|donde esta el camion)/;
 
   function refuse(label) {
     return (
       "Solo atiendo " +
       label +
-      " de Marketing. Para operaciones o finanzas usá el chat de ese módulo."
+      " de marketing de logística. Para operación o finanzas usá el chat de ese módulo."
     );
   }
 
@@ -42,32 +45,67 @@
     return api("/api/marketing/overview");
   }
 
+  function greet(label) {
+    return (
+      "Hola. Soy el asistente de " +
+      label +
+      ". Hablo solo de marketing de logística de TransitOne. ¿Qué querés revisar?"
+    );
+  }
+
   function handler(agentId, label, answerFn) {
     return function (q) {
-      if (OFFTOPIC.test(fold(q))) return Promise.resolve(refuse(label));
-      return Promise.resolve(answerFn(q)).then(function (text) {
-        return text || "Todavía no tengo datos de " + label + ".";
+      var text = fold(q);
+      if (/^(hola|buenas|buen dia|hey|que tal)\b/.test(text)) {
+        return Promise.resolve(greet(label));
+      }
+      if (FINANCE.test(text) || (OPS_DESK.test(text) && agentId !== "marketing-resultados")) {
+        return Promise.resolve(refuse(label));
+      }
+      return Promise.resolve(answerFn(q)).then(function (reply) {
+        return reply || "Todavía no tengo datos de " + label + ".";
       });
     };
   }
 
+  function campaignLines(camps) {
+    return camps.slice(0, 5).map(function (c) {
+      return "· " + (c.title || "Campaña") + " · " + (c.status || "sin estado");
+    }).join("\n");
+  }
+
   global.SolDeskChatLocal = global.SolDeskChatLocal || {};
 
-  global.SolDeskChatLocal.marketing = handler("marketing", "el dashboard de Marketing", function () {
+  global.SolDeskChatLocal.marketing = handler("marketing", "el Hub de Marketing", function (q) {
     return overview().then(function (ov) {
       if (!ov) return "No pude leer el overview de Marketing.";
-      var camps = asArr(ov.campaigns || ov.campañas || ov, "campaigns");
-      var emails = asArr(ov.emails, "emails");
-      var offers = asArr(ov.offers || ov.ofertas, "offers");
+      var s = ov.summary || {};
+      var camps = asArr(ov.campaigns, "campaigns");
+      var text = fold(q);
+      if (/prioriz|semana|que hago|recomend/.test(text)) {
+        var bits = [];
+        if (camps[0]) bits.push("revisar la campaña «" + camps[0].title + "»");
+        if (s.offersExpired) bits.push("actualizar " + s.offersExpired + " ofertas vencidas");
+        if (!ov.sendingEnabled) bits.push("dejar listos los emails hasta conectar el dominio");
+        if (s.opportunitiesOpen) bits.push("tomar " + s.opportunitiesOpen + " oportunidades de Rankear");
+        return "Esta semana priorizaría " + (bits.join("; ") || "armar la próxima campaña desde el Planificador") + ".";
+      }
+      if (/email|correo|respuesta/.test(text)) {
+        return "Email: " + (s.emailsDraft || 0) + " borradores y " + (s.emailsApproved || 0) + " aprobados. El envío sigue pendiente de dominio.";
+      }
+      if (/oferta|promo/.test(text)) {
+        return "Promociones: " + (s.offersActive || 0) + " activas y " + (s.offersExpired || 0) + " vencidas.";
+      }
+      if (/campan/.test(text)) {
+        return "Hay " + (s.campaigns || camps.length) + " campañas.\n" + campaignLines(camps);
+      }
       return (
-        "Marketing — resumen:\n" +
-        "· Campañas: " +
-        (ov.campaignsCount != null ? ov.campaignsCount : camps.length) +
-        "\n· Emails: " +
-        (ov.emailsCount != null ? ov.emailsCount : emails.length) +
-        "\n· Ofertas: " +
-        (ov.offersCount != null ? ov.offersCount : offers.length) +
-        (ov.kpis ? "\n· KPIs disponibles en Analítica." : "")
+        "Marketing de logística — resumen:\n" +
+        "· Campañas: " + (s.campaigns || camps.length) +
+        "\n· Emails en borrador: " + (s.emailsDraft || 0) +
+        "\n· Ofertas activas: " + (s.offersActive || 0) +
+        "\n· Oportunidades: " + (s.opportunitiesOpen || 0) +
+        "\nPuedo hablar de campañas, emails, contenidos, promociones, Rankear, menciones y resultados de marketing de logística."
       );
     });
   });
@@ -75,41 +113,27 @@
   global.SolDeskChatLocal["marketing-estrategia"] = handler(
     "marketing-estrategia",
     "el Planificador de campañas",
-    function () {
+    function (q) {
       return overview().then(function (ov) {
-        var camps = asArr(ov && (ov.campaigns || ov.campañas), "campaigns");
-        if (!camps.length && ov && typeof ov === "object") {
-          return "Planificador: pedime propuestas o el estado de campañas desde esta pantalla.";
+        var camps = asArr(ov && ov.campaigns, "campaigns");
+        if (/propon|nueva|armar/.test(fold(q))) {
+          return "Para proponer una campaña usá el Planificador: elegí un servicio de logística, el objetivo y el público. El chat no crea la campaña.";
         }
-        var borrador = camps.filter(function (c) {
-          return String(c.status || c.estado || "").toLowerCase().indexOf("borrador") >= 0 ||
-            String(c.status || "").toLowerCase() === "draft";
-        });
-        return (
-          "Planificador: " +
-          camps.length +
-          " campañas · en borrador: " +
-          borrador.length +
-          ".\nAcá se proponen y organizan campañas; no envío emails ni mido Rankear."
-        );
+        return "Planificador: " + camps.length + " campañas.\n" + campaignLines(camps);
       });
     }
   );
 
-  global.SolDeskChatLocal["marketing-email"] = handler("marketing-email", "Email marketing", function () {
+  global.SolDeskChatLocal["marketing-email"] = handler("marketing-email", "Email marketing", function (q) {
     return overview().then(function (ov) {
       var emails = asArr(ov && ov.emails, "emails");
-      var draft = emails.filter(function (e) {
-        return String(e.status || e.estado || "").toLowerCase().indexOf("borrador") >= 0 ||
-          String(e.status || "").toLowerCase() === "draft";
+      var replies = emails.filter(function (e) {
+        return e.kind === "reply" || e.source === "reply";
       });
-      return (
-        "Email: " +
-        emails.length +
-        " piezas · borradores: " +
-        draft.length +
-        ".\nSolo email marketing; campañas/ofertas están en sus pantallas."
-      );
+      if (/respuesta|contacto|cliente/.test(fold(q))) {
+        return "Email arma respuestas para clientes que pidieron contacto. Hay " + replies.length + " respuestas en el listado reciente. El envío espera el dominio.";
+      }
+      return "Email: " + emails.length + " piezas, " + ((ov && ov.summary && ov.summary.emailsDraft) || 0) + " en borrador.";
     });
   });
 
@@ -119,19 +143,16 @@
     function () {
       return api("/api/marketing/contenidos").then(function (data) {
         var rows = asArr(data, "pieces");
-        return (
-          "Contenidos: " +
-          rows.length +
-          " piezas. Pedime un concepto y un criterio en la pantalla y genero el borrador."
-        );
+        return "Contenidos: " + rows.length + " piezas sobre los servicios de TransitOne. Para generar una, pedí concepto y criterio en la pantalla.";
       });
     }
   );
 
   global.SolDeskChatLocal["marketing-ofertas"] = handler("marketing-ofertas", "Promociones / ofertas", function () {
     return overview().then(function (ov) {
-      var offers = asArr(ov && (ov.offers || ov.ofertas), "offers");
-      return "Promociones: " + offers.length + " ofertas. Pedime un concepto y un criterio en la pantalla y armo el borrador.";
+      var offers = asArr(ov && ov.offers, "offers");
+      var s = (ov && ov.summary) || {};
+      return "Promociones: " + offers.length + " ofertas, " + (s.offersActive || 0) + " activas y " + (s.offersExpired || 0) + " vencidas.";
     });
   });
 
@@ -142,12 +163,8 @@
       return api("/api/marketing/visibilidad").then(function (data) {
         if (!data) return "No pude leer Rankear todavía.";
         var opps = asArr(data.opportunities || data.oportunidades, "opportunities");
-        return (
-          "Rankear: " +
-          (data.score != null ? "score " + data.score + " · " : "") +
-          opps.length +
-          " oportunidades. Pedime un concepto y un criterio en la pantalla y armo el análisis."
-        );
+        var score = data.cleexs && data.cleexs.snapshot ? data.cleexs.snapshot.cleexsScore : data.score;
+        return "Rankear: " + (score != null ? "score " + Math.round(score) + " · " : "") + opps.length + " oportunidades de visibilidad.";
       });
     }
   );
@@ -155,7 +172,7 @@
   global.SolDeskChatLocal["marketing-difusion"] = handler("marketing-difusion", "Menciones / difusión", function () {
     return api("/api/marketing/difusion").then(function (data) {
       var rows = asArr(data, "opportunities");
-      return "Menciones: " + rows.length + " medios. Pedime un concepto y un criterio en la pantalla y armo las propuestas.";
+      return "Menciones: " + rows.length + " medios o directorios para posicionar a TransitOne.";
     });
   });
 
@@ -165,10 +182,18 @@
     function () {
       return api("/api/marketing/resultados").then(function (data) {
         if (!data) return "Sin resultados de marketing todavía.";
-        var keys = Object.keys(data).slice(0, 6);
         var ops = data.operations || {};
         var viajes = ops.viajes || {};
-        return "Analítica: " + (viajes.total || 0) + " viajes, " + ((ops.reclamos && ops.reclamos.abiertos) || 0) + " reclamos abiertos. Pedime un concepto y un criterio en la pantalla.";
+        var counts = data.counts || {};
+        return (
+          "Analítica: " +
+          (counts.campaigns || 0) +
+          " campañas, " +
+          (viajes.total || 0) +
+          " viajes en la operación y " +
+          ((ops.reclamos && ops.reclamos.abiertos) || 0) +
+          " reclamos abiertos. Esas señales se usan para medir resultados, no para despachar."
+        );
       });
     }
   );
