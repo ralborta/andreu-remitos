@@ -120,6 +120,40 @@ export function buildEmailDraft(input) {
   };
 }
 
+export function buildReplyDraft(input) {
+  const workspaceName = input.workspaceName || "el equipo";
+  const contactName = String(input.contactName || "").trim();
+  const requestText = String(input.requestText || "").trim();
+  const hello = contactName ? `Hola ${contactName},` : "Hola,";
+  return {
+    kind: "reply",
+    segment: contactName || "Cliente que pidió contacto",
+    subject: requestText
+      ? `Respuesta: ${requestText.slice(0, 72)}`
+      : "Seguimos con tu consulta",
+    preheader: "Recibimos tu consulta y te respondemos para coordinar el contacto.",
+    body: [
+      hello,
+      "",
+      `Gracias por escribir a ${workspaceName}. Recibimos tu pedido de contacto.`,
+      "",
+      requestText ? `Sobre lo que nos consultaste: ${requestText}` : "",
+      requestText ? "" : null,
+      "Si te parece, respondé este correo con el mejor horario y te contactamos.",
+      "",
+      `— Equipo de ${workspaceName}`,
+    ]
+      .filter((line) => line != null)
+      .join("\n"),
+    ctaText: "Quiero que me contacten",
+    ctaUrl: null,
+    source: "reply",
+    contactName: contactName || null,
+    requestText: requestText || null,
+    channel: input.channel || "email",
+  };
+}
+
 export function campaignFromOpportunity(opp) {
   const stageLabel =
     opp.stage === "bofu"

@@ -3,6 +3,7 @@ import {
   MKT_AGENTS,
   buildCampaignProposal,
   buildEmailDraft,
+  buildReplyDraft,
   campaignFromOpportunity,
   offerDerivedStatus,
 } from "../lib/marketing/agents.mjs";
@@ -713,6 +714,47 @@ export function deleteOffer(id) {
   }
   removeItem("offers", id);
   return { ok: true };
+}
+
+export function createEmail(body) {
+  ensureSeed();
+  const kind = body?.kind === "campaign" || body?.campaignId ? "campaign" : "reply";
+  if (kind === "campaign") {
+    if (!body?.campaignId) {
+      const err = new Error("Falta campaignId");
+      err.statusCode = 400;
+      throw err;
+    }
+    return generateEmail(body.campaignId);
+  }
+
+  const requestText = String(body?.requestText || body?.question || "").trim();
+  if (requestText.length < 5) {
+    const err = new Error("Contá qué pidió el cliente (mínimo 5 caracteres)");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const draft = buildReplyDraft({
+    workspaceName: workspaceName(),
+    contactName: body?.contactName,
+    requestText,
+    channel: body?.channel || "email",
+  });
+  const email = insertItem("emails", {
+    id: mktId("eml"),
+    campaignId: null,
+    offerId: null,
+    questionId: body?.questionId || null,
+    ...draft,
+    status: "draft",
+  });
+  return {
+    ok: true,
+    email,
+    sent: false,
+    note: "Borrador de respuesta creado. El envío requiere el dominio del cliente conectado.",
+  };
 }
 
 export function generateEmail(campaignId) {
