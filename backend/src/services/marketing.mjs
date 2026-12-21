@@ -3,9 +3,11 @@ import {
   MKT_AGENTS,
   CONTENT_TONES,
   CONTENT_TYPES,
+  OFFER_CHANNELS,
   buildCampaignProposal,
   buildContentDraft,
   buildEmailDraft,
+  buildOfferDraft,
   buildReplyDraft,
   campaignFromOpportunity,
   offerDerivedStatus,
@@ -806,9 +808,70 @@ export function deleteCampaign(id) {
   return { ok: true };
 }
 
+function defaultOfferWindow(startsAt, endsAt) {
+  const start = startsAt ? new Date(startsAt) : new Date();
+  const end = endsAt ? new Date(endsAt) : new Date(start.getTime() + 30 * 24 * 60 * 60 * 1000);
+  return { startsAt: start.toISOString(), endsAt: end.toISOString() };
+}
+
+function normalizeOfferChannels(channels) {
+  const raw = Array.isArray(channels)
+    ? channels
+    : String(channels || "")
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+  const allowed = new Set(OFFER_CHANNELS.map((c) => c.key));
+  const clean = raw.map((ch) => String(ch).toLowerCase()).filter((ch) => allowed.has(ch));
+  return clean.length ? [...new Set(clean)] : ["email", "web"];
+}
+
 export function createOffer(body) {
-  const title = String(body?.title || "").trim().slice(0, 200);
-  const description = String(body?.description || "").trim().slice(0, 4000);
+  ensureSeed();
+  const concept = String(body?.concept || "").trim();
+  let title = String(body?.title || "").trim().slice(0, 200);
+  let description = String(body?.description || "").trim().slice(0, 4000);
+  let product = null;
+  let campaign = null;
+
+  if (body?.catalogItemId) {
+    product = getItem("catalog", body.catalogItemId);
+    if (!product) {
+      const err = new Error("Servicio/producto no encontrado");
+      err.statusCode = 404;
+      throw err;
+    }
+  }
+  if (body?.campaignId) {
+    campaign = getItem("campaigns", body.campaignId);
+    if (!campaign) {
+      const err = new Error("Campaña no encontrada");
+      err.statusCode = 404;
+      throw err;
+    }
+  }
+
+  let draft = null;
+  if (concept) {
+    if (concept.length < 8) {
+      const err = new Error("Contá el concepto de la promoción (mínimo 8 caracteres)");
+      err.statusCode = 400;
+      throw err;
+    }
+    draft = buildOfferDraft({
+      concept,
+      criteria: body?.criteria,
+      audience: body?.audience,
+      channels: normalizeOfferChannels(body?.channels),
+      priceText: body?.priceText,
+      discountText: body?.discountText,
+      product,
+      campaign,
+    });
+    title = draft.title;
+    description = draft.description;
+  }
+
   if (title.length < 3) {
     const err = new Error("El título es obligatorio (mín. 3 caracteres)");
     err.statusCode = 400;
@@ -819,35 +882,39 @@ export function createOffer(body) {
     err.statusCode = 400;
     throw err;
   }
-  if (body.startsAt && body.endsAt && new Date(body.endsAt) <= new Date(body.startsAt)) {
+
+  const window = defaultOfferWindow(body?.startsAt, body?.endsAt);
+  if (new Date(window.endsAt) <= new Date(window.startsAt)) {
     const err = new Error('La vigencia "hasta" debe ser posterior a "desde"');
     err.statusCode = 400;
     throw err;
   }
-  if (body.campaignId) {
-    const c = getItem("campaigns", body.campaignId);
-    if (!c) {
-      const err = new Error("Campaña no encontrada");
-      err.statusCode = 404;
-      throw err;
-    }
-  }
+
   const offer = insertItem("offers", {
     id: mktId("ofr"),
-    campaignId: body.campaignId ?? null,
+    campaignId: campaign?.id ?? body.campaignId ?? null,
+    catalogItemId: product?.id ?? null,
     title,
     description,
-    priceText: normalizePriceText(body.priceText),
-    discountText: body.discountText != null && String(body.discountText).trim()
-      ? String(body.discountText).trim().slice(0, 200)
-      : null,
-    terms: body.terms != null && String(body.terms).trim()
-      ? String(body.terms).trim().slice(0, 2000)
-      : null,
-    channels: body.channels ?? ["email", "web"],
+    priceText: normalizePriceText(draft?.priceText ?? body.priceText),
+    discountText:
+      (draft?.discountText || body.discountText) != null &&
+      String(draft?.discountText || body.discountText).trim()
+        ? String(draft?.discountText || body.discountText).trim().slice(0, 200)
+        : null,
+    terms:
+      (draft?.terms || body.terms) != null && String(draft?.terms || body.terms).trim()
+        ? String(draft?.terms || body.terms).trim().slice(0, 2000)
+        : null,
+    channels: draft?.channels ?? normalizeOfferChannels(body.channels),
     status: "draft",
-    startsAt: body.startsAt ?? null,
-    endsAt: body.endsAt ?? null,
+    startsAt: window.startsAt,
+    endsAt: window.endsAt,
+    concept: draft?.concept ?? null,
+    criteria: draft?.criteria ?? null,
+    criterionSummary: draft?.criterionSummary ?? null,
+    rationale: draft?.rationale ?? null,
+    source: draft?.source ?? "manual",
   });
   return { ok: true, offer: serializeOffer(offer) };
 }

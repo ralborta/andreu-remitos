@@ -131,7 +131,7 @@
   global.SolDeskChatLocal["marketing-ofertas"] = handler("marketing-ofertas", "Promociones / ofertas", function () {
     return overview().then(function (ov) {
       var offers = asArr(ov && (ov.offers || ov.ofertas), "offers");
-      return "Promociones: " + offers.length + " ofertas. Acá se crean/activan; no planifico campañas ni Rankear.";
+      return "Promociones: " + offers.length + " ofertas. Pedime un concepto y un criterio en la pantalla y armo el borrador.";
     });
   });
 

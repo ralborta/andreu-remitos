@@ -377,3 +377,93 @@ export function buildContentDraft(input) {
     publication: null,
   };
 }
+
+export const OFFER_CHANNELS = [
+  { key: "email", label: "Email" },
+  { key: "web", label: "Web" },
+  { key: "whatsapp", label: "WhatsApp" },
+];
+
+/**
+ * El agente de Promociones pide concepto y criterio.
+ * Arma título, beneficio, condiciones y vigencia sin inventar precios.
+ */
+export function buildOfferDraft(input) {
+  const concept = String(input.concept || "").trim();
+  const criteriaNotes = String(input.criteria || "").trim();
+  const audience =
+    String(input.audience || "").trim() ||
+    input.product?.audience ||
+    input.campaign?.audience ||
+    "Clientes y prospectos interesados";
+  const product = input.product || null;
+  const campaign = input.campaign || null;
+  const channels = Array.isArray(input.channels) && input.channels.length
+    ? input.channels
+    : ["email", "web"];
+  const channelLabels = channels
+    .map((ch) => OFFER_CHANNELS.find((c) => c.key === ch)?.label || ch)
+    .join(", ");
+  const priceText = String(input.priceText || "").trim() || null;
+  const discountText =
+    String(input.discountText || "").trim() ||
+    (concept.length <= 48 ? concept : `${concept.slice(0, 45)}…`);
+  const title = concept.length <= 90 ? concept : `${concept.slice(0, 87)}…`;
+  const terms = [
+    criteriaNotes || null,
+    `Válido para ${audience}.`,
+    product ? `Aplica a ${product.name}.` : null,
+    "Cupos y condiciones se confirman al contactar al equipo.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const description = [
+    concept,
+    product ? `${product.name}: ${product.description}` : null,
+    campaign ? `Pensada para la campaña: ${campaign.title}.` : null,
+    `Canales: ${channelLabels}.`,
+    priceText ? `Precio de referencia: ${priceText}.` : product?.priceText
+      ? `Referencia del catálogo: ${product.priceText}.`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const criterionSummary = [
+    `Público: ${audience}`,
+    `Canales: ${channelLabels}`,
+    product ? `Servicio: ${product.name}` : null,
+    campaign ? `Campaña: ${campaign.title}` : null,
+    criteriaNotes ? `Criterio: ${criteriaNotes}` : null,
+    priceText ? `Precio: ${priceText}` : "Sin precio inventado",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return {
+    title,
+    description,
+    priceText,
+    discountText,
+    terms,
+    channels,
+    concept,
+    criteria: {
+      audience,
+      notes: criteriaNotes || null,
+      channels,
+      catalogItemId: product?.id ?? null,
+      campaignId: campaign?.id ?? null,
+    },
+    criterionSummary,
+    rationale: [
+      product ? `Usó el servicio ${product.name} del catálogo.` : null,
+      campaign ? `Se apoyó en la campaña ${campaign.title}.` : null,
+      "El agente armó la promoción con el concepto y el criterio pedidos.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    source: "agent",
+  };
+}
