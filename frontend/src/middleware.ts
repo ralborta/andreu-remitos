@@ -2,7 +2,14 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth-server";
 
-const PUBLIC_PREFIXES = ["/login", "/api/auth", "/backend", "/conexion-prueba", "/vincular-wa"];
+const PUBLIC_PREFIXES = [
+  "/login",
+  "/api/auth",
+  "/backend",
+  "/conexion-prueba",
+  "/vincular-wa",
+  "/manual-chofer.html",
+];
 
 /** Hosts que solo sirven la pantalla de conexión de prueba (URL neutra para compartir). */
 const CONEXION_PRUEBA_HOSTS = new Set([
