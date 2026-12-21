@@ -33,12 +33,12 @@
   var choferPanel = null;
 
   function aviso(text) {
-    var el = $("sol-wa-aviso");
+    var el = $("emp-wa-aviso");
     if (el) el.textContent = text;
   }
 
   function toast(text, kind) {
-    var el = $("sol-wa-toast");
+    var el = $("emp-wa-toast");
     if (!el) {
       aviso(text);
       return;
@@ -177,7 +177,7 @@
   }
 
   function filtradas() {
-    var q = fold($("sol-wa-buscar") && $("sol-wa-buscar").value);
+    var q = fold($("emp-wa-buscar") && $("emp-wa-buscar").value);
     var qDigits = q.replace(/\D/g, "");
     return lista.filter(function (row) {
       if (filtro === "tsb" && row.tenant !== "tsb") return false;
@@ -198,10 +198,10 @@
     var leer = lista.filter(sinResponder).length;
     var inc = lista.filter(tieneIncidencia).length;
     var map = {
-      "sol-wa-f-todos": ["Todos (" + todos + ")", filtro === "todos", false],
-      "sol-wa-f-tsb": ["TransitOne (" + tsb + ")", filtro === "tsb", false],
-      "sol-wa-f-leer": ["Sin leer (" + leer + ")", filtro === "sleer", true],
-      "sol-wa-f-inc": ["Incidencias abiertas (" + inc + ")", filtro === "inc", true],
+      "emp-wa-f-todos": ["Todos (" + todos + ")", filtro === "todos", false],
+      "emp-wa-f-tsb": ["TransitOne (" + tsb + ")", filtro === "tsb", false],
+      "emp-wa-f-leer": ["Sin leer (" + leer + ")", filtro === "sleer", true],
+      "emp-wa-f-inc": ["Incidencias abiertas (" + inc + ")", filtro === "inc", true],
     };
     Object.keys(map).forEach(function (id) {
       var btn = $(id);
@@ -252,7 +252,7 @@
   }
 
   function pintarLista() {
-    var box = $("sol-wa-lista");
+    var box = $("emp-wa-lista");
     if (!box) return;
     pintarFiltros();
     var rows = filtradas();
@@ -310,7 +310,7 @@
   }
 
   function pintarHilo() {
-    var box = $("sol-wa-hilo");
+    var box = $("emp-wa-hilo");
     if (!box) return;
     if (!conv) {
       box.innerHTML = '<p class="text-xs text-slate-500">Elegí un contacto para ver los mensajes.</p>';
@@ -343,10 +343,10 @@
 
   function pintarCabeza() {
     var nombre = conv ? nombreDe(conv) : "Sin contacto";
-    var avatar = $("sol-wa-avatar");
-    var title = $("sol-wa-nombre");
-    var meta = $("sol-wa-meta");
-    var pausa = $("sol-wa-pausar");
+    var avatar = $("emp-wa-avatar");
+    var title = $("emp-wa-nombre");
+    var meta = $("emp-wa-meta");
+    var pausa = $("emp-wa-pausar");
     if (avatar) avatar.textContent = conv ? iniciales(nombre) : "—";
     if (title) title.textContent = nombre;
     if (meta) {
@@ -393,22 +393,22 @@
   function ensureChoferPanel() {
     if (choferPanel) return choferPanel;
     choferPanel = document.createElement("div");
-    choferPanel.id = "sol-wa-chofer-panel";
+    choferPanel.id = "emp-wa-chofer-panel";
     choferPanel.className = "hidden fixed inset-0 z-[10040]";
     choferPanel.innerHTML =
-      '<div class="absolute inset-0 bg-slate-900/35" data-sol-wa-ch-bg></div>' +
+      '<div class="absolute inset-0 bg-slate-900/35" data-emp-wa-ch-bg></div>' +
       '<div class="absolute inset-x-0 bottom-0 sm:inset-y-0 sm:right-0 sm:left-auto sm:w-[400px] bg-white shadow-2xl flex flex-col sm:rounded-l-2xl max-h-[90vh] sm:max-h-none">' +
       '<div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">' +
       '<div><p class="text-sm font-extrabold text-slate-900">Ficha del chofer</p>' +
-      '<p class="text-[11px] text-slate-500 font-medium" data-sol-wa-ch-sub>—</p></div>' +
-      '<button type="button" data-sol-wa-ch-close class="p-2 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Cerrar">' +
+      '<p class="text-[11px] text-slate-500 font-medium" data-emp-wa-ch-sub>—</p></div>' +
+      '<button type="button" data-emp-wa-ch-close class="p-2 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Cerrar">' +
       '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>' +
       "</div>" +
-      '<div class="flex-1 overflow-y-auto p-5 space-y-4" data-sol-wa-ch-body></div>' +
+      '<div class="flex-1 overflow-y-auto p-5 space-y-4" data-emp-wa-ch-body></div>' +
       "</div>";
     document.body.appendChild(choferPanel);
-    choferPanel.querySelector("[data-sol-wa-ch-bg]").addEventListener("click", closeChoferPanel);
-    choferPanel.querySelector("[data-sol-wa-ch-close]").addEventListener("click", closeChoferPanel);
+    choferPanel.querySelector("[data-emp-wa-ch-bg]").addEventListener("click", closeChoferPanel);
+    choferPanel.querySelector("[data-emp-wa-ch-close]").addEventListener("click", closeChoferPanel);
     return choferPanel;
   }
 
@@ -425,7 +425,7 @@
     var panel = ensureChoferPanel();
     var ch = choferDeConv();
     var nombre = nombreDe(conv);
-    var sub = panel.querySelector("[data-sol-wa-ch-sub]");
+    var sub = panel.querySelector("[data-emp-wa-ch-sub]");
     if (sub) sub.textContent = formatPhone(conv.telefono);
     var viaje = remito && (dato("viaje_codigo") || dato("nro_viaje") || dato("ot"));
     var unidad = remito && (dato("patente") || dato("unidad") || dato("tractor"));
@@ -433,7 +433,7 @@
     var origen = remito && (dato("procedencia") || dato("origen"));
     var destino = remito && (dato("destino") || dato("destino_nombre"));
     var ruta = [origen, destino].filter(Boolean).join(" → ");
-    var body = panel.querySelector("[data-sol-wa-ch-body]");
+    var body = panel.querySelector("[data-emp-wa-ch-body]");
     body.innerHTML =
       '<div class="flex items-center gap-3">' +
       '<div class="w-14 h-14 rounded-full bg-slate-900 text-white font-bold text-lg flex items-center justify-center">' +
@@ -506,7 +506,7 @@
     return v == null || v === "" ? "" : String(v);
   }
   function pintarFoto() {
-    var img = $("sol-wa-foto");
+    var img = $("emp-wa-foto");
     if (!img) return;
     if (!remito || !remito.id || tab !== "remito") {
       img.classList.add("hidden");
@@ -519,17 +519,17 @@
     img.onerror = function () { img.classList.add("hidden"); };
   }
   function pintarContexto() {
-    var doc = $("sol-wa-doc");
-    var estado = $("sol-wa-estado");
-    var cliente = $("sol-wa-cliente");
-    var unidad = $("sol-wa-unidad");
-    var merc = $("sol-wa-mercaderia");
-    ["sol-wa-viajes", "sol-wa-sla", "sol-wa-score"].forEach(function (id) {
+    var doc = $("emp-wa-doc");
+    var estado = $("emp-wa-estado");
+    var cliente = $("emp-wa-cliente");
+    var unidad = $("emp-wa-unidad");
+    var merc = $("emp-wa-mercaderia");
+    ["emp-wa-viajes", "emp-wa-sla", "emp-wa-score"].forEach(function (id) {
       var el = $(id);
       if (el) el.textContent = "—";
     });
-    var gps = $("sol-wa-gps");
-    var hace = $("sol-wa-gps-hace");
+    var gps = $("emp-wa-gps");
+    var hace = $("emp-wa-gps-hace");
     if (hace) hace.textContent = "—";
     if (gps) gps.textContent = "Sin posición medida";
     if (!remito) {
@@ -572,18 +572,18 @@
 
   function pintarTabs() {
     ["remito", "viaje", "historial"].forEach(function (name) {
-      var btn = $("sol-wa-tab-" + name);
+      var btn = $("emp-wa-tab-" + name);
       if (btn) btn.className = tab === name ? TAB_ON : TAB_OFF;
     });
   }
 
   function vaciarMuestra() {
-    ["sol-wa-viajes", "sol-wa-sla", "sol-wa-score"].forEach(function (id) {
+    ["emp-wa-viajes", "emp-wa-sla", "emp-wa-score"].forEach(function (id) {
       var el = $(id);
       if (el) el.textContent = "—";
     });
-    var gps = $("sol-wa-gps");
-    var hace = $("sol-wa-gps-hace");
+    var gps = $("emp-wa-gps");
+    var hace = $("emp-wa-gps-hace");
     if (hace) hace.textContent = "—";
     if (gps) gps.textContent = "Sin posición medida";
   }
@@ -593,14 +593,14 @@
     lista = [];
     conv = null;
     remito = null;
-    var box = $("sol-wa-lista");
+    var box = $("emp-wa-lista");
     if (box) box.innerHTML = '<p class="p-4 text-xs text-slate-500">Hace falta una sesión para ver los mensajes.</p>';
-    var hilo = $("sol-wa-hilo");
+    var hilo = $("emp-wa-hilo");
     if (hilo) hilo.innerHTML = '<p class="text-xs text-slate-500">Hace falta una sesión para ver los mensajes.</p>';
     aviso("Hace falta una sesión para ver los mensajes.");
     pintarCabeza();
     pintarContexto();
-    ["sol-wa-f-todos", "sol-wa-f-tsb", "sol-wa-f-leer", "sol-wa-f-inc"].forEach(function (id) {
+    ["emp-wa-f-todos", "emp-wa-f-tsb", "emp-wa-f-leer", "emp-wa-f-inc"].forEach(function (id) {
       var btn = $(id);
       if (!btn) return;
       var label = btn.textContent.replace(/\(\d+\)/, "(—)");
@@ -639,7 +639,7 @@
     }).catch(function (err) {
       if (err.status === 401) return sesion();
       conv = null;
-      var hilo = $("sol-wa-hilo");
+      var hilo = $("emp-wa-hilo");
       if (hilo) hilo.innerHTML = '<p class="text-xs text-slate-500">' + esc(err.message || "No se pudo abrir la conversación.") + "</p>";
     });
   }
@@ -695,17 +695,17 @@
   function enviar(e) {
     if (e) e.preventDefault();
     if (busy || !conv) return;
-    var input = $("sol-wa-texto");
+    var input = $("emp-wa-texto");
     var texto = input ? input.value.trim() : "";
     if (!texto) return;
-    var nota = Boolean($("sol-wa-nota") && $("sol-wa-nota").checked);
+    var nota = Boolean($("emp-wa-nota") && $("emp-wa-nota").checked);
     busy = true;
     api("/api/conversaciones/" + encodeURIComponent(conv.telefono) + "/mensajes", {
       method: "POST",
       body: JSON.stringify({ texto: texto, nota_interna: nota }),
     }).then(function () {
       if (input) input.value = "";
-      if ($("sol-wa-nota")) $("sol-wa-nota").checked = false;
+      if ($("emp-wa-nota")) $("emp-wa-nota").checked = false;
       return abrir(conv.telefono);
     }).catch(function (err) {
       aviso(err.message || "No se pudo enviar el mensaje.");
@@ -745,58 +745,58 @@
   document.addEventListener("click", function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
-    var filtroBtn = t.closest("[data-sol-wa-filtro]");
+    var filtroBtn = t.closest("[data-emp-wa-filtro]");
     var telBtn = t.closest("[data-tel]");
-    var tabBtn = t.closest("[data-sol-wa-tab]");
-    var atajo = t.closest("[data-sol-wa-atajo]");
-    var propio = filtroBtn || telBtn || tabBtn || atajo || t.closest("#sol-wa-actualizar") || t.closest("#sol-wa-pausar") || t.closest("#sol-wa-pausar-todos") || t.closest("#sol-wa-llamar") || t.closest("#sol-wa-chofer") || t.closest("#sol-wa-ver-remito");
-    if (propio || t.closest("#sol-wa-form")) ev.stopPropagation();
+    var tabBtn = t.closest("[data-emp-wa-tab]");
+    var atajo = t.closest("[data-emp-wa-atajo]");
+    var propio = filtroBtn || telBtn || tabBtn || atajo || t.closest("#emp-wa-actualizar") || t.closest("#emp-wa-pausar") || t.closest("#emp-wa-pausar-todos") || t.closest("#emp-wa-llamar") || t.closest("#emp-wa-chofer") || t.closest("#emp-wa-ver-remito");
+    if (propio || t.closest("#emp-wa-form")) ev.stopPropagation();
     if (propio) ev.preventDefault();
     if (filtroBtn) {
-      filtro = filtroBtn.getAttribute("data-sol-wa-filtro");
+      filtro = filtroBtn.getAttribute("data-emp-wa-filtro");
       pintarLista();
       return;
     }
-    if (telBtn && telBtn.closest("#sol-wa-lista")) {
+    if (telBtn && telBtn.closest("#emp-wa-lista")) {
       abrir(telBtn.getAttribute("data-tel"));
       return;
     }
     if (tabBtn) {
-      tab = tabBtn.getAttribute("data-sol-wa-tab");
+      tab = tabBtn.getAttribute("data-emp-wa-tab");
       pintarTabs();
       pintarContexto();
       return;
     }
     if (atajo) {
-      var input = $("sol-wa-texto");
+      var input = $("emp-wa-texto");
       if (input) {
-        input.value = atajo.getAttribute("data-sol-wa-atajo") || "";
+        input.value = atajo.getAttribute("data-emp-wa-atajo") || "";
         input.focus();
       }
       return;
     }
-    if (t.closest("#sol-wa-actualizar")) {
+    if (t.closest("#emp-wa-actualizar")) {
       cargar();
       return;
     }
-    if (t.closest("#sol-wa-pausar")) {
+    if (t.closest("#emp-wa-pausar")) {
       pausarEste();
       return;
     }
-    if (t.closest("#sol-wa-pausar-todos")) {
+    if (t.closest("#emp-wa-pausar-todos")) {
       toast("La pausa es por chofer. Abrí el chat y usá Pausar bot.", "warn");
       return;
     }
-    if (t.closest("#sol-wa-llamar")) {
+    if (t.closest("#emp-wa-llamar")) {
       toast("Opción NO ACTIVADA — las llamadas aún no están habilitadas.", "off");
       aviso("Llamar: opción NO ACTIVADA.");
       return;
     }
-    if (t.closest("#sol-wa-chofer")) {
+    if (t.closest("#emp-wa-chofer")) {
       openChoferPanel();
       return;
     }
-    if (t.closest("#sol-wa-ver-remito")) {
+    if (t.closest("#emp-wa-ver-remito")) {
       if (!remito) {
         aviso("Esta conversación no tiene un remito vinculado.");
         return;
@@ -806,15 +806,15 @@
     }
   }, true);
 
-  var form = $("sol-wa-form");
+  var form = $("emp-wa-form");
   if (form) form.addEventListener("submit", enviar);
-  var buscar = $("sol-wa-buscar");
+  var buscar = $("emp-wa-buscar");
   if (buscar) buscar.addEventListener("input", pintarLista);
-  var texto = $("sol-wa-texto");
+  var texto = $("emp-wa-texto");
   if (texto) {
     texto.addEventListener("input", function () {
       if (typingTimer) clearTimeout(typingTimer);
-      if (!conv || ($("sol-wa-nota") && $("sol-wa-nota").checked) || !texto.value.trim()) return;
+      if (!conv || ($("emp-wa-nota") && $("emp-wa-nota").checked) || !texto.value.trim()) return;
       var tel = conv.telefono;
       typingTimer = setTimeout(function () {
         api("/api/conversaciones/" + encodeURIComponent(tel) + "/typing", { method: "POST", body: "{}" }).catch(function () {});
@@ -830,7 +830,7 @@
   cargar();
   setInterval(function () {
     if (busy || sessionError) return;
-    if (document.activeElement === $("sol-wa-texto")) return;
+    if (document.activeElement === $("emp-wa-texto")) return;
     cargar();
   }, 12000);
 })();

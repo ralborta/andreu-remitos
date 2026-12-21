@@ -7,7 +7,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Empliados - Agente de Gestión de Viajes</title>
 <!-- Tailwind CSS v3 with Plugins -->
-<!-- SOL Design System Tokens -->
+<!-- Empliados Design System Tokens -->
 <link href="/stitch/redesign/responsive.css?v=1793850100" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -101,7 +101,7 @@
 </nav>
 <!-- Estado, Campana y Perfil -->
 <div class="flex items-center gap-4">
-<div data-sol-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">
+<div data-emp-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">
 <span class="relative flex h-2 w-2">
 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -145,13 +145,13 @@
 </div>
 <!-- Action buttons -->
 <div class="flex items-center gap-2.5 flex-wrap">
-<button type="button" id="sol-vj-sync-tms" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg shadow-2xs hover:bg-slate-50 transition-colors disabled:opacity-60 disabled:cursor-wait">
-<svg id="sol-vj-sync-icon" class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<button type="button" id="emp-vj-sync-tms" class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg shadow-2xs hover:bg-slate-50 transition-colors disabled:opacity-60 disabled:cursor-wait">
+<svg id="emp-vj-sync-icon" class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 </svg>
-<span id="sol-vj-sync-label">Sincronizar TMS</span>
+<span id="emp-vj-sync-label">Sincronizar TMS</span>
 </button>
-<a id="sol-vj-nueva-wa" href="/agentes/commander" data-path="chat central" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg shadow-sm hover:bg-indigo-700 transition-colors">
+<a id="emp-vj-nueva-wa" href="/agentes/commander" data-path="chat central" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg shadow-sm hover:bg-indigo-700 transition-colors">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 </svg>
@@ -165,7 +165,7 @@
 <!-- KPI 1 -->
 <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
 <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
-<span id="sol-vj-kpi1-label">Total viajes</span>
+<span id="emp-vj-kpi1-label">Total viajes</span>
 <span class="p-1.5 bg-slate-100 rounded-lg text-slate-600">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
@@ -173,14 +173,14 @@
 </span>
 </div>
 <div class="mt-3 flex items-baseline justify-between">
-<span id="sol-vj-kpi1-value" class="text-3xl font-display font-bold text-slate-900">—</span>
-<span id="sol-vj-kpi1-hint" class="inline-flex items-center text-xs font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">sin datos</span>
+<span id="emp-vj-kpi1-value" class="text-3xl font-display font-bold text-slate-900">—</span>
+<span id="emp-vj-kpi1-hint" class="inline-flex items-center text-xs font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">sin datos</span>
 </div>
 </div>
 <!-- KPI 2 -->
 <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
 <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
-<span id="sol-vj-kpi2-label">% entregados</span>
+<span id="emp-vj-kpi2-label">% entregados</span>
 <span class="p-1.5 bg-slate-100 rounded-lg text-slate-600">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
@@ -188,14 +188,14 @@
 </span>
 </div>
 <div class="mt-3 flex items-baseline justify-between">
-<span id="sol-vj-kpi2-value" class="text-3xl font-display font-bold text-slate-900">—</span>
-<span id="sol-vj-kpi2-hint" class="inline-flex items-center text-xs font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">sin datos</span>
+<span id="emp-vj-kpi2-value" class="text-3xl font-display font-bold text-slate-900">—</span>
+<span id="emp-vj-kpi2-hint" class="inline-flex items-center text-xs font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">sin datos</span>
 </div>
 </div>
 <!-- KPI 3 -->
 <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
 <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
-<span id="sol-vj-kpi3-label">En curso / programados</span>
+<span id="emp-vj-kpi3-label">En curso / programados</span>
 <span class="p-1.5 bg-slate-100 rounded-lg text-slate-600">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
@@ -203,14 +203,14 @@
 </span>
 </div>
 <div class="mt-3 flex items-baseline justify-between">
-<span id="sol-vj-kpi3-value" class="text-3xl font-display font-bold text-slate-900">—</span>
-<span id="sol-vj-kpi3-hint" class="inline-flex items-center text-xs font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">activos</span>
+<span id="emp-vj-kpi3-value" class="text-3xl font-display font-bold text-slate-900">—</span>
+<span id="emp-vj-kpi3-hint" class="inline-flex items-center text-xs font-semibold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">activos</span>
 </div>
 </div>
 <!-- KPI 4 -->
 <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
 <div class="flex items-center justify-between text-slate-500 text-xs font-medium">
-<span id="sol-vj-kpi4-label">Choferes activos</span>
+<span id="emp-vj-kpi4-label">Choferes activos</span>
 <span class="p-1.5 bg-slate-100 rounded-lg text-slate-600">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
@@ -218,8 +218,8 @@
 </span>
 </div>
 <div class="mt-3 flex items-baseline justify-between">
-<span id="sol-vj-kpi4-value" class="text-2xl font-display font-bold text-slate-900">—</span>
-<span id="sol-vj-kpi4-hint" class="text-xs font-medium text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">flota</span>
+<span id="emp-vj-kpi4-value" class="text-2xl font-display font-bold text-slate-900">—</span>
+<span id="emp-vj-kpi4-hint" class="text-xs font-medium text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">flota</span>
 </div>
 </div>
 </section>
@@ -229,23 +229,23 @@
 <!-- Top Bar: View Tabs and Controls -->
 <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
 <!-- View Switching Tabs -->
-<div id="sol-vj-tabs" class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-lg w-fit text-xs font-semibold">
-<button type="button" data-sol-vj-tab="viajes" class="px-3.5 py-1.5 bg-white text-slate-900 rounded-md shadow-2xs">Viajes</button>
-<button type="button" data-sol-vj-tab="tracking" class="px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-md transition-colors">Tracking Express</button>
-<button type="button" data-sol-vj-tab="choferes" class="px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-md transition-colors">Choferes</button>
-<button type="button" data-sol-vj-tab="camiones" class="px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-md transition-colors">Camiones</button>
+<div id="emp-vj-tabs" class="flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-lg w-fit text-xs font-semibold">
+<button type="button" data-emp-vj-tab="viajes" class="px-3.5 py-1.5 bg-white text-slate-900 rounded-md shadow-2xs">Viajes</button>
+<button type="button" data-emp-vj-tab="tracking" class="px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-md transition-colors">Tracking Express</button>
+<button type="button" data-emp-vj-tab="choferes" class="px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-md transition-colors">Choferes</button>
+<button type="button" data-emp-vj-tab="camiones" class="px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-md transition-colors">Camiones</button>
 </div>
 <!-- Filter Controls & New Trip Action -->
 <div class="flex items-center gap-2.5 flex-wrap">
 <!-- Search in Table -->
 <div class="relative min-w-[200px]">
-<input id="sol-viaje-buscar" class="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Buscar en viajes..." type="text"/>
+<input id="emp-viaje-buscar" class="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Buscar en viajes..." type="text"/>
 <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 </svg>
 </div>
 <!-- Status Dropdown Filter -->
-<select id="sol-viaje-estado" class="text-xs py-1.5 pl-2.5 pr-8 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+<select id="emp-viaje-estado" class="text-xs py-1.5 pl-2.5 pr-8 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500">
 <option value="todos">Estado: Todos</option>
 <option value="sin_asignar">Sin asignar</option>
 <option value="en_curso">En curso</option>
@@ -253,7 +253,7 @@
 <option value="cancelado">Cancelado</option>
 </select>
 <!-- Date Dropdown Filter -->
-<select id="sol-viaje-fecha" class="text-xs py-1.5 pl-2.5 pr-8 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+<select id="emp-viaje-fecha" class="text-xs py-1.5 pl-2.5 pr-8 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500">
 <option value="todas" selected>Fecha: Todas</option>
 <option value="hoy">Hoy</option>
 <option value="semana">Esta semana</option>
@@ -276,12 +276,12 @@
 </svg>
           Click en un viaje para ver el detalle. Quedan grabados al confirmar la reserva por WhatsApp.
         </span>
-<span id="sol-viaje-contador" class="font-semibold text-slate-700">0 viajes</span>
+<span id="emp-viaje-contador" class="font-semibold text-slate-700">0 viajes</span>
 </div>
 <!-- Interactive Trips Table -->
 <div class="overflow-x-auto">
-<table id="sol-vj-table" class="w-full text-left border-collapse text-xs">
-<thead id="sol-vj-thead">
+<table id="emp-vj-table" class="w-full text-left border-collapse text-xs">
+<thead id="emp-vj-thead">
 <tr class="bg-slate-900 text-slate-200 uppercase tracking-wider text-[11px] font-semibold">
 <th class="py-3 px-4" scope="col">Viaje</th>
 <th class="py-3 px-4" scope="col">Fecha / Hora</th>
@@ -294,18 +294,18 @@
 <th class="py-3 px-4 text-center" scope="col">Acción</th>
 </tr>
 </thead>
-<tbody id="sol-vj-tbody" class="divide-y divide-slate-100 font-medium text-slate-700">
-<tr id="sol-viaje-vacio" class="hidden" data-filtro-vacio="1">
+<tbody id="emp-vj-tbody" class="divide-y divide-slate-100 font-medium text-slate-700">
+<tr id="emp-viaje-vacio" class="hidden" data-filtro-vacio="1">
 <td colspan="9" class="py-8 text-center text-sm font-medium text-slate-400">No hay viajes con esos filtros.</td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
-<p id="sol-viaje-status" class="mt-3 text-xs text-slate-500"></p>
+<p id="emp-viaje-status" class="mt-3 text-xs text-slate-500"></p>
 <!-- END: MainTableAndFilterSection -->
 <!-- BEGIN: EmbeddedAgentAssistant -->
-<div data-sol-desk-chat data-agent-id="viajes" data-label="Viajes" data-subtitle="Consulto viajes reales. Demoras se ven en ETA/Incidencias." data-suggestions="¿Cuántos viajes tenemos?|¿Cuántos están activos?|¿Cuáles van a Córdoba?|Últimos 10" data-icon="local_shipping"></div>
+<div data-emp-desk-chat data-agent-id="viajes" data-label="Viajes" data-subtitle="Consulto viajes reales. Demoras se ven en ETA/Incidencias." data-suggestions="¿Cuántos viajes tenemos?|¿Cuántos están activos?|¿Cuáles van a Córdoba?|Últimos 10" data-icon="local_shipping"></div>
 <!-- END: EmbeddedAgentAssistant -->
 <!-- BEGIN: AgentArchitectureSection -->
 <section class="bg-white rounded-xl border border-slate-200/90 shadow-xs p-6" data-purpose="agent-architecture">
@@ -444,7 +444,7 @@
 <div class="flex items-center gap-4">
 <span class="inline-flex items-center gap-1.5 text-slate-600">
 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          Monitor SOL Activo
+          Monitor Empliados Activo
         </span>
 <span class="text-slate-300">|</span>
 <a class="hover:text-slate-800 transition-colors" href="#">Soporte Técnico</a>
@@ -455,17 +455,17 @@
 </footer>
 <!-- END: UnifiedFooter -->
 
-<div id="sol-viaje-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/40 p-4" role="presentation">
-<div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="sol-viaje-titulo">
+<div id="emp-viaje-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-slate-900/40 p-4" role="presentation">
+<div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="emp-viaje-titulo">
 <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
 <div class="min-w-0">
-<p id="sol-viaje-kicker" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Viaje</p>
-<h3 id="sol-viaje-titulo" class="truncate text-lg font-bold text-slate-900">Nuevo viaje</h3>
-<p id="sol-viaje-sub" class="mt-0.5 text-xs text-slate-500">Cliente, origen, destino, carga, fecha y hora. Igual que el alta operativa.</p>
+<p id="emp-viaje-kicker" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Viaje</p>
+<h3 id="emp-viaje-titulo" class="truncate text-lg font-bold text-slate-900">Nuevo viaje</h3>
+<p id="emp-viaje-sub" class="mt-0.5 text-xs text-slate-500">Cliente, origen, destino, carga, fecha y hora. Igual que el alta operativa.</p>
 </div>
-<button type="button" id="sol-viaje-cerrar" class="rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-100 hover:text-slate-700">Cerrar</button>
+<button type="button" id="emp-viaje-cerrar" class="rounded-lg px-2 py-1 text-sm text-slate-400 hover:bg-slate-100 hover:text-slate-700">Cerrar</button>
 </div>
-<form id="sol-viaje-form" class="space-y-3 overflow-y-auto px-5 py-4">
+<form id="emp-viaje-form" class="space-y-3 overflow-y-auto px-5 py-4">
 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 <label class="block text-xs font-medium text-slate-500">Cliente
 <input name="cliente" required class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Cliente"/>
@@ -503,10 +503,10 @@
 <option value="cancelado">Cancelado</option>
 </select>
 </label>
-<p id="sol-viaje-nota" class="hidden rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800"></p>
+<p id="emp-viaje-nota" class="hidden rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800"></p>
 <div class="flex items-center justify-end gap-2 pt-1">
-<button type="button" id="sol-viaje-cancelar" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancelar</button>
-<button type="submit" id="sol-viaje-guardar" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Crear viaje</button>
+<button type="button" id="emp-viaje-cancelar" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancelar</button>
+<button type="submit" id="emp-viaje-guardar" class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Crear viaje</button>
 </div>
 </form>
 </div>
@@ -534,12 +534,12 @@
   var DIAS_LABEL = ["D", "L", "M", "M", "J", "V", "S"];
   var ASIGNABLES = { solicitado: 1, confirmado: 1, asignado: 1, en_curso: 1, programado: 1 };
   var TERMINALES = { cancelado: 1, cerrado: 1, entregado: 1 };
-  var modal = document.getElementById("sol-viaje-modal");
-  var form = document.getElementById("sol-viaje-form");
-  var titulo = document.getElementById("sol-viaje-titulo");
-  var sub = document.getElementById("sol-viaje-sub");
-  var nota = document.getElementById("sol-viaje-nota");
-  var guardar = document.getElementById("sol-viaje-guardar");
+  var modal = document.getElementById("emp-viaje-modal");
+  var form = document.getElementById("emp-viaje-form");
+  var titulo = document.getElementById("emp-viaje-titulo");
+  var sub = document.getElementById("emp-viaje-sub");
+  var nota = document.getElementById("emp-viaje-nota");
+  var guardar = document.getElementById("emp-viaje-guardar");
   var TRANS = {
     solicitado: ["confirmado", "cancelado"],
     confirmado: ["asignado", "cancelado"],
@@ -587,13 +587,13 @@
   }
 
   function setVacio(msg) {
-    var vacio = document.getElementById("sol-viaje-vacio");
+    var vacio = document.getElementById("emp-viaje-vacio");
     var td = vacio && vacio.querySelector("td");
     if (td && msg) td.textContent = msg;
   }
 
   function tableBody() {
-    return document.getElementById("sol-vj-tbody") || (document.querySelector("table") && document.querySelector("table").querySelector("tbody"));
+    return document.getElementById("emp-vj-tbody") || (document.querySelector("table") && document.querySelector("table").querySelector("tbody"));
   }
 
   function textOf(el) {
@@ -664,16 +664,16 @@
   function accionesHtml(data) {
     var primary;
     if (puedeAsignar(data)) {
-      primary = '<button type="button" data-sol-vj-accion="asignar" class="px-2.5 py-1 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded font-semibold text-[11px] transition-colors">Asignar</button>';
+      primary = '<button type="button" data-emp-vj-accion="asignar" class="px-2.5 py-1 text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded font-semibold text-[11px] transition-colors">Asignar</button>';
     } else {
-      primary = '<button type="button" data-sol-vj-accion="detalle" class="px-2.5 py-1 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded font-medium text-[11px] transition-colors">Detalle</button>';
+      primary = '<button type="button" data-emp-vj-accion="detalle" class="px-2.5 py-1 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded font-medium text-[11px] transition-colors">Detalle</button>';
     }
     var wa = puedeTracking(data.estado)
-      ? '<button type="button" data-sol-vj-accion="wa" class="p-1 text-emerald-600 hover:bg-emerald-50 rounded" title="Enviar vía WhatsApp"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 6.2a5.8 5.8 0 00-5.8 5.8c0 1.3.4 2.3 1 3.3l-.6 2.1 2.2-.6c1 .6 1.9.9 3.1.9a5.8 5.8 0 10.1-11.5z"></path></svg></button>'
+      ? '<button type="button" data-emp-vj-accion="wa" class="p-1 text-emerald-600 hover:bg-emerald-50 rounded" title="Enviar vía WhatsApp"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 6.2a5.8 5.8 0 00-5.8 5.8c0 1.3.4 2.3 1 3.3l-.6 2.1 2.2-.6c1 .6 1.9.9 3.1.9a5.8 5.8 0 10.1-11.5z"></path></svg></button>'
       : "";
     return '<div class="relative inline-flex items-center gap-1.5">' +
       primary + wa +
-      '<button type="button" data-sol-vj-accion="menu" class="p-1 text-slate-400 hover:text-slate-600 rounded" aria-haspopup="true" aria-label="Más acciones">•••</button>' +
+      '<button type="button" data-emp-vj-accion="menu" class="p-1 text-slate-400 hover:text-slate-600 rounded" aria-haspopup="true" aria-label="Más acciones">•••</button>' +
       "</div>";
   }
 
@@ -686,7 +686,7 @@
     c[2].textContent = data.cliente;
     c[3].innerHTML = esc(data.origen || "—") + ' <span class="text-slate-400">→</span> ' + esc(data.destino || "—");
     // Format weight with 1 decimal to avoid float artifacts
-    c[4].textContent = data.carga && window.SOL_FORMAT ? window.SOL_FORMAT.weight(parseFloat(data.carga)) : (data.carga || "—");
+    c[4].textContent = data.carga && window.EMPLIADOS_FORMAT ? window.EMPLIADOS_FORMAT.weight(parseFloat(data.carga)) : (data.carga || "—");
     c[5].textContent = data.chofer || "Sin asignar";
     c[5].className = tieneChofer(data) ? "py-3 px-4 text-slate-900" : "py-3 px-4 text-slate-400 italic";
     c[6].textContent = data.unidad || "--";
@@ -801,9 +801,9 @@
 
   function applyFilters() {
     if (activeTab !== "viajes") return;
-    var buscar = document.getElementById("sol-viaje-buscar");
-    var estado = document.getElementById("sol-viaje-estado");
-    var fecha = document.getElementById("sol-viaje-fecha");
+    var buscar = document.getElementById("emp-viaje-buscar");
+    var estado = document.getElementById("emp-viaje-estado");
+    var fecha = document.getElementById("emp-viaje-fecha");
     var q = fold(buscar ? buscar.value : "");
     var filtroEstado = estado ? estado.value : "todos";
     var filtroFecha = fecha ? fecha.value : "todas";
@@ -817,10 +817,10 @@
       tr.classList.toggle("hidden", !ok);
       if (ok) visible += 1;
     });
-    var vacio = document.getElementById("sol-viaje-vacio");
+    var vacio = document.getElementById("emp-viaje-vacio");
     if (vacio) vacio.classList.toggle("hidden", visible !== 0);
     var filtrado = Boolean(q) || filtroEstado !== "todos" || filtroFecha !== "todas";
-    var contador = document.getElementById("sol-viaje-contador");
+    var contador = document.getElementById("emp-viaje-contador");
     if (contador) {
       if (filtrado) {
         contador.textContent = visible + (visible === 1 ? " viaje con estos filtros" : " viajes con estos filtros");
@@ -873,13 +873,13 @@
   }
 
   function chatOut(msg) {
-    var el = document.getElementById("sol-viaje-status");
+    var el = document.getElementById("emp-viaje-status");
     if (el && msg) el.textContent = msg;
   }
 
   function setKpi(n, value, hint, hintClass) {
-    var v = document.getElementById("sol-vj-kpi" + n + "-value");
-    var h = document.getElementById("sol-vj-kpi" + n + "-hint");
+    var v = document.getElementById("emp-vj-kpi" + n + "-value");
+    var h = document.getElementById("emp-vj-kpi" + n + "-hint");
     if (v) v.textContent = value;
     if (h) {
       h.textContent = hint || "";
@@ -980,14 +980,14 @@
     closeMenu();
     var menu = document.createElement("div");
     menu.className = "absolute right-0 top-full z-30 mt-1 min-w-[150px] rounded-lg border border-slate-200 bg-white py-1 shadow-lg";
-    menu.setAttribute("data-sol-vj-dropdown", "1");
+    menu.setAttribute("data-emp-vj-dropdown", "1");
     var items = [];
     items.push({ label: "Editar", action: "editar" });
     if (puedeCancelar(data.estado)) items.push({ label: "Cancelar", action: "cancelar" });
     if (puedeTracking(data.estado)) items.push({ label: "Ver tracking", action: "tracking" });
     menu.innerHTML = items.map(function (it) {
       var danger = it.action === "cancelar" ? " text-rose-700 hover:bg-rose-50" : " text-slate-700 hover:bg-slate-50";
-      return '<button type="button" data-sol-vj-menu="' + it.action + '" class="block w-full px-3 py-1.5 text-left text-[11px] font-medium' + danger + '">' + it.label + "</button>";
+      return '<button type="button" data-emp-vj-menu="' + it.action + '" class="block w-full px-3 py-1.5 text-left text-[11px] font-medium' + danger + '">' + it.label + "</button>";
     }).join("");
     var wrap = btn.closest(".relative") || btn.parentElement;
     wrap.appendChild(menu);
@@ -995,9 +995,9 @@
     menu.addEventListener("click", function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
-      var item = ev.target.closest("[data-sol-vj-menu]");
+      var item = ev.target.closest("[data-emp-vj-menu]");
       if (!item) return;
-      var act = item.getAttribute("data-sol-vj-menu");
+      var act = item.getAttribute("data-emp-vj-menu");
       closeMenu();
       if (act === "editar") {
         var payload = fromViaje(viajesById[data.id] || data);
@@ -1015,7 +1015,7 @@
     dataRows().forEach(function (tr) { tr.remove(); });
     viajesById = {};
     var body = tableBody();
-    var vacio = document.getElementById("sol-viaje-vacio");
+    var vacio = document.getElementById("emp-viaje-vacio");
     list.forEach(function (v) {
       viajesById[v.id] = v;
       var wrap = document.createElement("tbody");
@@ -1056,15 +1056,15 @@
 
   function markTab(tab) {
     activeTab = tab;
-    document.querySelectorAll("[data-sol-vj-tab]").forEach(function (btn) {
-      var on = btn.getAttribute("data-sol-vj-tab") === tab;
+    document.querySelectorAll("[data-emp-vj-tab]").forEach(function (btn) {
+      var on = btn.getAttribute("data-emp-vj-tab") === tab;
       btn.className = on
         ? "px-3.5 py-1.5 bg-white text-slate-900 rounded-md shadow-2xs"
         : "px-3.5 py-1.5 text-slate-600 hover:text-slate-900 rounded-md transition-colors";
     });
-    var filters = document.getElementById("sol-viaje-estado");
-    var fecha = document.getElementById("sol-viaje-fecha");
-    var buscar = document.getElementById("sol-viaje-buscar");
+    var filters = document.getElementById("emp-viaje-estado");
+    var fecha = document.getElementById("emp-viaje-fecha");
+    var buscar = document.getElementById("emp-viaje-buscar");
     var showViajeFilters = tab === "viajes";
     if (filters) filters.classList.toggle("hidden", !showViajeFilters);
     if (fecha) fecha.classList.toggle("hidden", !showViajeFilters);
@@ -1079,12 +1079,12 @@
     Array.prototype.slice.call(body.querySelectorAll("tr")).forEach(function (tr) {
       if (!tr.hasAttribute("data-filtro-vacio")) tr.remove();
     });
-    return document.getElementById("sol-viaje-vacio");
+    return document.getElementById("emp-viaje-vacio");
   }
 
   function renderFlotaTable(kind, rows) {
     closeMenu();
-    var thead = document.getElementById("sol-vj-thead");
+    var thead = document.getElementById("emp-vj-thead");
     var body = tableBody();
     if (!thead || !body) return;
     var isChofer = kind === "choferes";
@@ -1096,12 +1096,12 @@
       (isChofer ? '<th class="py-3 px-4" scope="col">Teléfono</th>' : '<th class="py-3 px-4" scope="col">Tipo / Capacidad</th>') +
       '<th class="py-3 px-4" scope="col">Estado</th></tr>';
     clearBodyKeepVacio();
-    var vacio = document.getElementById("sol-viaje-vacio");
+    var vacio = document.getElementById("emp-viaje-vacio");
     if (vacio) {
       var td = vacio.querySelector("td");
       if (td) td.colSpan = 5;
     }
-    var q = fold((document.getElementById("sol-viaje-buscar") || {}).value || "");
+    var q = fold((document.getElementById("emp-viaje-buscar") || {}).value || "");
     var visible = 0;
     rows.forEach(function (row) {
       var nombre = isChofer ? (row.nombre || "") : ((row.tractor || "") + (row.semi ? " / " + row.semi : ""));
@@ -1140,16 +1140,16 @@
       }
       vacio.classList.toggle("hidden", visible > 0);
     }
-    var contador = document.getElementById("sol-viaje-contador");
+    var contador = document.getElementById("emp-viaje-contador");
     if (contador) contador.textContent = visible + (isChofer ? (visible === 1 ? " chofer" : " choferes") : (visible === 1 ? " camión" : " camiones"));
   }
 
   function showViajesView() {
     markTab("viajes");
-    var thead = document.getElementById("sol-vj-thead");
+    var thead = document.getElementById("emp-vj-thead");
     if (thead) thead.innerHTML = VIAJES_THEAD;
     clearBodyKeepVacio();
-    var vacio = document.getElementById("sol-viaje-vacio");
+    var vacio = document.getElementById("emp-viaje-vacio");
     if (vacio) {
       var td = vacio.querySelector("td");
       if (td) {
@@ -1165,7 +1165,7 @@
   function loadFlota(kind) {
     markTab(kind);
     setVacio("Cargando " + kind + "…");
-    var vacio = document.getElementById("sol-viaje-vacio");
+    var vacio = document.getElementById("emp-viaje-vacio");
     if (vacio) {
       var td = vacio.querySelector("td");
       if (td) td.colSpan = 5;
@@ -1197,7 +1197,7 @@
     if (activeTab !== "viajes") markTab("viajes");
     dataRows().forEach(function (tr) { tr.remove(); });
     setVacio("Cargando viajes…");
-    var vacio = document.getElementById("sol-viaje-vacio");
+    var vacio = document.getElementById("emp-viaje-vacio");
     if (vacio) vacio.classList.remove("hidden");
     return api("/api/viajes?limit=100").then(function (data) {
       renderViajes(Array.isArray(data) ? data : []);
@@ -1305,8 +1305,8 @@
     refreshCount();
   }
 
-  document.getElementById("sol-viaje-cerrar").addEventListener("click", closeModal);
-  document.getElementById("sol-viaje-cancelar").addEventListener("click", closeModal);
+  document.getElementById("emp-viaje-cerrar").addEventListener("click", closeModal);
+  document.getElementById("emp-viaje-cancelar").addEventListener("click", closeModal);
   modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
@@ -1315,7 +1315,7 @@
     }
   });
   document.addEventListener("click", function (e) {
-    if (openMenu && !e.target.closest("[data-sol-vj-dropdown]") && !e.target.closest('[data-sol-vj-accion="menu"]')) {
+    if (openMenu && !e.target.closest("[data-emp-vj-dropdown]") && !e.target.closest('[data-emp-vj-accion="menu"]')) {
       closeMenu();
     }
   });
@@ -1336,24 +1336,24 @@
   function ensureSyncOverlay() {
     if (syncOverlay) return syncOverlay;
     syncOverlay = document.createElement("div");
-    syncOverlay.id = "sol-vj-sync-overlay";
+    syncOverlay.id = "emp-vj-sync-overlay";
     syncOverlay.className = "hidden fixed inset-0 z-[10050] flex items-center justify-center p-4";
     syncOverlay.innerHTML =
-      '<div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" data-sol-vj-sync-bg></div>' +
+      '<div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" data-emp-vj-sync-bg></div>' +
       '<div class="relative w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">' +
       '<div class="px-6 pt-6 pb-5 text-center">' +
       '<div class="mx-auto mb-4 relative w-16 h-16">' +
       '<div class="absolute inset-0 rounded-full border-[3px] border-slate-100"></div>' +
-      '<div id="sol-vj-sync-spinner" class="absolute inset-0 rounded-full border-[3px] border-transparent border-t-indigo-600 border-r-indigo-400 animate-spin"></div>' +
+      '<div id="emp-vj-sync-spinner" class="absolute inset-0 rounded-full border-[3px] border-transparent border-t-indigo-600 border-r-indigo-400 animate-spin"></div>' +
       '<div class="absolute inset-0 flex items-center justify-center">' +
       '<svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>' +
       "</div></div>" +
-      '<p class="text-sm font-extrabold text-slate-900" id="sol-vj-sync-title">Sincronizando TMS</p>' +
-      '<p class="text-xs text-slate-500 mt-1 font-medium" id="sol-vj-sync-step">Conectando con el TMS…</p>' +
+      '<p class="text-sm font-extrabold text-slate-900" id="emp-vj-sync-title">Sincronizando TMS</p>' +
+      '<p class="text-xs text-slate-500 mt-1 font-medium" id="emp-vj-sync-step">Conectando con el TMS…</p>' +
       '<div class="mt-4 h-1.5 rounded-full bg-slate-100 overflow-hidden">' +
-      '<div id="sol-vj-sync-bar" class="h-full w-0 bg-indigo-600 rounded-full transition-all duration-500"></div>' +
+      '<div id="emp-vj-sync-bar" class="h-full w-0 bg-indigo-600 rounded-full transition-all duration-500"></div>' +
       "</div>" +
-      '<p class="mt-3 text-[10px] text-slate-400 font-medium tabular-nums" id="sol-vj-sync-pct">0%</p>' +
+      '<p class="mt-3 text-[10px] text-slate-400 font-medium tabular-nums" id="emp-vj-sync-pct">0%</p>' +
       "</div></div>";
     document.body.appendChild(syncOverlay);
     return syncOverlay;
@@ -1362,9 +1362,9 @@
   function runFakeTmsSync() {
     if (syncBusy) return;
     syncBusy = true;
-    var btn = document.getElementById("sol-vj-sync-tms");
-    var icon = document.getElementById("sol-vj-sync-icon");
-    var label = document.getElementById("sol-vj-sync-label");
+    var btn = document.getElementById("emp-vj-sync-tms");
+    var icon = document.getElementById("emp-vj-sync-icon");
+    var label = document.getElementById("emp-vj-sync-label");
     if (btn) btn.disabled = true;
     if (icon) icon.classList.add("animate-spin");
     if (label) label.textContent = "Sincronizando…";
@@ -1373,11 +1373,11 @@
     overlay.classList.remove("hidden");
     document.body.style.overflow = "hidden";
 
-    var title = document.getElementById("sol-vj-sync-title");
-    var step = document.getElementById("sol-vj-sync-step");
-    var bar = document.getElementById("sol-vj-sync-bar");
-    var pct = document.getElementById("sol-vj-sync-pct");
-    var spinner = document.getElementById("sol-vj-sync-spinner");
+    var title = document.getElementById("emp-vj-sync-title");
+    var step = document.getElementById("emp-vj-sync-step");
+    var bar = document.getElementById("emp-vj-sync-bar");
+    var pct = document.getElementById("emp-vj-sync-pct");
+    var spinner = document.getElementById("emp-vj-sync-spinner");
     if (title) title.textContent = "Sincronizando TMS";
 
     var steps = [
@@ -1425,7 +1425,7 @@
     );
   }
 
-  var syncBtn = document.getElementById("sol-vj-sync-tms");
+  var syncBtn = document.getElementById("emp-vj-sync-tms");
   if (syncBtn) {
     syncBtn.addEventListener("click", function (e) {
       e.preventDefault();
@@ -1434,7 +1434,7 @@
     });
   }
 
-  var nuevaWa = document.getElementById("sol-vj-nueva-wa");
+  var nuevaWa = document.getElementById("emp-vj-nueva-wa");
   if (nuevaWa) {
     nuevaWa.addEventListener(
       "click",
@@ -1452,11 +1452,11 @@
     );
   }
 
-  document.querySelectorAll("[data-sol-vj-tab]").forEach(function (btn) {
+  document.querySelectorAll("[data-emp-vj-tab]").forEach(function (btn) {
     btn.addEventListener("click", function (e) {
       e.preventDefault();
       e.stopPropagation();
-      var tab = btn.getAttribute("data-sol-vj-tab");
+      var tab = btn.getAttribute("data-emp-vj-tab");
       if (tab === "tracking") {
         goTracking();
         return;
@@ -1473,7 +1473,7 @@
       if (!tr || tr.hasAttribute("data-filtro-vacio") || tr.hasAttribute("data-flota-row")) return;
       if (activeTab !== "viajes") return;
       var btn = e.target.closest("button");
-      var accion = btn ? btn.getAttribute("data-sol-vj-accion") : "";
+      var accion = btn ? btn.getAttribute("data-emp-vj-accion") : "";
       if (btn) {
         e.preventDefault();
         e.stopPropagation();
@@ -1506,7 +1506,7 @@
     });
   }
 
-  ["sol-viaje-buscar", "sol-viaje-estado", "sol-viaje-fecha"].forEach(function (id) {
+  ["emp-viaje-buscar", "emp-viaje-estado", "emp-viaje-fecha"].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
     el.addEventListener("input", function () {
@@ -1522,7 +1522,7 @@
   try {
     var q0 = new URLSearchParams((window.top.location || window.location).search).get("q");
     if (!q0) q0 = new URLSearchParams(window.location.search).get("q");
-    var buscar0 = document.getElementById("sol-viaje-buscar");
+    var buscar0 = document.getElementById("emp-viaje-buscar");
     if (q0 && buscar0 && !buscar0.value) buscar0.value = q0;
   } catch (e) {}
   loadViajes();

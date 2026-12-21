@@ -40,7 +40,7 @@ import {
   generateOfferDraft,
 } from "./marketing-generate.mjs";
 
-const WORKSPACE_SLUG = "sol";
+const WORKSPACE_SLUG = "empliados";
 const SENDING_NOTE =
   "El envío real de email se habilita cuando el cliente conecta su dominio (SPF/DKIM) y su lista con consentimiento. Por ahora, el agente deja borradores aprobables.";
 
@@ -902,7 +902,7 @@ async function loadOperationsSnapshot() {
   const evidence = resumenEvidence();
   const remitoSeed = remitos.filter((r) => r._seed_demo).length;
   return {
-    source: "sol",
+    source: "empliados",
     viajes: {
       total: viajes.length,
       byStatus: countBy(viajes, "estado"),
@@ -1002,7 +1002,7 @@ export async function getResultados() {
   if (!cleexsLive) {
     recommendations.push({
       level: "media",
-      text: "Cleexs no está conectado en vivo. Analítica mide la operación de SOL y el trabajo del módulo, sin el score de muestra.",
+      text: "Cleexs no está conectado en vivo. Analítica mide la operación de Empliados y el trabajo del módulo, sin el score de muestra.",
       route: "/marketing/visibilidad",
     });
   }

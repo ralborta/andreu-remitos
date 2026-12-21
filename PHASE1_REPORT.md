@@ -49,14 +49,14 @@ Added `<script src="/stitch/redesign/format-utils.js"></script>` to:
 - Métricas
 - Monitor
 
-Makes `window.SOL_FORMAT.*` globally available on these screens.
+Makes `window.EMPLIADOS_FORMAT.*` globally available on these screens.
 
 ---
 
 ## What Was NOT Done (Intentional)
 
 This PR is **foundation only**. The actual application of these utilities throughout the codebase requires:
-- Updating every `*-live.js` file to use `SOL_FORMAT.*` functions
+- Updating every `*-live.js` file to use `EMPLIADOS_FORMAT.*` functions
 - Replacing hardcoded formats with utility calls
 - Adding `translateStatus()` to all status displays
 - Adding `demoBadge()` labels to mock data
@@ -113,13 +113,13 @@ Once deployed, verify on https://transitone-transitone-borrador.wd75db.easypanel
 **Browser Console Tests**:
 ```javascript
 // On Torre, Viajes, or Finanzas pages:
-SOL_FORMAT.currency(1234567.89)        // Should show "$1.234.567,89"
-SOL_FORMAT.weight(1.7999999999999998)  // Should show "1,8 t"
-SOL_FORMAT.status("NOT_STARTED")       // Should show "Sin iniciar"
-SOL_FORMAT.date(new Date())            // Should show "04/11/2026"
+EMPLIADOS_FORMAT.currency(1234567.89)        // Should show "$1.234.567,89"
+EMPLIADOS_FORMAT.weight(1.7999999999999998)  // Should show "1,8 t"
+EMPLIADOS_FORMAT.status("NOT_STARTED")       // Should show "Sin iniciar"
+EMPLIADOS_FORMAT.date(new Date())            // Should show "04/11/2026"
 ```
 
-**Expected Result**: `window.SOL_FORMAT` object exists with all functions.  
+**Expected Result**: `window.EMPLIADOS_FORMAT` object exists with all functions.  
 **If not available**: May need to wait for deploy or check browser cache.
 
 ---

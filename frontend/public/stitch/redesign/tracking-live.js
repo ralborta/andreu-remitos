@@ -53,12 +53,12 @@
       else window.scrollTo({ top: dest, behavior: "smooth" });
     }
     window.setTimeout(function () {
-      send({ type: "sol-tracking", action: "resize" });
+      send({ type: "emp-tracking", action: "resize" });
     }, 380);
   }
 
   function pulseOverlay() {
-    var overlay = $("sol-trk-overlay");
+    var overlay = $("emp-trk-overlay");
     if (!overlay) return;
     overlay.style.boxShadow = "0 0 0 2px #818cf8, 0 10px 15px -3px rgb(15 23 42 / 0.12)";
     window.setTimeout(function () {
@@ -69,8 +69,8 @@
   function centerVehicle(row, tripId) {
     if (!tienePosicion(row)) return;
     var pos = row.state.last_position;
-    send({ type: "sol-tracking", action: "center", lat: pos.latitude, lng: pos.longitude, zoom: 13 });
-    send({ type: "sol-tracking", action: "select", id: tripId || row.tripId });
+    send({ type: "emp-tracking", action: "center", lat: pos.latitude, lng: pos.longitude, zoom: 13 });
+    send({ type: "emp-tracking", action: "select", id: tripId || row.tripId });
   }
 
   function showOnMap(tripId) {
@@ -212,33 +212,33 @@
           "Última ubicación: " + esc(formatAge(row.ageSec)) + "<br/>Fuente: navegador del chofer</div>",
       });
     });
-    send({ type: "sol-tracking", action: "vehicles", vehicles: vehicles, fit: Boolean(fit) });
+    send({ type: "emp-tracking", action: "vehicles", vehicles: vehicles, fit: Boolean(fit) });
     if (fit && vehicles.length) fitted = true;
   }
 
   function paintOverlay(row) {
-    var dot = $("sol-trk-overlay-dot");
-    var nota = $("sol-trk-overlay-nota");
+    var dot = $("emp-trk-overlay-dot");
+    var nota = $("emp-trk-overlay-nota");
     if (!row) {
-      text("sol-trk-overlay-nombre", "Sin viaje seleccionado");
-      text("sol-trk-overlay-codigo", "—");
-      text("sol-trk-overlay-unidad", "—");
-      text("sol-trk-overlay-estado", "—");
-      text("sol-trk-overlay-prec", "—");
-      text("sol-trk-overlay-edad", "sin datos");
-      text("sol-trk-overlay-ruta", "Elegí un viaje de la torre");
+      text("emp-trk-overlay-nombre", "Sin viaje seleccionado");
+      text("emp-trk-overlay-codigo", "—");
+      text("emp-trk-overlay-unidad", "—");
+      text("emp-trk-overlay-estado", "—");
+      text("emp-trk-overlay-prec", "—");
+      text("emp-trk-overlay-edad", "sin datos");
+      text("emp-trk-overlay-ruta", "Elegí un viaje de la torre");
       if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-400";
       if (nota) nota.classList.add("hidden");
       return;
     }
     var v = row.viaje || {};
-    text("sol-trk-overlay-nombre", v.chofer || "Sin chofer");
-    text("sol-trk-overlay-codigo", v.codigo || row.tripId);
-    text("sol-trk-overlay-unidad", v.tractor || "—");
-    text("sol-trk-overlay-estado", (row.state && row.state.status) || "NOT_STARTED");
-    text("sol-trk-overlay-prec", row.state && row.state.accuracy != null ? "±" + Math.round(row.state.accuracy) + " m" : "—");
-    text("sol-trk-overlay-edad", formatAge(row.ageSec));
-    text("sol-trk-overlay-ruta", (v.origen || "—") + " → " + (v.destino || "—"));
+    text("emp-trk-overlay-nombre", v.chofer || "Sin chofer");
+    text("emp-trk-overlay-codigo", v.codigo || row.tripId);
+    text("emp-trk-overlay-unidad", v.tractor || "—");
+    text("emp-trk-overlay-estado", (row.state && row.state.status) || "NOT_STARTED");
+    text("emp-trk-overlay-prec", row.state && row.state.accuracy != null ? "±" + Math.round(row.state.accuracy) + " m" : "—");
+    text("emp-trk-overlay-edad", formatAge(row.ageSec));
+    text("emp-trk-overlay-ruta", (v.origen || "—") + " → " + (v.destino || "—"));
     if (dot) dot.className = "w-2 h-2 rounded-full " + (TONE_DOT[row.tone] || "bg-slate-400") + (row.tone === "green" ? " animate-pulse" : "");
     if (nota) {
       if (tienePosicion(row)) {
@@ -251,8 +251,8 @@
   }
 
   function visibleRows() {
-    var q = fold($("sol-trk-buscar") ? $("sol-trk-buscar").value : "");
-    var tone = $("sol-trk-estado") ? $("sol-trk-estado").value : "todos";
+    var q = fold($("emp-trk-buscar") ? $("emp-trk-buscar").value : "");
+    var tone = $("emp-trk-estado") ? $("emp-trk-estado").value : "todos";
     return rows.filter(function (row) {
       if (tone !== "todos" && row.tone !== tone) return false;
       if (!q) return true;
@@ -311,8 +311,8 @@
   }
 
   function render() {
-    var list = $("sol-trk-lista");
-    var body = $("sol-trk-body");
+    var list = $("emp-trk-lista");
+    var body = $("emp-trk-body");
     var shown = visibleRows();
     if (list) {
       list.innerHTML = "";
@@ -337,24 +337,24 @@
     }
     var counts = { green: 0, amber: 0, red: 0, gray: 0, blue: 0 };
     rows.forEach(function (row) { counts[row.tone] += 1; });
-    document.querySelectorAll("#sol-trk-tones [data-tone]").forEach(function (btn) {
+    document.querySelectorAll("#emp-trk-tones [data-tone]").forEach(function (btn) {
       var tone = btn.getAttribute("data-tone");
       var label = btn.textContent.replace(/^\s*\d+\s*/, "");
       btn.lastChild.textContent = " " + counts[tone] + " " + (TONE_LABEL[tone] || label);
     });
     var live = rows.filter(function (row) { return row.state && row.state.last_position; }).length;
-    text("sol-trk-kpi-vivos", String(live));
-    text("sol-trk-kpi-vivos-hint", "de " + rows.length + " en torre");
+    text("emp-trk-kpi-vivos", String(live));
+    text("emp-trk-kpi-vivos-hint", "de " + rows.length + " en torre");
     var transmitting = rows.filter(function (row) { return row.tone === "green" || row.tone === "amber" || row.tone === "blue"; }).length;
-    text("sol-trk-transmitiendo", transmitting + (transmitting === 1 ? " chofer en torre" : " choferes en torre"));
+    text("emp-trk-transmitiendo", transmitting + (transmitting === 1 ? " chofer en torre" : " choferes en torre"));
     var accs = rows.map(function (row) { return row.state && row.state.accuracy; }).filter(function (n) { return n != null && isFinite(n); });
-    text("sol-trk-kpi-prec", accs.length ? (accs.reduce(function (a, b) { return a + b; }, 0) / accs.length).toFixed(1) + " m" : "—");
-    text("sol-trk-kpi-prec-hint", accs.length ? "precisión media" : "sin posiciones");
+    text("emp-trk-kpi-prec", accs.length ? (accs.reduce(function (a, b) { return a + b; }, 0) / accs.length).toFixed(1) + " m" : "—");
+    text("emp-trk-kpi-prec-hint", accs.length ? "precisión media" : "sin posiciones");
     paintOverlay(selected());
   }
 
   function fillSelect() {
-    var sel = $("sol-trk-viaje");
+    var sel = $("emp-trk-viaje");
     if (!sel) return;
     var current = sel.value;
     sel.innerHTML = "";
@@ -375,7 +375,7 @@
   }
 
   function showError(msg) {
-    var list = $("sol-trk-lista");
+    var list = $("emp-trk-lista");
     if (!list) return;
     list.innerHTML = "";
     var p = document.createElement("p");
@@ -424,10 +424,10 @@
       rows = merged;
       sessionError = false;
       loaded = true;
-      if (metrics && metrics.last24h) text("sol-trk-kpi-pos", metrics.last24h.positions);
+      if (metrics && metrics.last24h) text("emp-trk-kpi-pos", metrics.last24h.positions);
       if (metrics && metrics.gate) {
         var g = metrics.gate;
-        text("sol-trk-modo", (g.pilot || g.gated) ? "Modo: Piloto" : "Modo: abierto");
+        text("emp-trk-modo", (g.pilot || g.gated) ? "Modo: Piloto" : "Modo: abierto");
       }
       fillSelect();
       render();
@@ -439,7 +439,7 @@
       loaded = true;
       if (sessionError) decir("Hace falta una sesión para consultar la operación.");
       if (/feature_disabled|no habilitado|404/i.test(msg) || (err && err.code === "feature_disabled")) {
-        showError("El módulo está desactivado. Activá SOL_TRACKING_EXPRESS_ENABLED=true en el API para ver la torre.");
+        showError("El módulo está desactivado. Activá EMPLIADOS_TRACKING_EXPRESS_ENABLED=true en el API para ver la torre.");
         decir("El módulo de tracking está desactivado en el servidor.");
       } else if (!sessionError) {
         showError(msg);
@@ -454,13 +454,13 @@
     selectedId = tripId;
     var row = selected();
     paintOverlay(row);
-    var box = $("sol-trk-detalle");
+    var box = $("emp-trk-detalle");
     if (box) box.classList.remove("hidden");
-    text("sol-trk-detalle-titulo", "Detalle · " + ((row && row.viaje && row.viaje.codigo) || tripId));
-    var sel = $("sol-trk-viaje");
+    text("emp-trk-detalle-titulo", "Detalle · " + ((row && row.viaje && row.viaje.codigo) || tripId));
+    var sel = $("emp-trk-viaje");
     if (sel && row && row.viaje && canTrack(row.viaje.estado)) {
       sel.value = tripId;
-      if ($("sol-trk-tel")) $("sol-trk-tel").value = row.viaje.telefonoChofer || "";
+      if ($("emp-trk-tel")) $("emp-trk-tel").value = row.viaje.telefonoChofer || "";
     }
     if (!silent) render();
     return Promise.all([
@@ -471,12 +471,12 @@
       var history = pair[1];
       var tracking = (live && live.tracking) || (row && row.state) || null;
       var age = tracking ? (tracking.position_age_seconds != null ? tracking.position_age_seconds : ageFromIso(tracking.last_position_at)) : (row && row.ageSec);
-      text("sol-trk-detalle-estado", (tracking && tracking.status) || "NOT_STARTED");
-      text("sol-trk-detalle-edad", formatAge(age));
-      text("sol-trk-detalle-prec", tracking && tracking.accuracy != null ? "±" + Math.round(tracking.accuracy) + " metros" : "—");
+      text("emp-trk-detalle-estado", (tracking && tracking.status) || "NOT_STARTED");
+      text("emp-trk-detalle-edad", formatAge(age));
+      text("emp-trk-detalle-prec", tracking && tracking.accuracy != null ? "±" + Math.round(tracking.accuracy) + " metros" : "—");
       var alerts = buildAlerts(tracking, age);
-      text("sol-trk-detalle-alerta", alerts[0] || "");
-      var nota = $("sol-trk-detalle-nota");
+      text("emp-trk-detalle-alerta", alerts[0] || "");
+      var nota = $("emp-trk-detalle-nota");
       var status = (tracking && tracking.status) || "NOT_STARTED";
       var hasPos = tracking && tracking.last_position;
       if (nota) {
@@ -487,8 +487,8 @@
           nota.classList.add("hidden");
         }
       }
-      var posList = $("sol-trk-detalle-pos");
-      var evList = $("sol-trk-detalle-ev");
+      var posList = $("emp-trk-detalle-pos");
+      var evList = $("emp-trk-detalle-ev");
       if (posList) {
         posList.innerHTML = "";
         var positions = (history && history.positions) || [];
@@ -505,7 +505,7 @@
           });
         }
         var pts = positions.filter(function (p) { return isFinite(p.latitude) && isFinite(p.longitude); }).map(function (p) { return [p.latitude, p.longitude]; });
-        send({ type: "sol-tracking", action: "trail", points: pts });
+        send({ type: "emp-tracking", action: "trail", points: pts });
       }
       if (evList) {
         evList.innerHTML = "";
@@ -521,16 +521,16 @@
         }
       }
       var pos = tracking && tracking.last_position;
-      if (pos) send({ type: "sol-tracking", action: "center", lat: pos.latitude, lng: pos.longitude, zoom: 13 });
+      if (pos) send({ type: "emp-tracking", action: "center", lat: pos.latitude, lng: pos.longitude, zoom: 13 });
     }).catch(function (err) {
-      text("sol-trk-detalle-alerta", err.message || "No se pudo cargar el detalle");
+      text("emp-trk-detalle-alerta", err.message || "No se pudo cargar el detalle");
     });
   }
 
   function generar(tripId, sendWa) {
     var row = null;
     for (var i = 0; i < rows.length; i++) if (rows[i].tripId === tripId) row = rows[i];
-    var msg = $("sol-trk-link-msg");
+    var msg = $("emp-trk-link-msg");
     if (!row || !row.viaje || !canTrack(row.viaje.estado)) {
       if (msg) msg.textContent = "El enlace se genera solo en viajes confirmados, asignados o en curso.";
       return;
@@ -542,7 +542,7 @@
       body: JSON.stringify({ tripId: tripId, sendWhatsApp: Boolean(sendWa) }),
     }).then(function (res) {
       linkId = res.link && res.link.id;
-      if ($("sol-trk-url")) $("sol-trk-url").textContent = res.trackingUrl || "—";
+      if ($("emp-trk-url")) $("emp-trk-url").textContent = res.trackingUrl || "—";
       var note = res.reused ? "Enlace activo listo." : "Enlace generado.";
       if (sendWa) {
         note = res.whatsapp && res.whatsapp.ok
@@ -562,7 +562,7 @@
   function showRefreshToast(text, ok) {
     if (!refreshToast) {
       refreshToast = document.createElement("div");
-      refreshToast.id = "sol-trk-refresh-toast";
+      refreshToast.id = "emp-trk-refresh-toast";
       refreshToast.className =
         "fixed top-20 left-1/2 -translate-x-1/2 z-[10040] max-w-[min(92%,420px)] px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-lg pointer-events-none";
       document.body.appendChild(refreshToast);
@@ -584,11 +584,11 @@
     if (refreshBusy) return;
     refreshBusy = true;
     fitted = false;
-    var buttons = document.querySelectorAll("[data-sol-trk-refresh]");
+    var buttons = document.querySelectorAll("[data-emp-trk-refresh]");
     buttons.forEach(function (b) {
       b.disabled = true;
-      var icon = b.querySelector("[data-sol-trk-refresh-icon]") || b.querySelector("svg");
-      var label = b.querySelector("[data-sol-trk-refresh-label]");
+      var icon = b.querySelector("[data-emp-trk-refresh-icon]") || b.querySelector("svg");
+      var label = b.querySelector("[data-emp-trk-refresh-label]");
       if (icon) icon.classList.add("animate-spin");
       if (label) {
         if (!label.getAttribute("data-orig")) label.setAttribute("data-orig", label.textContent || "");
@@ -611,8 +611,8 @@
       .then(function () {
         buttons.forEach(function (b) {
           b.disabled = false;
-          var icon = b.querySelector("[data-sol-trk-refresh-icon]") || b.querySelector("svg");
-          var label = b.querySelector("[data-sol-trk-refresh-label]");
+          var icon = b.querySelector("[data-emp-trk-refresh-icon]") || b.querySelector("svg");
+          var label = b.querySelector("[data-emp-trk-refresh-label]");
           if (icon) icon.classList.remove("animate-spin");
           if (label) label.textContent = label.getAttribute("data-orig") || "Actualizar posiciones";
         });
@@ -621,18 +621,18 @@
   }
 
   document.addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-act], [data-trip] button, [data-tracking-center], [data-tracking-zoom], [data-sol-trk-refresh], #sol-trk-generar, #sol-trk-copiar, #sol-trk-enlace-rapido, #sol-trk-tones [data-tone]");
+    var btn = e.target.closest("[data-act], [data-trip] button, [data-tracking-center], [data-tracking-zoom], [data-emp-trk-refresh], #emp-trk-generar, #emp-trk-copiar, #emp-trk-enlace-rapido, #emp-trk-tones [data-tone]");
     if (!btn) {
       var rowEl = e.target.closest("[data-trip]");
       if (rowEl && rowEl.getAttribute("data-trip")) openDetail(rowEl.getAttribute("data-trip"));
       return;
     }
-    if (btn.id === "sol-trk-enlace-rapido") {
-      var sel = $("sol-trk-viaje");
+    if (btn.id === "emp-trk-enlace-rapido") {
+      var sel = $("emp-trk-viaje");
       if (sel) sel.focus();
       return;
     }
-    if (btn.hasAttribute("data-sol-trk-refresh")) {
+    if (btn.hasAttribute("data-emp-trk-refresh")) {
       e.preventDefault();
       e.stopPropagation();
       refreshPositions();
@@ -640,7 +640,7 @@
     }
     if (btn.hasAttribute("data-tracking-zoom")) {
       e.preventDefault();
-      send({ type: "sol-tracking", action: "zoom", dir: Number(btn.getAttribute("data-tracking-zoom")) });
+      send({ type: "emp-tracking", action: "zoom", dir: Number(btn.getAttribute("data-tracking-zoom")) });
       return;
     }
     if (btn.hasAttribute("data-tracking-center")) {
@@ -649,20 +649,20 @@
       else focusMap();
       return;
     }
-    if (btn.id === "sol-trk-copiar") {
-      var url = ($("sol-trk-url") && $("sol-trk-url").textContent || "").trim();
+    if (btn.id === "emp-trk-copiar") {
+      var url = ($("emp-trk-url") && $("emp-trk-url").textContent || "").trim();
       if (url.indexOf("http") === 0 && navigator.clipboard) navigator.clipboard.writeText(url);
       return;
     }
-    if (btn.id === "sol-trk-generar") {
-      var id = $("sol-trk-viaje") && $("sol-trk-viaje").value;
+    if (btn.id === "emp-trk-generar") {
+      var id = $("emp-trk-viaje") && $("emp-trk-viaje").value;
       if (id) generar(id, true);
-      else if ($("sol-trk-link-msg")) $("sol-trk-link-msg").textContent = "Elegí un viaje confirmado, asignado o en curso.";
+      else if ($("emp-trk-link-msg")) $("emp-trk-link-msg").textContent = "Elegí un viaje confirmado, asignado o en curso.";
       return;
     }
-    var toneBtn = btn.closest("#sol-trk-tones [data-tone]");
-    if (toneBtn && $("sol-trk-estado")) {
-      $("sol-trk-estado").value = toneBtn.getAttribute("data-tone");
+    var toneBtn = btn.closest("#emp-trk-tones [data-tone]");
+    if (toneBtn && $("emp-trk-estado")) {
+      $("emp-trk-estado").value = toneBtn.getAttribute("data-tone");
       render();
       return;
     }
@@ -677,25 +677,25 @@
     else openDetail(tripId);
   });
 
-  var buscar = $("sol-trk-buscar");
+  var buscar = $("emp-trk-buscar");
   if (buscar) buscar.addEventListener("input", render);
-  var estado = $("sol-trk-estado");
+  var estado = $("emp-trk-estado");
   if (estado) estado.addEventListener("change", render);
-  var viajeSel = $("sol-trk-viaje");
+  var viajeSel = $("emp-trk-viaje");
   if (viajeSel) viajeSel.addEventListener("change", function () {
     var opt = viajeSel.options[viajeSel.selectedIndex];
-    if ($("sol-trk-tel")) $("sol-trk-tel").value = opt ? (opt.getAttribute("data-tel") || "") : "";
+    if ($("emp-trk-tel")) $("emp-trk-tel").value = opt ? (opt.getAttribute("data-tel") || "") : "";
     if (viajeSel.value) openDetail(viajeSel.value);
   });
 
   window.addEventListener("message", function (ev) {
     var data = ev.data;
-    if (!data || data.type !== "sol-tracking" || data.action !== "ready") return;
+    if (!data || data.type !== "emp-tracking" || data.action !== "ready") return;
     pushMap(!fitted);
   });
 
   function decir(texto) {
-    var p = $("sol-trk-chat");
+    var p = $("emp-trk-chat");
     if (p) p.textContent = texto;
   }
 
@@ -829,8 +829,8 @@
     return ayuda() + "\n\n" + resumenTorre();
   }
 
-  window.SolDeskChatLocal = window.SolDeskChatLocal || {};
-  window.SolDeskChatLocal.tracking = function (q) { return preguntar(q); };
+  window.EmpliadosDeskChatLocal = window.EmpliadosDeskChatLocal || {};
+  window.EmpliadosDeskChatLocal.tracking = function (q) { return preguntar(q); };
 
   load();
   setInterval(load, POLL);

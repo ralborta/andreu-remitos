@@ -1,6 +1,6 @@
 import type { TrackingStep } from "./types";
 
-const PREFIX = "sol-tracking-step:";
+const PREFIX = "emp-tracking-step:";
 
 export function loadPersistedStep(token: string): TrackingStep | null {
   try {

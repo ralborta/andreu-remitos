@@ -26,8 +26,8 @@ for (const width of [1440, 390]) {
       await page.waitForTimeout(2000);
       
       const frame = page.frameLocator('iframe[src*="/stitch/redesign/"]').first();
-      const linkCount = await frame.locator('[data-sol-sidebar] a[href]').count();
-      const pill = await frame.locator('[data-sol-system-status]').first().textContent();
+      const linkCount = await frame.locator('[data-emp-sidebar] a[href]').count();
+      const pill = await frame.locator('[data-emp-system-status]').first().textContent();
       
       console.log(` ✅ (${linkCount} links, "${pill?.trim()}")`);
       await page.screenshot({ path: join(dir, `${width}px-${name}.png`) });

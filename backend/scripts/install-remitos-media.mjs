@@ -15,7 +15,7 @@ async function ghRaw(filePath) {
     headers: {
       Authorization: `Bearer ${TOKEN}`,
       Accept: "application/vnd.github.raw",
-      "User-Agent": "sol-seed",
+      "User-Agent": "empliados-seed",
     },
   });
   if (!res.ok) throw new Error(`${filePath} ${res.status}`);

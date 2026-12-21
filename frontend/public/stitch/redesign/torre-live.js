@@ -172,14 +172,14 @@
         resolve(window.L);
         return;
       }
-      if (!document.querySelector("link[data-sol-torre-leaflet]")) {
+      if (!document.querySelector("link[data-emp-torre-leaflet]")) {
         var link = document.createElement("link");
         link.rel = "stylesheet";
         link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-        link.setAttribute("data-sol-torre-leaflet", "1");
+        link.setAttribute("data-emp-torre-leaflet", "1");
         document.head.appendChild(link);
       }
-      var existing = document.querySelector("script[data-sol-torre-leaflet]");
+      var existing = document.querySelector("script[data-emp-torre-leaflet]");
       if (existing) {
         existing.addEventListener("load", function () {
           resolve(window.L);
@@ -192,7 +192,7 @@
       var s = document.createElement("script");
       s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
       s.async = true;
-      s.setAttribute("data-sol-torre-leaflet", "1");
+      s.setAttribute("data-emp-torre-leaflet", "1");
       s.onload = function () {
         resolve(window.L);
       };
@@ -228,10 +228,10 @@
   function ensureFleetOverlay() {
     if (mapState.el) return mapState.el;
     var el = document.createElement("div");
-    el.id = "sol-torre-fleet-overlay";
+    el.id = "emp-torre-fleet-overlay";
     el.className = "hidden fixed inset-0 z-[10040]";
     el.innerHTML =
-      '<div class="absolute inset-0 bg-slate-950/50" data-sol-fleet-bg></div>' +
+      '<div class="absolute inset-0 bg-slate-950/50" data-emp-fleet-bg></div>' +
       '<div class="absolute inset-0 md:inset-3 lg:inset-5 bg-white md:rounded-2xl overflow-hidden shadow-2xl flex flex-col">' +
       '<div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 bg-white z-10">' +
       '<div class="min-w-0">' +
@@ -244,14 +244,14 @@
       '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Detenidos</span>' +
       '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Entregados</span>' +
       "</div>" +
-      '<button type="button" data-sol-fleet-close class="p-2 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Cerrar">' +
+      '<button type="button" data-emp-fleet-close class="p-2 rounded-lg hover:bg-slate-100 text-slate-500" aria-label="Cerrar">' +
       '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>' +
       "</div></div>" +
-      '<div class="relative flex-1 min-h-0 bg-[#e8eef5]" data-sol-fleet-map></div>' +
+      '<div class="relative flex-1 min-h-0 bg-[#e8eef5]" data-emp-fleet-map></div>' +
       "</div>";
     document.body.appendChild(el);
-    el.querySelector("[data-sol-fleet-bg]").addEventListener("click", closeFleetOverlay);
-    el.querySelector("[data-sol-fleet-close]").addEventListener("click", closeFleetOverlay);
+    el.querySelector("[data-emp-fleet-bg]").addEventListener("click", closeFleetOverlay);
+    el.querySelector("[data-emp-fleet-close]").addEventListener("click", closeFleetOverlay);
     mapState.el = el;
     return el;
   }
@@ -280,7 +280,7 @@
     var el = ensureFleetOverlay();
     el.classList.remove("hidden");
     document.body.style.overflow = "hidden";
-    var host = el.querySelector("[data-sol-fleet-map]");
+    var host = el.querySelector("[data-emp-fleet-map]");
     host.innerHTML = '<div class="absolute inset-0 grid place-items-center text-xs text-slate-500">Cargando mapa…</div>';
 
     loadLeaflet()
@@ -383,24 +383,24 @@
   function ensureIncPanel() {
     if (incPanel) return incPanel;
     incPanel = document.createElement("div");
-    incPanel.id = "sol-torre-inc-panel";
+    incPanel.id = "emp-torre-inc-panel";
     incPanel.className = "hidden fixed inset-0 z-[10040]";
     incPanel.innerHTML =
-      '<div class="absolute inset-0 bg-slate-900/35" data-sol-inc-bg></div>' +
+      '<div class="absolute inset-0 bg-slate-900/35" data-emp-inc-bg></div>' +
       '<div class="absolute inset-x-0 bottom-0 sm:inset-y-0 sm:right-0 sm:left-auto sm:w-[420px] bg-white shadow-2xl flex flex-col sm:rounded-l-2xl max-h-[88vh] sm:max-h-none">' +
       '<div class="flex items-center justify-between gap-3 px-5 py-4 border-b border-rose-100 bg-rose-50/80">' +
       '<div>' +
       '<p class="text-sm font-extrabold text-slate-900">Criticidad alta</p>' +
-      '<p class="text-[11px] text-rose-600 font-semibold" data-sol-inc-panel-sub>2 requieren seguimiento inmediato</p>' +
+      '<p class="text-[11px] text-rose-600 font-semibold" data-emp-inc-panel-sub>2 requieren seguimiento inmediato</p>' +
       "</div>" +
-      '<button type="button" data-sol-inc-close class="p-2 rounded-lg hover:bg-white/80 text-slate-500" aria-label="Cerrar">' +
+      '<button type="button" data-emp-inc-close class="p-2 rounded-lg hover:bg-white/80 text-slate-500" aria-label="Cerrar">' +
       '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>' +
       "</div>" +
-      '<div class="flex-1 overflow-y-auto p-4 space-y-3" data-sol-inc-panel-body></div>' +
+      '<div class="flex-1 overflow-y-auto p-4 space-y-3" data-emp-inc-panel-body></div>' +
       "</div>";
     document.body.appendChild(incPanel);
-    incPanel.querySelector("[data-sol-inc-bg]").addEventListener("click", closeIncPanel);
-    incPanel.querySelector("[data-sol-inc-close]").addEventListener("click", closeIncPanel);
+    incPanel.querySelector("[data-emp-inc-bg]").addEventListener("click", closeIncPanel);
+    incPanel.querySelector("[data-emp-inc-close]").addEventListener("click", closeIncPanel);
     return incPanel;
   }
 
@@ -412,9 +412,9 @@
   function openIncPanel() {
     var panel = ensureIncPanel();
     var items = criticalIncidents.slice(0, 2);
-    var sub = panel.querySelector("[data-sol-inc-panel-sub]");
+    var sub = panel.querySelector("[data-emp-inc-panel-sub]");
     if (sub) sub.textContent = items.length + " requieren seguimiento inmediato";
-    var body = panel.querySelector("[data-sol-inc-panel-body]");
+    var body = panel.querySelector("[data-emp-inc-panel-body]");
     body.innerHTML = items
       .map(function (inc) {
         return (
@@ -460,13 +460,13 @@
   }
 
   function wireCards() {
-    document.querySelectorAll("[data-sol-torre-card]").forEach(function (card) {
-      if (card.getAttribute("data-sol-torre-wired")) return;
-      card.setAttribute("data-sol-torre-wired", "1");
+    document.querySelectorAll("[data-emp-torre-card]").forEach(function (card) {
+      if (card.getAttribute("data-emp-torre-wired")) return;
+      card.setAttribute("data-emp-torre-wired", "1");
       card.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
-        var kind = card.getAttribute("data-sol-torre-card");
+        var kind = card.getAttribute("data-emp-torre-card");
         if (kind === "flota") openFleetOverlay();
         else if (kind === "incidencias") openIncPanel();
       });
@@ -555,8 +555,8 @@
 
       // La tarjeta promete 2 críticas: el panel muestra exactamente esas.
       if (alta == null) alta = criticalIncidents.length;
-      setText("[data-sol-inc-abiertas]", abiertas != null ? abiertas : 7);
-      setText("[data-sol-inc-alta]", Math.min(2, alta != null ? alta : 2));
+      setText("[data-emp-inc-abiertas]", abiertas != null ? abiertas : 7);
+      setText("[data-emp-inc-alta]", Math.min(2, alta != null ? alta : 2));
 
       if (viajes.length) {
         var curso = 0;
@@ -573,15 +573,15 @@
             curso += 1;
         });
         if (curso || detenidos) {
-          setText("[data-sol-flota-curso]", curso || "—");
-          setText("[data-sol-flota-detenidos]", detenidos || "0");
+          setText("[data-emp-flota-curso]", curso || "—");
+          setText("[data-emp-flota-detenidos]", detenidos || "0");
         }
       }
     });
   }
 
   function mountFeed() {
-    var root = document.getElementById("sol-torre-activity-feed");
+    var root = document.getElementById("emp-torre-activity-feed");
     if (!root) return;
 
     var events = BASE.map(function (e, i) {
@@ -607,7 +607,7 @@
   }
 
   function paintClock() {
-    var el = document.getElementById("sol-torre-fecha");
+    var el = document.getElementById("emp-torre-fecha");
     if (!el) return;
     try {
       el.textContent = new Date().toLocaleDateString("es-AR", {
@@ -623,7 +623,7 @@
   }
 
   function paintAgentesOnline() {
-    var el = document.getElementById("sol-torre-agentes-online");
+    var el = document.getElementById("emp-torre-agentes-online");
     if (!el) return;
     // Count operative agents dynamically (matching agents.ts with status === "operativo")
     var OPERATIVE_AGENTS = 4; // Remitos, Viajes, Rendición are operativo in current config

@@ -77,7 +77,7 @@ export function IncidenciasStopMap() {
 
         function onMsg(ev: MessageEvent) {
           const data = ev.data;
-          if (!data || data.type !== "sol-incidencias" || data.action !== "point") return;
+          if (!data || data.type !== "emp-incidencias" || data.action !== "point") return;
           const lat = Number(data.lat);
           const lng = Number(data.lng);
           if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
@@ -85,7 +85,7 @@ export function IncidenciasStopMap() {
         }
 
         window.addEventListener("message", onMsg);
-        window.parent?.postMessage({ type: "sol-incidencias", action: "ready" }, "*");
+        window.parent?.postMessage({ type: "emp-incidencias", action: "ready" }, "*");
 
         setTimeout(() => map.invalidateSize(), 160);
         setReady(true);

@@ -2,23 +2,29 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, fetchSessionUser } from "@/lib/auth-server";
 
-function demoSolBase() {
+function demoEmpliadosBase() {
   return (
-    process.env.DEMO_SOL_URL ||
+    process.env.DEMO_EMPLIADOS_URL ||
+    process.env.DEMO_SOL_URL || // legacy Easypanel
     process.env.DEMO_PUBLIC_BASE_URL ||
-    "https://sol.nivel41.com/demo"
+    "https://sol.nivel41.com/demo" // dominio infra legacy; migrar en Easypanel
   ).replace(/\/$/, "");
 }
 
-function demoSolPassword() {
-  return process.env.DEMO_SOL_ADMIN_PASSWORD || "sol-demo-2026";
+function demoEmpliadosPassword() {
+  return (
+    process.env.DEMO_EMPLIADOS_ADMIN_PASSWORD ||
+    process.env.DEMO_SOL_ADMIN_PASSWORD || // legacy Easypanel
+    "empliados-demo-2026"
+  );
 }
 
 function publicBase() {
   return (
     process.env.DEMO_PUBLIC_BASE_URL ||
-    process.env.DEMO_SOL_URL ||
-    "https://sol.nivel41.com/demo"
+    process.env.DEMO_EMPLIADOS_URL ||
+    process.env.DEMO_SOL_URL || // legacy Easypanel
+    "https://sol.nivel41.com/demo" // dominio infra legacy; migrar en Easypanel
   ).replace(/\/$/, "");
 }
 
@@ -29,17 +35,17 @@ async function requireSession() {
   return fetchSessionUser(token);
 }
 
-/** Cookie jar for demo-sol admin session (server-side). */
-async function demoSolAuthedFetch(path: string, init?: RequestInit) {
-  const base = demoSolBase();
+/** Cookie jar for demo-empliados admin session (server-side). */
+async function demoEmpliadosAuthedFetch(path: string, init?: RequestInit) {
+  const base = demoEmpliadosBase();
   const loginRes = await fetch(`${base}/api/admin/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password: demoSolPassword() }),
+    body: JSON.stringify({ password: demoEmpliadosPassword() }),
     cache: "no-store",
   });
   if (!loginRes.ok) {
-    throw new Error("No se pudo autenticar contra demo-sol");
+    throw new Error("No se pudo autenticar contra demo-empliados");
   }
   const getSetCookie = (
     loginRes.headers as Headers & { getSetCookie?: () => string[] }
@@ -67,7 +73,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "No autenticado" }, { status: 401 });
 
   try {
-    const res = await demoSolAuthedFetch("/api/admin/rooms");
+    const res = await demoEmpliadosAuthedFetch("/api/admin/rooms");
     const data = await res.json();
     if (!res.ok) {
       return NextResponse.json(data, { status: res.status });
@@ -85,7 +91,7 @@ export async function GET() {
     });
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Error demo-sol" },
+      { error: e instanceof Error ? e.message : "Error demo-empliados" },
       { status: 502 },
     );
   }
@@ -100,9 +106,9 @@ export async function POST(req: Request) {
     const payload =
       body.action === "extend" || body.action === "delete"
         ? body
-        : { ...body, createdBy: user.username || "sol-ui" };
+        : { ...body, createdBy: user.username || "empliados-ui" };
 
-    const res = await demoSolAuthedFetch("/api/admin/rooms", {
+    const res = await demoEmpliadosAuthedFetch("/api/admin/rooms", {
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -116,7 +122,7 @@ export async function POST(req: Request) {
     return NextResponse.json(data, { status: res.status });
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Error demo-sol" },
+      { error: e instanceof Error ? e.message : "Error demo-empliados" },
       { status: 502 },
     );
   }

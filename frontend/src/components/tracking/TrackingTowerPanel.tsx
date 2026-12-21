@@ -390,7 +390,7 @@ export function TrackingTowerPanel() {
         <SectionTitle>Torre Tracking Express</SectionTitle>
         <p className="text-sm text-[var(--text-dim)]">
           El módulo está desactivado. Activá{" "}
-          <code className="text-xs">SOL_TRACKING_EXPRESS_ENABLED=true</code> en el API
+          <code className="text-xs">EMPLIADOS_TRACKING_EXPRESS_ENABLED=true</code> en el API
           para ver la torre.
         </p>
       </Card>

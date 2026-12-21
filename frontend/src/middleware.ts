@@ -14,7 +14,7 @@ const PUBLIC_PREFIXES = [
   "/embed",
 ];
 
-/** Borrador SOL: se abre sin iniciar sesión. */
+/** Borrador Empliados: se abre sin iniciar sesión. */
 const PUBLIC_DRAFT_HOSTS = new Set([
   "transitone-transitone-borrador.wd75db.easypanel.host",
 ]);
@@ -24,9 +24,10 @@ const CONEXION_PRUEBA_HOSTS = new Set([
   // Andreu prod (rama main)
   "logistica-vincular.wd75db.easypanel.host",
   "vincular.nivel41.com",
-  // SOL / TransitOne demo
+  // Empliados / TransitOne demo
   "transitone-vincular.wd75db.easypanel.host",
-  "vincular-sol.nivel41.com",
+  "vincular.nivel41.com",
+  "vincular-sol.nivel41.com", // legacy host Easypanel
 ]);
 
 function hostName(request: NextRequest) {

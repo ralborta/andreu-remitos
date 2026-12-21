@@ -1,6 +1,6 @@
 import type { PositionInput } from "./types";
 
-const DB_NAME = "sol-tracking-express-v1";
+const DB_NAME = "emp-tracking-express-v1";
 const STORE = "pending-positions";
 const MAX_ROWS = 400;
 

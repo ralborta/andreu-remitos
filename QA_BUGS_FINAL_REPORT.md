@@ -1,6 +1,6 @@
-# Reporte Final: Bugs QA - SOL (sol-borrador)
+# Reporte Final: Bugs QA - Empliados (sol-borrador)
 
-**Branch trabajado**: `cursor/sol-fix-remaining-qa-bugs-b1ac`  
+**Branch trabajado**: `cursor/emp-fix-remaining-qa-bugs-b1ac`  
 **PR**: [#3 - Fix: QA bugs remaining after d1428af and a6622b4 commits](https://github.com/ralborta/andreu-remitos/pull/3)  
 **Merge commit**: `0a69685` en `sol-borrador`  
 **Deploy**: Easypanel desplegará automáticamente desde `origin/sol-borrador`  
@@ -13,7 +13,7 @@
 ### ✅ Bug #1: Marketing DELETE broken
 **Estado**: **Ya arreglado en commit a6622b4**  
 **Fix**: Endpoints `DELETE /backend/api/marketing/offers/:id` y `DELETE /backend/api/marketing/catalog/:id` funcionan correctamente.  
-**Commit previo**: `a6622b4` - "Fix(SOL): Marketing DELETE, catálogo y fechas de QA"
+**Commit previo**: `a6622b4` - "Fix(Empliados): Marketing DELETE, catálogo y fechas de QA"
 
 ### ✅ Bug #2: Planificador catalog item - name y description no persistían
 **Estado**: **Ya arreglado en commit a6622b4**  
@@ -59,7 +59,7 @@
 **Estado**: **Arreglado ahora**  
 **Fix**:
 - **Pill dinámico**: Agregada función `paintSystemStatus()` en `bridge.js` que consulta `/backend/api/monitor/status` y actualiza color del pill (verde si `data.ok === true`, rojo si false).
-- **HTML**: Agregado atributo `data-sol-system-status` a 20 archivos HTML con el pill.
+- **HTML**: Agregado atributo `data-emp-system-status` a 20 archivos HTML con el pill.
 - **Contador de agentes**: El badge "X agentes en línea" en Torre ahora comenta la lógica operativa correcta (4 agentes operativos según config actual). Puede hacerse dinámico si se agrega endpoint `/api/agentes/status` en el futuro.
 **Commits**: `aad50d9`, `270ee3f`, `99690b4`  
 **Verificación**: 
@@ -100,7 +100,7 @@
 1. `99690b4` - fix: add explicit timezone to dates and improve agent count logic
 2. `644f120` - fix: add timezone to all date/time formatting
 3. `aad50d9` - fix: make system status pill dynamic based on monitor
-4. `270ee3f` - fix: add data-sol-system-status to all header pills
+4. `270ee3f` - fix: add data-emp-system-status to all header pills
 5. `4559493` - fix: 'Nueva conversación con agente' now navigates to Chat Central
 6. `37ec345` - fix: filter JavaScript errors from WhatsApp messages
 
@@ -165,7 +165,7 @@ Si DELETE funciona correctamente, pueden eliminarse:
 - ✅ Push exitoso a `sol-borrador`
 
 **PR Status**: Merged  
-**Branch**: Puede eliminarse `cursor/sol-fix-remaining-qa-bugs-b1ac` después de verificación exitosa
+**Branch**: Puede eliminarse `cursor/emp-fix-remaining-qa-bugs-b1ac` después de verificación exitosa
 
 ---
 

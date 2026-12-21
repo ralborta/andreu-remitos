@@ -57,7 +57,7 @@ export function TorreDashboard() {
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <p className="font-mono-label text-[11px] font-semibold uppercase tracking-[0.14em] text-white/70">
-              Torre de Control · {user ? "Sesión activa" : "SOL"}
+              Torre de Control · {user ? "Sesión activa" : "Empliados"}
             </p>
             <h1 className="mt-2 font-[var(--font-display)] text-3xl font-extrabold tracking-tight sm:text-4xl">
               Hola, {firstName(user?.nombre, user?.username)}
@@ -75,7 +75,7 @@ export function TorreDashboard() {
                 <span className="h-2 w-2 rounded-full bg-[#6ffbbe]" />
               </div>
               <p className="mt-1 font-mono-label text-[10px] text-white/70">
-                Suite Empliados · motor SOL
+                Suite Empliados · Logistics Cloud
               </p>
             </div>
             <Link

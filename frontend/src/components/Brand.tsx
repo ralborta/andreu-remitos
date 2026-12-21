@@ -76,8 +76,8 @@ function LogoImg({
 
 /**
  * product → Empliados (sidebar)
- * company → SOL (header derecha)
- * stack → SOL + Empliados (login)
+ * company → Empliados Logística (header derecha)
+ * stack → Empliados Logística + Empliados (login)
  */
 export function Brand({
   className,

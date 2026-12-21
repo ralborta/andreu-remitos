@@ -74,9 +74,9 @@
     }).join("\n");
   }
 
-  global.SolDeskChatLocal = global.SolDeskChatLocal || {};
+  global.EmpliadosDeskChatLocal = global.EmpliadosDeskChatLocal || {};
 
-  global.SolDeskChatLocal.marketing = handler("marketing", "el Hub de Marketing", function (q) {
+  global.EmpliadosDeskChatLocal.marketing = handler("marketing", "el Hub de Marketing", function (q) {
     return overview().then(function (ov) {
       if (!ov) return "No pude leer el overview de Marketing.";
       var s = ov.summary || {};
@@ -110,7 +110,7 @@
     });
   });
 
-  global.SolDeskChatLocal["marketing-estrategia"] = handler(
+  global.EmpliadosDeskChatLocal["marketing-estrategia"] = handler(
     "marketing-estrategia",
     "el Planificador de campañas",
     function (q) {
@@ -124,7 +124,7 @@
     }
   );
 
-  global.SolDeskChatLocal["marketing-email"] = handler("marketing-email", "Email marketing", function (q) {
+  global.EmpliadosDeskChatLocal["marketing-email"] = handler("marketing-email", "Email marketing", function (q) {
     return overview().then(function (ov) {
       var emails = asArr(ov && ov.emails, "emails");
       var replies = emails.filter(function (e) {
@@ -137,7 +137,7 @@
     });
   });
 
-  global.SolDeskChatLocal["marketing-contenidos"] = handler(
+  global.EmpliadosDeskChatLocal["marketing-contenidos"] = handler(
     "marketing-contenidos",
     "Contenidos",
     function () {
@@ -148,7 +148,7 @@
     }
   );
 
-  global.SolDeskChatLocal["marketing-ofertas"] = handler("marketing-ofertas", "Promociones / ofertas", function () {
+  global.EmpliadosDeskChatLocal["marketing-ofertas"] = handler("marketing-ofertas", "Promociones / ofertas", function () {
     return overview().then(function (ov) {
       var offers = asArr(ov && ov.offers, "offers");
       var s = (ov && ov.summary) || {};
@@ -156,7 +156,7 @@
     });
   });
 
-  global.SolDeskChatLocal["marketing-visibilidad"] = handler(
+  global.EmpliadosDeskChatLocal["marketing-visibilidad"] = handler(
     "marketing-visibilidad",
     "Rankear / visibilidad",
     function () {
@@ -169,14 +169,14 @@
     }
   );
 
-  global.SolDeskChatLocal["marketing-difusion"] = handler("marketing-difusion", "Menciones / difusión", function () {
+  global.EmpliadosDeskChatLocal["marketing-difusion"] = handler("marketing-difusion", "Menciones / difusión", function () {
     return api("/api/marketing/difusion").then(function (data) {
       var rows = asArr(data, "opportunities");
       return "Menciones: " + rows.length + " medios o directorios para posicionar a TransitOne.";
     });
   });
 
-  global.SolDeskChatLocal["marketing-resultados"] = handler(
+  global.EmpliadosDeskChatLocal["marketing-resultados"] = handler(
     "marketing-resultados",
     "Analítica de Marketing",
     function () {

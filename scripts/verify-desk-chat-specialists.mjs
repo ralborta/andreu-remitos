@@ -431,7 +431,7 @@ async function caseAgent(agentId, cases) {
 }
 
 {
-  process.env.SOL_TRACKING_EXPRESS_ENABLED = "true";
+  process.env.EMPLIADOS_TRACKING_EXPRESS_ENABLED = "true";
   const capNames = listCapabilities({ agentId: "tracking" }).map((c) => c.name).sort();
   assert.deepEqual(capNames, ["tracking.list", "tracking.resumen"]);
   const resumen = await executeCapability("tracking.resumen", {}, { agentId: "tracking", user });

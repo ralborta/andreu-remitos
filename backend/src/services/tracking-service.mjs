@@ -1,5 +1,5 @@
 /**
- * SOL Tracking Express — lógica de dominio y orquestación.
+ * Empliados Tracking Express — lógica de dominio y orquestación.
  */
 import * as trackingStore from "../db/tracking-store.mjs";
 import * as viajesStore from "../db/viajes-store.mjs";
@@ -24,12 +24,13 @@ import * as incidenciasStore from "../db/incidencias-store.mjs";
 import { mapTrackingIncidentType } from "../../../lib/tracking/incidents.mjs";
 import { persistTrackingMedia } from "./tracking-media.mjs";
 import { sanitizePhone } from "../../../lib/builderbot-webhook.mjs";
+import { envGet } from "../../../lib/env-compat.mjs";
 
 const rateBuckets = new Map();
 
 function assertEnabled() {
   if (!isTrackingExpressEnabled()) {
-    throw Object.assign(new Error("SOL Tracking Express no está habilitado"), {
+    throw Object.assign(new Error("Empliados Tracking Express no está habilitado"), {
       statusCode: 404,
       code: "feature_disabled",
     });
@@ -214,7 +215,7 @@ export async function createTrackingLink({ tripId, createdBy, expiresAt, sendWha
   const gate = isTrackingAllowedForTrip(viaje);
   if (!gate.ok) {
     const messages = {
-      feature_disabled: "SOL Tracking Express no está habilitado",
+      feature_disabled: "Empliados Tracking Express no está habilitado",
       tenant_not_allowlisted: "Tenant fuera del piloto (allowlist)",
       phone_missing: "El viaje necesita teléfono de chofer para el piloto",
       phone_not_allowlisted: "Chofer fuera del piloto (allowlist de teléfonos)",
@@ -650,8 +651,8 @@ export async function ingestPositionsBatch(token, request, body = {}) {
 
   // Geocerca destino (si hay coordenadas en body.destination o env)
   const dest = body.destination || {};
-  const destLat = Number(dest.latitude ?? process.env.SOL_TRACKING_DEST_LAT);
-  const destLng = Number(dest.longitude ?? process.env.SOL_TRACKING_DEST_LNG);
+  const destLat = Number(dest.latitude ?? envGet("EMPLIADOS_TRACKING_DEST_LAT", "SOL_TRACKING_DEST_LAT"));
+  const destLng = Number(dest.longitude ?? envGet("EMPLIADOS_TRACKING_DEST_LNG", "SOL_TRACKING_DEST_LNG"));
   if (lastRow && Number.isFinite(destLat) && Number.isFinite(destLng)) {
     if (isInsideGeofence(lastRow.latitude, lastRow.longitude, destLat, destLng, trackingGeofenceRadiusMeters())) {
       trackingStore.appendEventRecord({

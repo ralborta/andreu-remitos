@@ -250,12 +250,12 @@ async function runCase(id, title, tel, fn) {
 
 async function main() {
   const health = await fetch(`${API}/api/webhooks/builderbot/health`).then((r) => r.json());
-  log("health", JSON.stringify(health.sol_commander_v1_1_gate || health));
-  if (!health.sol_commander_v1 || !health.sol_commander_v1_1_interrupt) {
+  log("health", JSON.stringify(health.empliados_commander_v1_1_gate || health));
+  if (!health.empliados_commander_v1 || !health.empliados_commander_v1_1_interrupt) {
     console.error("ABORT flags");
     process.exit(2);
   }
-  if (health.sol_commander_v1_1_gate?.allowlist_mode === "all") {
+  if (health.empliados_commander_v1_1_gate?.allowlist_mode === "all") {
     console.error("ABORT global allowlist");
     process.exit(2);
   }
@@ -636,10 +636,10 @@ async function main() {
     at: new Date().toISOString(),
     api: API,
     health: {
-      sol_commander_v1: health.sol_commander_v1,
-      sol_commander_shadow: health.sol_commander_shadow,
-      sol_commander_v1_1_interrupt: health.sol_commander_v1_1_interrupt,
-      gate: health.sol_commander_v1_1_gate,
+      empliados_commander_v1: health.empliados_commander_v1,
+      empliados_commander_shadow: health.empliados_commander_shadow,
+      empliados_commander_v1_1_interrupt: health.empliados_commander_v1_1_interrupt,
+      gate: health.empliados_commander_v1_1_gate,
     },
     passed: cases.filter((c) => c.pass).length,
     failed: cases.filter((c) => !c.pass).length,

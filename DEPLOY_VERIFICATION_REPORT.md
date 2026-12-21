@@ -1,4 +1,4 @@
-# Deploy Verification Report - SOL (sol-borrador)
+# Deploy Verification Report - Empliados (sol-borrador)
 
 **Date**: Nov 4, 2026 - 1:24 AM UTC  
 **PR**: [#3 - Fix: QA bugs remaining](https://github.com/ralborta/andreu-remitos/pull/3)  
@@ -34,7 +34,7 @@ timeZone: "America/Argentina/Buenos_Aires"
 
 **Results**:
 - ✅ `paintSystemStatus()` function exists in bridge.js (lines 915, 980)
-- ✅ `data-sol-system-status` attribute present in torre.html
+- ✅ `data-emp-system-status` attribute present in torre.html
 - ✅ Monitor endpoint returns `{"ok": false}` (WhatsApp down)
 - ✅ System correctly detects unhealthy state
 
@@ -94,7 +94,7 @@ This confirms the error exists in the WhatsApp bot backend. The frontend fix (de
 | `monitor-live.js` | ✅ Deployed | Timezone on clock |
 | `finanzas-live.js` | ✅ Deployed | Timezone on dates |
 | `bridge.js` | ✅ Deployed | `paintSystemStatus()` function added |
-| `torre.html` | ✅ Deployed | `data-sol-system-status` attribute |
+| `torre.html` | ✅ Deployed | `data-emp-system-status` attribute |
 | `viajes.html` | ✅ Deployed | Button routing updated |
 | `whatsapp-live.js` | ✅ Deployed | JS error filter added |
 

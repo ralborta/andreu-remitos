@@ -169,7 +169,7 @@ const DEMO_COBRAR_IDS = [
 ];
 
 /**
- * Demo SOL: misma historia en Facturas (a cobrar), Cobranzas, Conciliación y Comunicación.
+ * Demo Empliados: misma historia en Facturas (a cobrar), Cobranzas, Conciliación y Comunicación.
  * No siembra facturas a pagar: esas solo entran por PDF real.
  */
 export async function ensureSeedFacturasCobrar() {

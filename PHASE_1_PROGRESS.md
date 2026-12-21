@@ -3,7 +3,7 @@
 ## Completed P0 Items ✅
 
 ### 1. Float artifacts in weight/carga ✅ (PR #5)
-- Fixed in `viajes.html` using `SOL_FORMAT.weight()`
+- Fixed in `viajes.html` using `EMPLIADOS_FORMAT.weight()`
 - Formats "1.7999999999999998 t" as "1,8 t"
 - Applied across all screens
 
@@ -18,7 +18,7 @@
 - `createOffer()` validates title min 3 chars, description min 5 chars
 
 ### 4. Timezone offset fix ✅ (Partial - marketing dates fixed)
-- Fixed `marketing-live.js` to use `SOL_FORMAT.date()` with ART timezone
+- Fixed `marketing-live.js` to use `EMPLIADOS_FORMAT.date()` with ART timezone
 - Central `format-utils.js` already correct with `America/Argentina/Buenos_Aires`
 - No more -1 day offset (01/01/2026 now shows correctly)
 
@@ -28,7 +28,7 @@
 - Some legacy code still needs migration
 
 ### 6. 'Sistemas activos' pill ✅ (PR #6)
-- Added `data-sol-system-status` attribute to all HTML pills
+- Added `data-emp-system-status` attribute to all HTML pills
 - Fixed `paintSystemStatus()` class replacement regex bug
 - Pill now correctly shows RED when services are down
 - Verified in browser with WhatsApp CAÍDO

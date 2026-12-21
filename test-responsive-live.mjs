@@ -74,12 +74,12 @@ async function main() {
       const frame = page.frameLocator('iframe[src*="/stitch/redesign/"]').first();
       
       // Esperar a que bridge.js se ejecute dentro del iframe (crea la sidebar dinámicamente)
-      await frame.locator('[data-sol-sidebar], [data-sol-shell="chrome"]').first().waitFor({ timeout: 10000 }).catch(() => {
+      await frame.locator('[data-emp-sidebar], [data-emp-shell="chrome"]').first().waitFor({ timeout: 10000 }).catch(() => {
         console.log('  ⚠️  Sidebar no creada dinámicamente en iframe');
       });
       
       // 3. Verificar sidebar dentro del iframe
-      const sidebar = frame.locator('[data-sol-sidebar]').first();
+      const sidebar = frame.locator('[data-emp-sidebar]').first();
       const sidebarVisible = await sidebar.isVisible({ timeout: 2000 }).catch(() => false);
       
       if (viewport.name === 'desktop') {
@@ -88,7 +88,7 @@ async function main() {
         console.log('  🔍 Sidebar hidden en mobile/tablet (normal):', !sidebarVisible ? '✅' : '❌');
         
         // En mobile, abrir hamburger menu dentro del iframe
-        const hamburger = frame.locator('[data-sol-hamburger]').first();
+        const hamburger = frame.locator('[data-emp-hamburger]').first();
         if (await hamburger.isVisible({ timeout: 2000 }).catch(() => false)) {
           console.log('  🍔 Abriendo hamburger menu...');
           await hamburger.click();
@@ -97,7 +97,7 @@ async function main() {
       }
       
       // 4. Verificar pill de status dentro del iframe
-      const statusPill = frame.locator('[data-sol-system-status]').first();
+      const statusPill = frame.locator('[data-emp-system-status]').first();
       const pillVisible = await statusPill.isVisible({ timeout: 5000 }).catch(() => false);
       console.log('  🔍 Status pill visible:', pillVisible ? '✅' : '❌');
       

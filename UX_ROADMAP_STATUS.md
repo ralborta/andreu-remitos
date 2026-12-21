@@ -61,7 +61,7 @@ All 11 P0 bugs from QA pass resolved:
 
 **Included in**: Torre, Viajes, Finanzas, Métricas, Monitor (via `<script>` tags)
 
-**Accessible as**: `window.SOL_FORMAT.*` on included pages
+**Accessible as**: `window.EMPLIADOS_FORMAT.*` on included pages
 
 ### What Was NOT Done (Intentional)
 
@@ -105,8 +105,8 @@ This PR established **infrastructure only**. Actual application throughout the c
 
 **Browser Console Test** (on Torre/Viajes/Finanzas pages):
 ```javascript
-typeof window.SOL_FORMAT  // Should be "object"
-SOL_FORMAT.currency(1234567.89)  // Should show "$1.234.567,89"
+typeof window.EMPLIADOS_FORMAT  // Should be "object"
+EMPLIADOS_FORMAT.currency(1234567.89)  // Should show "$1.234.567,89"
 ```
 
 ---

@@ -1,4 +1,4 @@
-// monitor-status.js - Actualiza dinámicamente el pill/footer de "Monitor SOL Activo"
+// monitor-status.js - Actualiza dinámicamente el pill/footer de "Monitor Empliados Activo"
 // Usado en todos los HTMLs de Stitch para mostrar el estado real del sistema
 
 (function() {
@@ -22,7 +22,7 @@
     const allOk = data.ok && waOk && apiOk;
 
     if (allOk) {
-      return { status: 'ok', text: 'Monitor SOL Activo', color: 'emerald' };
+      return { status: 'ok', text: 'Monitor Empliados Activo', color: 'emerald' };
     } else if (!waOk) {
       return { status: 'degraded', text: 'WhatsApp caído', color: 'rose' };
     } else {
@@ -31,11 +31,11 @@
   }
 
   /**
-   * Actualiza todos los elementos con el atributo data-sol-monitor-status
+   * Actualiza todos los elementos con el atributo data-emp-monitor-status
    */
   function updateStatusElements(statusInfo) {
     // Buscar todos los elementos con el atributo
-    const elements = document.querySelectorAll('[data-sol-monitor-status]');
+    const elements = document.querySelectorAll('[data-emp-monitor-status]');
     
     elements.forEach(el => {
       // Actualizar texto

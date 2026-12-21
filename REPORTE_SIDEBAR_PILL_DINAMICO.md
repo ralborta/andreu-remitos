@@ -14,7 +14,7 @@ Se implementaron exitosamente las correcciones solicitadas en la **capa Stitch**
 ✅ **Navegación sidebar única collapsible** con todas las secciones (Operación, Agentes, Finanzas, Marketing)  
 ✅ **Pill de status dinámico** que actualiza texto y color basándose en `/backend/api/monitor/status`  
 ✅ **Hamburger menu responsive** en viewports <1024px con overlay  
-✅ **Footers "Monitor SOL Activo"** actualizados dinámicamente  
+✅ **Footers "Monitor Empliados Activo"** actualizados dinámicamente  
 
 ---
 
@@ -56,7 +56,7 @@ Se implementaron exitosamente las correcciones solicitadas en la **capa Stitch**
 **Ubicaciones del pill:**
 - Header desktop/tablet (solo en `sm:` y superiores)
 - Pie de la sidebar (siempre visible)
-- Footers de páginas con "Monitor SOL Activo"
+- Footers de páginas con "Monitor Empliados Activo"
 
 **Polling:**
 - Ejecuta `paintSystemStatus()` en `DOMContentLoaded`
@@ -75,8 +75,8 @@ Se implementaron exitosamente las correcciones solicitadas en la **capa Stitch**
 
 ### 4. Integración con Footer
 
-La función `updateFooterStatus()` busca todos los `<footer> <span>` con texto "Monitor SOL" y actualiza:
-- Texto: "Monitor SOL Activo", "Monitor SOL Degradado", "Monitor SOL: Sistema Caído"
+La función `updateFooterStatus()` busca todos los `<footer> <span>` con texto "Monitor Empliados" y actualiza:
+- Texto: "Monitor Empliados Activo", "Monitor Empliados Degradado", "Monitor Empliados: Sistema Caído"
 - Color del dot: verde/amarillo/rojo según estado
 
 ---
@@ -91,7 +91,7 @@ La función `updateFooterStatus()` busca todos los `<footer> <span>` con texto "
 - `toggleSidebar()` - Abre/cierra sidebar en mobile con overlay
 - `adjustMainContent()` - Agrega `lg:ml-64` al main
 - `hideOldNavigation()` - Oculta headers/navs viejas
-- `updateFooterStatus(data)` - Actualiza footers "Monitor SOL"
+- `updateFooterStatus(data)` - Actualiza footers "Monitor Empliados"
 
 **Funciones modificadas:**
 - `paintSystemStatus()` - Ahora actualiza texto dinámicamente y llama a `updateFooterStatus()`

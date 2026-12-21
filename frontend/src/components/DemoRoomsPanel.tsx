@@ -15,7 +15,7 @@ type Room = {
 
 export function DemoRoomsPanel() {
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [publicLink, setPublicLink] = useState("https://sol.nivel41.com/demo/public");
+  const [publicLink, setPublicLink] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [lastLink, setLastLink] = useState<string | null>(null);
@@ -128,7 +128,7 @@ export function DemoRoomsPanel() {
             </div>
             <p className="mt-1 break-all text-sm font-medium">{publicLink}</p>
             <p className="mt-1 text-xs text-[var(--text-dim)]">
-              Formato por cliente: https://sol.nivel41.com/demo/nombre-empresa
+              Formato por cliente: base pública / nombre-empresa
             </p>
           </div>
           <div className="flex gap-2">
@@ -249,7 +249,7 @@ export function DemoRoomsPanel() {
         ) : (
           <ul className="space-y-2">
             {rooms.map((r) => {
-              const link = r.link || `https://sol.nivel41.com/demo/${r.token}`;
+              const link = r.link || (publicLink ? publicLink.replace(/\/public$/, `/${r.token}`) : r.token);
               return (
                 <li
                   key={r.token}

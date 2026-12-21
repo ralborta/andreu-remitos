@@ -18,7 +18,7 @@ export function TrackingShell({
     <div className="mx-auto flex min-h-[100dvh] max-w-lg flex-col px-4 py-5 pb-8">
       <header className="mb-5">
         <p className="text-xs font-semibold uppercase tracking-wider text-[var(--violet)]">
-          SOL Tracking Express
+          Empliados Tracking Express
         </p>
         <h1 className="mt-1 font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--text)]">
           {title}

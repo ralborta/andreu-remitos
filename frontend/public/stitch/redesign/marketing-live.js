@@ -58,10 +58,10 @@
   }
 
   function toast(msg, tone) {
-    var el = document.getElementById("sol-mkt-toast");
+    var el = document.getElementById("emp-mkt-toast");
     if (!el) {
       el = document.createElement("div");
-      el.id = "sol-mkt-toast";
+      el.id = "emp-mkt-toast";
       el.setAttribute("role", "status");
       el.style.cssText =
         "position:fixed;bottom:24px;right:24px;z-index:10050;max-width:380px;padding:12px 14px;border-radius:12px;font:600 12px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 12px 32px rgba(15,23,42,.2);border:1px solid #e2e8f0;background:#fff;color:#0f172a;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none;";
@@ -171,7 +171,7 @@
 
   function fmtDate(iso) {
     if (!iso) return "—";
-    return window.SOL_FORMAT ? window.SOL_FORMAT.date(iso) : new Date(iso).toLocaleDateString("es-AR");
+    return window.EMPLIADOS_FORMAT ? window.EMPLIADOS_FORMAT.date(iso) : new Date(iso).toLocaleDateString("es-AR");
   }
 
   function truncate(str, max) {
@@ -465,13 +465,13 @@
     style.textContent =
       "html,body{background:#f4f7fb!important}" +
       "main{background:transparent!important;max-width:1600px}" +
-      '[data-sol-shell="marketing"]{background:#fff!important;border-bottom:1px solid #e2e8f0!important}' +
-      '[data-sol-shell="marketing"] a{border-radius:10px!important}' +
+      '[data-emp-shell="marketing"]{background:#fff!important;border-bottom:1px solid #e2e8f0!important}' +
+      '[data-emp-shell="marketing"] a{border-radius:10px!important}' +
       ".mkt-card{border-radius:16px}" +
-      ".sol-desk-root{border-radius:16px!important;border-color:#e2e8f0!important;box-shadow:0 1px 2px rgba(15,23,42,.04)!important}" +
-      ".sol-desk-root .sol-desk-send,.sol-desk-root [data-sol-desk-nueva]{background:#0f172a!important}" +
-      ".sol-desk-root [data-sol-desk-historial]{background:#f8fafc}" +
-      ".sol-desk-root .sol-desk-user{background:#e8f1ff!important;color:#0f172a!important}" +
+      ".emp-desk-root{border-radius:16px!important;border-color:#e2e8f0!important;box-shadow:0 1px 2px rgba(15,23,42,.04)!important}" +
+      ".emp-desk-root .emp-desk-send,.emp-desk-root [data-emp-desk-nueva]{background:#0f172a!important}" +
+      ".emp-desk-root [data-emp-desk-historial]{background:#f8fafc}" +
+      ".emp-desk-root .emp-desk-user{background:#e8f1ff!important;color:#0f172a!important}" +
       ".mkt-agent-card:hover{border-color:#cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.06)}" +
       ".mkt-action-row:hover,.mkt-opp-row:hover{background:#f8fafc}" +
       ".mkt-post{width:100%;max-width:280px;aspect-ratio:4/5;border-radius:18px;overflow:hidden;box-shadow:0 12px 28px rgba(15,23,42,.14);background:#fff;display:flex;flex-direction:column;position:relative}" +
@@ -4033,14 +4033,14 @@
       opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
       pageHeader(
         "Analítica",
-        "El agente mide la operación de SOL y el trabajo de marketing, y arma el diagnóstico con concepto y criterio.",
+        "El agente mide la operación de Empliados y el trabajo de marketing, y arma el diagnóstico con concepto y criterio.",
         "monitoring",
       ) +
       flashHtml +
       '<div class="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white p-5">' +
       '<div class="flex flex-wrap items-start justify-between gap-4">' +
       "<div>" +
-      '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Operación SOL</div>' +
+      '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Operación Empliados</div>' +
       '<div class="mt-1 text-[28px] font-bold tracking-tight">Tablero con datos del sistema</div>' +
       '<p class="mt-2 text-[13px] text-slate-300 max-w-2xl">Viajes, remitos, reclamos, incidencias, ETA y evidencias salen de los módulos reales. Cleexs en vivo no está conectado, así que el score de muestra no se muestra como resultado.</p>' +
       "</div>" +

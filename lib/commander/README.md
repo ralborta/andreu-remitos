@@ -1,12 +1,12 @@
-# SOL Commander v1
+# Empliados Commander v1
 
-Ver diseño: [`docs/SOL-COMMANDER-V1-DESIGN.md`](../../docs/SOL-COMMANDER-V1-DESIGN.md)  
-Constitución: [`docs/SOL-AI-OS-CONSTITUCION.md`](../../docs/SOL-AI-OS-CONSTITUCION.md)
+Ver diseño: [`docs/EMPLIADOS-COMMANDER-V1-DESIGN.md`](../../docs/EMPLIADOS-COMMANDER-V1-DESIGN.md)  
+Constitución: [`docs/EMPLIADOS-AI-OS-CONSTITUCION.md`](../../docs/EMPLIADOS-AI-OS-CONSTITUCION.md)
 
 ## Flags
 
-- `SOL_COMMANDER_V1=true` — webhook usa `decide()` + executor
-- `SOL_COMMANDER_SHADOW=true` — decide en paralelo (log), ejecuta legacy
+- `EMPLIADOS_COMMANDER_V1=true` — webhook usa `decide()` + executor
+- `EMPLIADOS_COMMANDER_SHADOW=true` — decide en paralelo (log), ejecuta legacy
 
 ## Layout
 

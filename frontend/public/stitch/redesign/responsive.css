@@ -1,5 +1,5 @@
 /**
- * SOL Responsive Styles
+ * Empliados Responsive Styles
  * Mobile y tablet layouts para todas las páginas Stitch
  */
 
@@ -16,16 +16,16 @@
 
 /* Hamburger menu para mobile */
 @media (max-width: 1279px) {
-  .sol-nav-desktop {
+  .emp-nav-desktop {
     display: none;
   }
   
-  .sol-nav-mobile {
+  .emp-nav-mobile {
     display: flex;
   }
   
   /* Botón hamburger */
-  .sol-hamburger-btn {
+  .emp-hamburger-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -39,13 +39,13 @@
     transition: all 200ms;
   }
   
-  .sol-hamburger-btn:hover {
+  .emp-hamburger-btn:hover {
     background-color: #f8fafc;
     border-color: #cbd5e1;
   }
   
   /* Mobile sidebar overlay */
-  .sol-mobile-sidebar {
+  .emp-mobile-sidebar {
     position: fixed;
     top: 0;
     left: 0;
@@ -59,12 +59,12 @@
     overflow-y: auto;
   }
   
-  .sol-mobile-sidebar.open {
+  .emp-mobile-sidebar.open {
     transform: translateX(0);
   }
   
   /* Backdrop */
-  .sol-mobile-backdrop {
+  .emp-mobile-backdrop {
     position: fixed;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.5);
@@ -74,18 +74,18 @@
     z-index: 250;
   }
   
-  .sol-mobile-backdrop.show {
+  .emp-mobile-backdrop.show {
     opacity: 1;
     pointer-events: all;
   }
 }
 
 @media (min-width: 1280px) {
-  .sol-nav-mobile {
+  .emp-nav-mobile {
     display: none;
   }
   
-  .sol-hamburger-btn {
+  .emp-hamburger-btn {
     display: none;
   }
 }
@@ -123,36 +123,36 @@
 
 @media (max-width: 1024px) {
   /* Scroll horizontal en tablas */
-  .sol-table-container {
+  .emp-table-container {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
   
   /* Mínimo width para tablas complejas */
-  .sol-table {
+  .emp-table {
     min-width: 800px;
   }
   
   /* Columnas opcionales ocultas en tablet */
-  .sol-table .col-optional {
+  .emp-table .col-optional {
     display: none;
   }
 }
 
 @media (max-width: 640px) {
   /* En mobile, tablas super compactas o modo card */
-  .sol-table {
+  .emp-table {
     min-width: 600px;
   }
   
-  .sol-table th,
-  .sol-table td {
+  .emp-table th,
+  .emp-table td {
     padding: 8px;
     font-size: 12px;
   }
   
   /* Ocultar más columnas en mobile */
-  .sol-table .col-hide-mobile {
+  .emp-table .col-hide-mobile {
     display: none;
   }
 }
@@ -182,11 +182,11 @@
   }
   
   /* KPI cards más compactos */
-  .sol-kpi-card {
+  .emp-kpi-card {
     padding: 16px;
   }
   
-  .sol-kpi-value {
+  .emp-kpi-value {
     font-size: 24px;
   }
 }
@@ -196,13 +196,13 @@
    ========================================================================= */
 
 @media (max-width: 768px) {
-  .sol-page-header {
+  .emp-page-header {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
   }
   
-  .sol-page-header .flex.items-center.gap-4 {
+  .emp-page-header .flex.items-center.gap-4 {
     width: 100%;
     flex-wrap: wrap;
     gap: 8px;
@@ -210,11 +210,11 @@
 }
 
 @media (max-width: 640px) {
-  .sol-page-title {
+  .emp-page-title {
     font-size: 18px;
   }
   
-  .sol-page-subtitle {
+  .emp-page-subtitle {
     font-size: 13px;
   }
 }
@@ -225,19 +225,19 @@
 
 @media (max-width: 640px) {
   /* Botones más compactos en mobile */
-  .sol-btn {
+  .emp-btn {
     padding: 8px 12px;
     font-size: 12px;
   }
   
   /* Botones de acción principales full-width en mobile */
-  .sol-btn-primary-mobile-full {
+  .emp-btn-primary-mobile-full {
     width: 100%;
     justify-content: center;
   }
   
   /* Esconder texto en botones secundarios, solo íconos */
-  .sol-btn-icon-only-mobile span:not(.material-symbols-outlined) {
+  .emp-btn-icon-only-mobile span:not(.material-symbols-outlined) {
     display: none;
   }
 }
@@ -248,14 +248,14 @@
 
 @media (max-width: 640px) {
   /* Modales ocupan toda la pantalla en mobile */
-  [data-sol-modal] .max-w-md {
+  [data-emp-modal] .max-w-md {
     max-width: 100%;
     margin: 0;
     height: 100%;
     border-radius: 0;
   }
   
-  [data-sol-modal] {
+  [data-emp-modal] {
     padding: 0;
     align-items: stretch;
   }

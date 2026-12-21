@@ -6,7 +6,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Empliados - Torre de Control</title>
-<!-- SOL Design System Tokens -->
+<!-- Empliados Design System Tokens -->
 <link href="/stitch/redesign/responsive.css?v=1793850100" rel="stylesheet"/>
 <!-- Tailwind CSS CDN with forms & container queries -->
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -134,21 +134,21 @@
       .board-head { display: none; }
       .board-row { grid-template-columns: 1fr; gap: 8px; }
     }
-    .sol-ico {
+    .emp-ico {
       width: 40px; height: 40px; border-radius: 12px;
       display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0;
       background: #eff6ff;
       color: #2563eb;
     }
-    .sol-ico .material-symbols-outlined { font-size: 22px; }
-    .sol-ico-wrap {
+    .emp-ico .material-symbols-outlined { font-size: 22px; }
+    .emp-ico-wrap {
       position: relative;
       flex-shrink: 0;
       width: 40px; height: 40px;
     }
-    .sol-ico-wrap .sol-ico { display: flex; }
-    .sol-foco {
+    .emp-ico-wrap .emp-ico { display: flex; }
+    .emp-foco {
       position: absolute;
       top: -3px;
       right: -3px;
@@ -158,10 +158,10 @@
       border: 2px solid #fff;
       box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
     }
-    .sol-foco.ok,
-    .sol-foco.done { background: #22c55e; }
-    .sol-foco.warn { background: #f59e0b; }
-    .sol-foco.delay {
+    .emp-foco.ok,
+    .emp-foco.done { background: #22c55e; }
+    .emp-foco.warn { background: #f59e0b; }
+    .emp-foco.delay {
       background: #e11d48;
       animation: foco-pulse 1.6s ease-in-out infinite;
     }
@@ -179,7 +179,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .kpi-tile .sol-ico { width: 40px; height: 40px; margin: 0; border-radius: 14px; }
+    .kpi-tile .emp-ico { width: 40px; height: 40px; margin: 0; border-radius: 14px; }
     .kpi-tile.is-alert { background: #fffbeb; border-color: #fde68a; }
     .kpi-tile [data-kpi-num] { display: inline-block; transform-origin: left center; }
     .kpi-tile.is-tick [data-kpi-num] { animation: kpi-tick 0.7s ease; }
@@ -218,7 +218,7 @@
     }
     .story-check .material-symbols-outlined { font-size: 12px; font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 20; }
     .story-chevron { color: #cbd5e1; font-weight: 700; flex-shrink: 0; }
-    #sol-board-feed {
+    #emp-board-feed {
       scrollbar-gutter: stable;
       max-height: 400px;
       overflow-y: auto;
@@ -257,7 +257,7 @@
 <a class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-100 transition-colors" href="/finanzas">Finanzas</a>
 </nav>
 <div class="flex items-center gap-4">
-<div data-sol-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">
+<div data-emp-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">
 <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
 <span>Sistemas activos</span>
 </div>
@@ -291,10 +291,10 @@
 <!-- 8 agentes en linea badge -->
 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-<span id="sol-torre-agentes-online">22 agentes en línea</span>
+<span id="emp-torre-agentes-online">22 agentes en línea</span>
 </div>
 <!-- Date indicator -->
-<span id="sol-torre-fecha" class="text-xs text-slate-500 font-medium"></span>
+<span id="emp-torre-fecha" class="text-xs text-slate-500 font-medium"></span>
 </div>
 </section>
 <!-- END: PageHeader -->
@@ -400,20 +400,20 @@
 <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm flex flex-col p-5">
 <div class="flex items-start justify-between gap-3 mb-3">
 <h2 class="text-[22px] leading-none font-extrabold text-slate-900 tracking-tight">Actividad de agentes</h2>
-<button type="button" id="sol-board-live" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
+<button type="button" id="emp-board-live" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold">
 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
 En vivo
 </button>
 </div>
 <div class="flex flex-wrap items-center gap-2 mb-3">
 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[12px] font-semibold">
-<span id="sol-board-n" class="font-extrabold tabular-nums">11</span> en tiempo
+<span id="emp-board-n" class="font-extrabold tabular-nums">11</span> en tiempo
 </span>
 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-[12px] font-semibold">
-<span id="sol-board-warn" class="font-extrabold tabular-nums">0</span> en atención
+<span id="emp-board-warn" class="font-extrabold tabular-nums">0</span> en atención
 </span>
 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-[12px] font-semibold">
-<span id="sol-board-delay" class="font-extrabold tabular-nums">0</span> con retraso
+<span id="emp-board-delay" class="font-extrabold tabular-nums">0</span> con retraso
 </span>
 </div>
 <div class="board-head">
@@ -421,14 +421,14 @@ En vivo
 <span>Estado</span>
 <span class="text-right">Hora</span>
 </div>
-<div id="sol-board-feed" class="flex-1 min-h-0 overflow-y-auto" aria-live="polite"></div>
+<div id="emp-board-feed" class="flex-1 min-h-0 overflow-y-auto" aria-live="polite"></div>
 </section>
 </div>
 
 <!-- RIGHT COLUMN: Flota en tiempo real (Map Card) & Incidencias -->
 <div class="lg:col-span-3 flex flex-col gap-4">
 <!-- Flota Map Card → mapa fullscreen -->
-<button type="button" class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between h-[340px] relative overflow-hidden group/flota hover:border-indigo-200 hover:shadow-md transition-all text-left w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-300" data-sol-torre-card="flota" title="Ver flota en mapa">
+<button type="button" class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between h-[340px] relative overflow-hidden group/flota hover:border-indigo-200 hover:shadow-md transition-all text-left w-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-300" data-emp-torre-card="flota" title="Ver flota en mapa">
 <span class="flex items-center justify-between z-10 relative rounded-lg -m-1 p-1 pointer-events-none">
 <span class="flex items-center gap-2">
 <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
@@ -445,10 +445,10 @@ En vivo
 <iframe class="absolute inset-0 h-full w-full border-0" src="/embed/fleet-map" title="Flota en tiempo real" tabindex="-1"></iframe>
 <div class="absolute top-2 right-2 bg-white/90 backdrop-blur-xs p-2 rounded-lg border border-slate-200/80 text-[10px] space-y-1 shadow-xs z-10">
 <div class="flex items-center gap-1.5 font-medium text-slate-700">
-<span class="w-2 h-2 rounded-full bg-blue-500"></span> <span data-sol-flota-curso>15</span> en curso
+<span class="w-2 h-2 rounded-full bg-blue-500"></span> <span data-emp-flota-curso>15</span> en curso
               </div>
 <div class="flex items-center gap-1.5 font-medium text-slate-700">
-<span class="w-2 h-2 rounded-full bg-rose-500"></span> <span data-sol-flota-detenidos>3</span> detenidos
+<span class="w-2 h-2 rounded-full bg-rose-500"></span> <span data-emp-flota-detenidos>3</span> detenidos
               </div>
 <div class="flex items-center gap-1.5 font-medium text-slate-700">
 <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Entregados
@@ -457,7 +457,7 @@ En vivo
 </div>
 </button>
 <!-- Incidencias → panel con las 2 de criticidad alta -->
-<button type="button" class="bg-rose-50/60 border border-rose-200/90 rounded-2xl p-4 shadow-sm flex flex-col justify-between flex-1 hover:border-rose-300 hover:shadow-md hover:bg-rose-50 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300 text-left w-full" data-sol-torre-card="incidencias" title="Ver incidencias de criticidad alta">
+<button type="button" class="bg-rose-50/60 border border-rose-200/90 rounded-2xl p-4 shadow-sm flex flex-col justify-between flex-1 hover:border-rose-300 hover:shadow-md hover:bg-rose-50 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-rose-300 text-left w-full" data-emp-torre-card="incidencias" title="Ver incidencias de criticidad alta">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-2">
 <div class="p-1.5 rounded-lg bg-rose-100 text-rose-600">
@@ -472,9 +472,9 @@ En vivo
 </svg>
 </div>
 <div class="flex items-baseline gap-3 mt-2">
-<span class="text-4xl font-black text-slate-900 tracking-tight" data-sol-inc-abiertas>7</span>
+<span class="text-4xl font-black text-slate-900 tracking-tight" data-emp-inc-abiertas>7</span>
 <div>
-<div class="text-xs font-bold text-rose-600"><span data-sol-inc-alta>2</span> de criticidad alta</div>
+<div class="text-xs font-bold text-rose-600"><span data-emp-inc-alta>2</span> de criticidad alta</div>
 <div class="text-[11px] text-slate-500 font-medium">Requieren seguimiento inmediato.</div>
 </div>
 </div>
@@ -500,7 +500,7 @@ En vivo
 <p class="text-[13px] font-extrabold text-slate-900 mt-2">Dadores avisados</p>
 <p class="text-[12px] text-slate-500 font-medium mt-0.5">ETA y Notificación Proactiva</p>
 </div>
-<span class="sol-ico" style="background:#e0f2fe;color:#0284c7"><span class="material-symbols-outlined">notifications</span></span>
+<span class="emp-ico" style="background:#e0f2fe;color:#0284c7"><span class="material-symbols-outlined">notifications</span></span>
 </div>
 <div class="kpi-tile" data-kpi="etas">
 <div class="min-w-0">
@@ -508,7 +508,7 @@ En vivo
 <p class="text-[13px] font-extrabold text-slate-900 mt-2">Arribos recalculados</p>
 <p class="text-[12px] text-slate-500 font-medium mt-0.5">ETA y Notificación Proactiva</p>
 </div>
-<span class="sol-ico" style="background:#ecfeff;color:#0891b2"><span class="material-symbols-outlined">schedule</span></span>
+<span class="emp-ico" style="background:#ecfeff;color:#0891b2"><span class="material-symbols-outlined">schedule</span></span>
 </div>
 <div class="kpi-tile" data-kpi="pods">
 <div class="min-w-0">
@@ -516,7 +516,7 @@ En vivo
 <p class="text-[13px] font-extrabold text-slate-900 mt-2">Entregas verificadas</p>
 <p class="text-[12px] text-slate-500 font-medium mt-0.5">Evidencias de Transporte</p>
 </div>
-<span class="sol-ico" style="background:#dcfce7;color:#16a34a"><span class="material-symbols-outlined">attach_file</span></span>
+<span class="emp-ico" style="background:#dcfce7;color:#16a34a"><span class="material-symbols-outlined">attach_file</span></span>
 </div>
 <div class="kpi-tile" data-kpi="ocr">
 <div class="min-w-0">
@@ -524,7 +524,7 @@ En vivo
 <p class="text-[13px] font-extrabold text-slate-900 mt-2">Remitos de choferes</p>
 <p class="text-[12px] text-slate-500 font-medium mt-0.5">Agente de Remitos</p>
 </div>
-<span class="sol-ico" style="background:#eff6ff;color:#2563eb"><span class="material-symbols-outlined">description</span></span>
+<span class="emp-ico" style="background:#eff6ff;color:#2563eb"><span class="material-symbols-outlined">description</span></span>
 </div>
 <div class="kpi-tile" data-kpi="choferes">
 <div class="min-w-0">
@@ -532,7 +532,7 @@ En vivo
 <p class="text-[13px] font-extrabold text-slate-900 mt-2">Choferes contactados</p>
 <p class="text-[12px] text-slate-500 font-medium mt-0.5">Gestión de Incidencias</p>
 </div>
-<span class="sol-ico" style="background:#dcfce7;color:#16a34a"><span class="material-symbols-outlined">chat</span></span>
+<span class="emp-ico" style="background:#dcfce7;color:#16a34a"><span class="material-symbols-outlined">chat</span></span>
 </div>
 <div class="kpi-tile" data-kpi="incCerradas">
 <div class="min-w-0">
@@ -540,7 +540,7 @@ En vivo
 <p class="text-[13px] font-extrabold text-slate-900 mt-2">Problemas resueltos</p>
 <p class="text-[12px] text-slate-500 font-medium mt-0.5">Gestión de Incidencias</p>
 </div>
-<span class="sol-ico" style="background:#dcfce7;color:#16a34a"><span class="material-symbols-outlined">check_circle</span></span>
+<span class="emp-ico" style="background:#dcfce7;color:#16a34a"><span class="material-symbols-outlined">check_circle</span></span>
 </div>
 <div class="kpi-tile is-alert" data-kpi="demoras">
 <div class="min-w-0">
@@ -548,7 +548,7 @@ En vivo
 <p class="text-[13px] font-extrabold text-slate-900 mt-2">Unidades con demora</p>
 <p class="text-[12px] text-slate-600 font-medium mt-0.5">Gestión de Incidencias</p>
 </div>
-<span class="sol-ico" style="background:#fef3c7;color:#d97706"><span class="material-symbols-outlined">warning</span></span>
+<span class="emp-ico" style="background:#fef3c7;color:#d97706"><span class="material-symbols-outlined">warning</span></span>
 </div>
 <div class="kpi-tile" data-kpi="conciliadas">
 <div class="min-w-0">
@@ -556,7 +556,7 @@ En vivo
 <p class="text-[13px] font-extrabold text-slate-900 mt-2">Pagos conciliados</p>
 <p class="text-[12px] text-slate-500 font-medium mt-0.5">Agente de Conciliación</p>
 </div>
-<span class="sol-ico" style="background:#eff6ff;color:#2563eb"><span class="material-symbols-outlined">account_balance</span></span>
+<span class="emp-ico" style="background:#eff6ff;color:#2563eb"><span class="material-symbols-outlined">account_balance</span></span>
 </div>
 </div>
 </div>
@@ -567,9 +567,9 @@ En vivo
 </div>
 <div class="flex flex-col xl:flex-row xl:items-center gap-3 xl:gap-4">
 <div class="story-identity">
-<span class="sol-ico-wrap">
-<span id="story-icon" class="sol-ico"><span class="material-symbols-outlined">receipt_long</span></span>
-<span id="story-foco" class="sol-foco done" title="Sin novedad"></span>
+<span class="emp-ico-wrap">
+<span id="story-icon" class="emp-ico"><span class="material-symbols-outlined">receipt_long</span></span>
+<span id="story-foco" class="emp-foco done" title="Sin novedad"></span>
 </span>
 <div class="min-w-0">
 <p id="story-agent" class="text-[14px] font-extrabold tracking-tight text-slate-900 truncate">Agente de Remitos</p>
@@ -603,7 +603,7 @@ En vivo
 <!-- END: OperacionEnMovimientoSection -->
 <!-- BEGIN: Chat Central -->
 <section class="min-w-0">
-<div data-sol-desk-chat data-agent-id="commander" data-label="Chat Central" data-subtitle="Consultá viajes, remitos, incidencias, ETA, POD, facturas y cobranza con datos reales." data-suggestions="¿Cuántos camiones están por salir?|¿Qué incidencias tenemos?|¿Qué camiones tienen demora?|¿Qué facturas de TSB están vencidas?|¿Cómo viene la cobranza?|¿Qué promesas de pago hay?" data-icon="forum"></div>
+<div data-emp-desk-chat data-agent-id="commander" data-label="Chat Central" data-subtitle="Consultá viajes, remitos, incidencias, ETA, POD, facturas y cobranza con datos reales." data-suggestions="¿Cuántos camiones están por salir?|¿Qué incidencias tenemos?|¿Qué camiones tienen demora?|¿Qué facturas de TSB están vencidas?|¿Cómo viene la cobranza?|¿Qué promesas de pago hay?" data-icon="forum"></div>
 </section>
 <!-- END: Chat Central -->
 <!-- BEGIN: ViajesEnGestionTable -->
@@ -821,7 +821,7 @@ En vivo
 </div>
 <div class="flex items-center gap-4">
 <span class="inline-flex items-center gap-1 text-emerald-600 font-medium">
-<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Monitor SOL Activo
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Monitor Empliados Activo
       </span>
 <a class="hover:text-slate-600" href="#">Soporte Técnico</a>
 <a class="hover:text-slate-600" href="#">Salas Demo</a>

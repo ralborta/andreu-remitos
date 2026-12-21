@@ -5,9 +5,9 @@
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD..48,100..700,0..1,-50..200&display=block"></noscript>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Empliados - SOL Tracking Express</title>
+<title>Empliados - Empliados Tracking Express</title>
 <!-- Tailwind CSS v3 with Plugins -->
-<!-- SOL Design System Tokens -->
+<!-- Empliados Design System Tokens -->
 <link href="/stitch/redesign/responsive.css?v=1793850100" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -107,7 +107,7 @@
 </nav>
 <!-- Estado, Campana y Perfil -->
 <div class="flex items-center gap-4">
-<div data-sol-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">
+<div data-emp-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">
 <span class="relative flex h-2 w-2">
 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -140,26 +140,26 @@
 <section class="flex flex-col md:flex-row md:items-center justify-between gap-4" data-purpose="agent-header">
 <div>
 <div class="flex items-center gap-3 flex-wrap">
-<h1 class="text-2xl font-bold font-display text-slate-900 tracking-tight">SOL Tracking Express</h1>
+<h1 class="text-2xl font-bold font-display text-slate-900 tracking-tight">Empliados Tracking Express</h1>
 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
         Operativo
       </span>
 <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium border border-slate-200">Fuente: Navegador</span>
-<span id="sol-trk-modo" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-medium border border-blue-200/60">Modo: —</span>
+<span id="emp-trk-modo" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[11px] font-medium border border-blue-200/60">Modo: —</span>
 <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 text-[11px] font-medium border border-amber-200">Segundo plano: No garantizado</span>
 </div>
 <p class="text-sm text-slate-500 mt-1">Seguimiento del viaje desde el celular del chofer (webapp, sin instalar app)</p>
 </div>
 <!-- Action buttons -->
 <div class="flex items-center gap-2.5 flex-wrap">
-<button type="button" id="sol-trk-refresh" data-sol-trk-refresh class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg shadow-2xs hover:bg-slate-50 transition-colors disabled:opacity-60 disabled:cursor-wait">
-<svg data-sol-trk-refresh-icon class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<button type="button" id="emp-trk-refresh" data-emp-trk-refresh class="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg shadow-2xs hover:bg-slate-50 transition-colors disabled:opacity-60 disabled:cursor-wait">
+<svg data-emp-trk-refresh-icon class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 </svg>
-<span data-sol-trk-refresh-label>Actualizar posiciones</span>
+<span data-emp-trk-refresh-label>Actualizar posiciones</span>
 </button>
-<button type="button" id="sol-trk-enlace-rapido" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg shadow-sm hover:bg-indigo-700 transition-colors">
+<button type="button" id="emp-trk-enlace-rapido" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-lg shadow-sm hover:bg-indigo-700 transition-colors">
 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 </svg>
@@ -182,8 +182,8 @@
 </span>
 </div>
 <div class="mt-3 flex items-baseline justify-between">
-<span id="sol-trk-kpi-pos" class="text-3xl font-display font-bold text-slate-900">—</span>
-<span id="sol-trk-kpi-pos-hint" class="inline-flex items-center text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
+<span id="emp-trk-kpi-pos" class="text-3xl font-display font-bold text-slate-900">—</span>
+<span id="emp-trk-kpi-pos-hint" class="inline-flex items-center text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">
 <svg class="w-3.5 h-3.5 mr-0.5" fill="currentColor" viewbox="0 0 20 20">
 <path clip-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" fill-rule="evenodd"></path>
 </svg>
@@ -203,8 +203,8 @@
 </span>
 </div>
 <div class="mt-3 flex items-baseline justify-between">
-<span id="sol-trk-kpi-vivos" class="text-3xl font-display font-bold text-slate-900">—</span>
-<span id="sol-trk-kpi-vivos-hint" class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">en torre</span>
+<span id="emp-trk-kpi-vivos" class="text-3xl font-display font-bold text-slate-900">—</span>
+<span id="emp-trk-kpi-vivos-hint" class="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">en torre</span>
 </div>
 </div>
 <!-- KPI 3 -->
@@ -235,8 +235,8 @@
 </span>
 </div>
 <div class="mt-3 flex items-baseline justify-between">
-<span id="sol-trk-kpi-prec" class="text-2xl font-display font-bold text-slate-900">—</span>
-<span id="sol-trk-kpi-prec-hint" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">precisión media</span>
+<span id="emp-trk-kpi-prec" class="text-2xl font-display font-bold text-slate-900">—</span>
+<span id="emp-trk-kpi-prec-hint" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">precisión media</span>
 </div>
 </div>
 </section>
@@ -252,7 +252,7 @@
 <p class="text-xs text-slate-500 mt-0.5">Posiciones reales del chofer · actualización cada 12s · sin interpolación · Solo última posición reportada</p>
 </div>
 <!-- Quick telemetry filter status badges -->
-<div id="sol-trk-tones" class="flex items-center gap-2 flex-wrap text-xs">
+<div id="emp-trk-tones" class="flex items-center gap-2 flex-wrap text-xs">
 <button type="button" data-tone="green" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold inline-flex items-center gap-1.5">
 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 0 Reciente
       </button>
@@ -274,26 +274,26 @@
 <div class="relative w-full h-96 bg-[#eef2f6] overflow-hidden border-b border-slate-100">
 <iframe class="absolute inset-0 h-full w-full border-0" id="tracking-map" src="/embed/tracking-map" title="Tracking Express"></iframe>
 <!-- Floating Real-Time Driver Overlay Card -->
-<div id="sol-trk-overlay" class="absolute top-4 left-4 max-w-sm w-full bg-white/95 rounded-xl border border-slate-200/90 shadow-md p-4 text-xs z-10">
+<div id="emp-trk-overlay" class="absolute top-4 left-4 max-w-sm w-full bg-white/95 rounded-xl border border-slate-200/90 shadow-md p-4 text-xs z-10">
 <div class="flex items-center justify-between pb-2 border-b border-slate-100">
 <div class="flex items-center gap-1.5">
-<span id="sol-trk-overlay-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-<span id="sol-trk-overlay-nombre" class="font-bold text-slate-900">Sin viaje seleccionado</span>
+<span id="emp-trk-overlay-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+<span id="emp-trk-overlay-nombre" class="font-bold text-slate-900">Sin viaje seleccionado</span>
 </div>
-<span id="sol-trk-overlay-codigo" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 text-indigo-700">—</span>
+<span id="emp-trk-overlay-codigo" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-50 text-indigo-700">—</span>
 </div>
 <div class="grid grid-cols-2 gap-2 mt-2.5 text-slate-600 text-[11px]">
-<div>Unidad: <span id="sol-trk-overlay-unidad" class="font-mono font-semibold text-slate-800">—</span></div>
-<div>Estado: <span id="sol-trk-overlay-estado" class="font-semibold text-slate-800">—</span></div>
-<div>Precisión GPS: <span id="sol-trk-overlay-prec" class="font-semibold text-slate-800">—</span></div>
-<div>Última ubicación: <span id="sol-trk-overlay-edad" class="font-semibold text-indigo-600">sin datos</span></div>
+<div>Unidad: <span id="emp-trk-overlay-unidad" class="font-mono font-semibold text-slate-800">—</span></div>
+<div>Estado: <span id="emp-trk-overlay-estado" class="font-semibold text-slate-800">—</span></div>
+<div>Precisión GPS: <span id="emp-trk-overlay-prec" class="font-semibold text-slate-800">—</span></div>
+<div>Última ubicación: <span id="emp-trk-overlay-edad" class="font-semibold text-indigo-600">sin datos</span></div>
 <div class="col-span-2">Fuente: <span class="font-semibold text-slate-800">navegador del chofer</span></div>
 </div>
 <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-<span id="sol-trk-overlay-ruta" class="text-[11px] text-slate-500">Elegí un viaje de la torre</span>
+<span id="emp-trk-overlay-ruta" class="text-[11px] text-slate-500">Elegí un viaje de la torre</span>
 <button class="px-2.5 py-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 rounded transition-colors shrink-0" data-tracking-center type="button">Centrar vehículo</button>
 </div>
-<p id="sol-trk-overlay-nota" class="hidden mt-2 text-[11px] font-medium text-amber-700">Todavía no hay GPS: el chofer no inició el seguimiento.</p>
+<p id="emp-trk-overlay-nota" class="hidden mt-2 text-[11px] font-medium text-amber-700">Todavía no hay GPS: el chofer no inició el seguimiento.</p>
 </div>
 <!-- Map Zoom & Layer controls -->
 <div class="absolute bottom-4 right-4 flex flex-col gap-1.5 shadow-sm z-10">
@@ -322,15 +322,15 @@
 <div class="mt-4 space-y-3">
 <div>
 <label class="block text-xs font-semibold text-slate-700 mb-1">Seleccionar Viaje Asignado</label>
-<select id="sol-trk-viaje" class="w-full text-xs py-2 pl-3 pr-8 rounded-lg border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+<select id="emp-trk-viaje" class="w-full text-xs py-2 pl-3 pr-8 rounded-lg border border-slate-200 bg-white font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500">
 <option value="">Cargando viajes…</option>
 </select>
 </div>
 <div>
 <label class="block text-xs font-semibold text-slate-700 mb-1">Teléfono Chofer (WhatsApp)</label>
-<input id="sol-trk-tel" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-800 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Del viaje seleccionado" type="text" value=""/>
+<input id="emp-trk-tel" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-800 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Del viaje seleccionado" type="text" value=""/>
 </div>
-<button id="sol-trk-generar" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors">
+<button id="emp-trk-generar" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-xs transition-colors">
 <svg class="w-4 h-4" fill="currentColor" viewbox="0 0 24 24">
 <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.941-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.007c.106.005.249-.04.39.299.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.42-.099.825zm-3.4-12.416C5.666 2 2 5.666 2 12.029c0 1.802.43 3.559 1.25 5.132L2 22l4.981-1.209a10.024 10.024 0 005.044 1.238h.005C18.39 22 22 18.334 22 12.029 22 5.666 18.39 2 12.023 2z"></path>
 </svg>
@@ -342,12 +342,12 @@
 <div class="mt-4 p-3 bg-slate-50 rounded-lg border border-slate-200">
 <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1">
 <span>Enlace PWA generado (activo por 24h):</span>
-<button id="sol-trk-copiar" type="button" class="text-indigo-600 font-semibold hover:underline flex items-center gap-1">Copiar enlace</button>
+<button id="emp-trk-copiar" type="button" class="text-indigo-600 font-semibold hover:underline flex items-center gap-1">Copiar enlace</button>
 </div>
-<div id="sol-trk-url" class="p-2 bg-white rounded border border-slate-200 text-xs font-mono text-slate-700 truncate select-all">
+<div id="emp-trk-url" class="p-2 bg-white rounded border border-slate-200 text-xs font-mono text-slate-700 truncate select-all">
         Todavía no hay enlace. Elegí un viaje asignado, confirmado o en curso.
       </div>
-<p id="sol-trk-link-msg" class="text-[10px] text-slate-400 mt-1.5">Al abrirlo, el chofer autoriza GPS en su navegador y reporta cada 12s automáticamente.</p>
+<p id="emp-trk-link-msg" class="text-[10px] text-slate-400 mt-1.5">Al abrirlo, el chofer autoriza GPS en su navegador y reporta cada 12s automáticamente.</p>
 </div>
 </div>
 <!-- Right Column: Viajes con Tracking Activo (7 cols) -->
@@ -355,37 +355,37 @@
 <div class="flex items-center justify-between mb-3">
 <div class="flex items-center gap-2">
 <h3 class="font-display font-bold text-base text-slate-900">Viajes con Tracking Activo</h3>
-<span id="sol-trk-transmitiendo" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Cargando…</span>
+<span id="emp-trk-transmitiendo" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Cargando…</span>
 </div>
 <span class="text-xs text-slate-400">Frecuencia: 12 seg</span>
 </div>
-<div id="sol-trk-lista" class="space-y-2.5">
+<div id="emp-trk-lista" class="space-y-2.5">
 <p class="text-xs text-slate-400">Cargando viajes de la torre…</p>
 </div>
 </div>
 </section>
 <!-- END: Generar Enlace & Viajes Activos Strip -->
 <!-- BEGIN: TrackingDetail -->
-<section id="sol-trk-detalle" class="hidden bg-white rounded-xl border border-slate-200/90 shadow-xs p-5" data-purpose="tracking-detail">
+<section id="emp-trk-detalle" class="hidden bg-white rounded-xl border border-slate-200/90 shadow-xs p-5" data-purpose="tracking-detail">
 <div class="flex items-center justify-between gap-3 mb-3">
-<h3 id="sol-trk-detalle-titulo" class="font-display font-bold text-base text-slate-900">Detalle</h3>
-<p id="sol-trk-detalle-alerta" class="text-xs text-amber-700"></p>
+<h3 id="emp-trk-detalle-titulo" class="font-display font-bold text-base text-slate-900">Detalle</h3>
+<p id="emp-trk-detalle-alerta" class="text-xs text-amber-700"></p>
 </div>
 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-<div><p class="text-[11px] uppercase text-slate-400">Estado tracking</p><p id="sol-trk-detalle-estado" class="font-semibold text-slate-900">—</p></div>
-<div><p class="text-[11px] uppercase text-slate-400">Última ubicación</p><p id="sol-trk-detalle-edad" class="font-semibold text-slate-900">—</p></div>
-<div><p class="text-[11px] uppercase text-slate-400">Precisión</p><p id="sol-trk-detalle-prec" class="font-semibold text-slate-900">—</p></div>
+<div><p class="text-[11px] uppercase text-slate-400">Estado tracking</p><p id="emp-trk-detalle-estado" class="font-semibold text-slate-900">—</p></div>
+<div><p class="text-[11px] uppercase text-slate-400">Última ubicación</p><p id="emp-trk-detalle-edad" class="font-semibold text-slate-900">—</p></div>
+<div><p class="text-[11px] uppercase text-slate-400">Precisión</p><p id="emp-trk-detalle-prec" class="font-semibold text-slate-900">—</p></div>
 <div><p class="text-[11px] uppercase text-slate-400">Fuente</p><p class="font-semibold text-slate-900">navegador del chofer</p></div>
 </div>
-<p id="sol-trk-detalle-nota" class="hidden mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600"></p>
+<p id="emp-trk-detalle-nota" class="hidden mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600"></p>
 <div class="mt-4 grid gap-4 lg:grid-cols-2">
 <div>
 <p class="mb-2 text-sm font-semibold text-slate-900">Historial de recorrido</p>
-<ul id="sol-trk-detalle-pos" class="max-h-48 space-y-1 overflow-y-auto text-xs text-slate-500"></ul>
+<ul id="emp-trk-detalle-pos" class="max-h-48 space-y-1 overflow-y-auto text-xs text-slate-500"></ul>
 </div>
 <div>
 <p class="mb-2 text-sm font-semibold text-slate-900">Eventos</p>
-<ul id="sol-trk-detalle-ev" class="max-h-48 space-y-1 overflow-y-auto text-xs text-slate-500"></ul>
+<ul id="emp-trk-detalle-ev" class="max-h-48 space-y-1 overflow-y-auto text-xs text-slate-500"></ul>
 </div>
 </div>
 </section>
@@ -399,23 +399,23 @@
 </div>
 <div class="flex items-center gap-2.5 flex-wrap">
 <div class="relative min-w-[220px]">
-<input id="sol-trk-buscar" class="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Buscar por viaje, chofer o patente..." type="text"/>
+<input id="emp-trk-buscar" class="w-full text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Buscar por viaje, chofer o patente..." type="text"/>
 <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 </svg>
 </div>
-<select id="sol-trk-estado" class="text-xs py-1.5 pl-2.5 pr-8 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+<select id="emp-trk-estado" class="text-xs py-1.5 pl-2.5 pr-8 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none focus:ring-1 focus:ring-indigo-500">
 <option value="todos">Estado: Todos</option>
 <option value="green">En ruta</option>
 <option value="amber">Parada técnica</option>
 <option value="red">Alerta GPS</option>
 <option value="blue">Finalizado</option>
 </select>
-<button type="button" data-sol-trk-refresh class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 disabled:cursor-wait">
-<svg data-sol-trk-refresh-icon class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+<button type="button" data-emp-trk-refresh class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors disabled:opacity-60 disabled:cursor-wait">
+<svg data-emp-trk-refresh-icon class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewbox="0 0 24 24">
 <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
 </svg>
-<span data-sol-trk-refresh-label>Actualizar</span>
+<span data-emp-trk-refresh-label>Actualizar</span>
 </button>
 </div>
 </div>
@@ -435,19 +435,19 @@
 <th class="py-3 px-4 text-center" scope="col">Acciones</th>
 </tr>
 </thead>
-<tbody id="sol-trk-body" class="divide-y divide-slate-100 font-medium text-slate-700">
+<tbody id="emp-trk-body" class="divide-y divide-slate-100 font-medium text-slate-700">
 <tr><td colspan="9" class="py-8 text-center text-slate-400">Cargando viajes…</td></tr>
 </tbody>
 </table>
 </div>
 </section>
 <!-- END: MainTableAndFilterSection -->
-<div data-sol-desk-chat data-agent-id="tracking" data-label="Tracking" data-subtitle="Te ayudo con la torre: quién transmite GPS, quién no arrancó y cómo mandar el enlace al chofer." data-suggestions="¿En qué me podés ayudar?|¿Quiénes no tienen GPS?|¿Dónde está Gómez?|Resumen de la torre" data-icon="share_location"></div>
+<div data-emp-desk-chat data-agent-id="tracking" data-label="Tracking" data-subtitle="Te ayudo con la torre: quién transmite GPS, quién no arrancó y cómo mandar el enlace al chofer." data-suggestions="¿En qué me podés ayudar?|¿Quiénes no tienen GPS?|¿Dónde está Gómez?|Resumen de la torre" data-icon="share_location"></div>
 <!-- BEGIN: AgentArchitectureSection -->
 <section class="bg-white rounded-xl border border-slate-200/90 shadow-xs p-6" data-purpose="agent-architecture">
 <div class="border-b border-slate-100 pb-4 mb-6">
 <h3 class="font-display font-bold text-lg text-slate-900">Arquitectura y Funcionamiento del Agente</h3>
-<p class="text-xs text-slate-500 mt-0.5">Operativa automática de seguimiento temporal sin instalación nativa y enganche directo a Torre SOL</p>
+<p class="text-xs text-slate-500 mt-0.5">Operativa automática de seguimiento temporal sin instalación nativa y enganche directo a Torre Empliados</p>
 </div>
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 <!-- Column 1: Qué hace -->
@@ -533,7 +533,7 @@
 </div>
 <div class="flex items-center gap-2.5 text-xs">
 <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">5</span>
-<span class="text-slate-700">SOL recibe posiciones (y cola offline)</span>
+<span class="text-slate-700">Empliados recibe posiciones (y cola offline)</span>
 </div>
 <div class="flex items-center gap-2.5 text-xs">
 <span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">6</span>
@@ -575,7 +575,7 @@
 <div class="flex items-center gap-4">
 <span class="inline-flex items-center gap-1.5 text-slate-600">
 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          Monitor SOL Activo
+          Monitor Empliados Activo
         </span>
 <span class="text-slate-300">|</span>
 <a class="hover:text-slate-800 transition-colors" href="#">Soporte Técnico</a>

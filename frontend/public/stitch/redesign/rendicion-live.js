@@ -101,26 +101,26 @@
     if (m) return "/backend/api/media/bot/" + m[1];
     return u;
   }
-  function nota(texto) { setText("sol-ren-estado", texto); }
-  function cola(texto) { setText("sol-ren-cola", texto); }
+  function nota(texto) { setText("emp-ren-estado", texto); }
+  function cola(texto) { setText("emp-ren-cola", texto); }
 
   function dash() {
-    ["sol-ren-kpi-mes", "sol-ren-kpi-leidos", "sol-ren-kpi-tiempo", "sol-ren-kpi-monto", "sol-ren-pill-ok", "sol-ren-pill-no", "sol-ren-pill-erp", "sol-ren-pill-total", "sol-ren-pie-monto", "sol-ren-bar-total"].forEach(function (id) { setText(id, "—"); });
-    setText("sol-ren-kpi-mes-hint", "sin dato");
-    setText("sol-ren-kpi-mes-sub", "—");
-    setText("sol-ren-kpi-leidos-hint", "sin dato");
-    setText("sol-ren-kpi-leidos-sub", "sin % de OCR");
-    setText("sol-ren-kpi-tiempo-hint", "sin medición");
-    setText("sol-ren-kpi-tiempo-sub", "no está medido");
-    setText("sol-ren-kpi-monto-hint", "—");
-    setText("sol-ren-kpi-monto-sub", "sin dato");
-    setText("sol-ren-pill-pend", "Pendientes (—)");
-    setText("sol-ren-pill-monto", "—");
-    setText("sol-ren-erp-estado", "Simulado");
+    ["emp-ren-kpi-mes", "emp-ren-kpi-leidos", "emp-ren-kpi-tiempo", "emp-ren-kpi-monto", "emp-ren-pill-ok", "emp-ren-pill-no", "emp-ren-pill-erp", "emp-ren-pill-total", "emp-ren-pie-monto", "emp-ren-bar-total"].forEach(function (id) { setText(id, "—"); });
+    setText("emp-ren-kpi-mes-hint", "sin dato");
+    setText("emp-ren-kpi-mes-sub", "—");
+    setText("emp-ren-kpi-leidos-hint", "sin dato");
+    setText("emp-ren-kpi-leidos-sub", "sin % de OCR");
+    setText("emp-ren-kpi-tiempo-hint", "sin medición");
+    setText("emp-ren-kpi-tiempo-sub", "no está medido");
+    setText("emp-ren-kpi-monto-hint", "—");
+    setText("emp-ren-kpi-monto-sub", "sin dato");
+    setText("emp-ren-pill-pend", "Pendientes (—)");
+    setText("emp-ren-pill-monto", "—");
+    setText("emp-ren-erp-estado", "Simulado");
     for (var i = 1; i <= 5; i++) {
-      setText("sol-ren-bar-" + i + "-monto", "—");
-      setText("sol-ren-bar-" + i + "-pct", "—");
-      var w = $("sol-ren-bar-" + i + "-w");
+      setText("emp-ren-bar-" + i + "-monto", "—");
+      setText("emp-ren-bar-" + i + "-pct", "—");
+      var w = $("emp-ren-bar-" + i + "-w");
       if (w) w.style.width = "0%";
     }
   }
@@ -173,7 +173,7 @@
     var iso = g.fechaComprobante || g.createdAt;
     if (modo === "hoy" && !mismoDia(iso)) return false;
     if (modo === "mes" && !mismoMes(iso)) return false;
-    var q = fold(($("sol-ren-buscar") || {}).value);
+    var q = fold(($("emp-ren-buscar") || {}).value);
     if (!q) return true;
     return fold([g.codigo, g.choferNombre, g.telefono, g.viajeRef, g.nroViajeDelfos, g.cuitProveedor, g.proveedor, g.patente, g.descripcion, g.remitoRef].join(" ")).indexOf(q) >= 0;
   }
@@ -194,31 +194,31 @@
       buttons[i].className = kind === filtro ? TAB_ON : TAB_OFF;
       if (names[kind]) buttons[i].textContent = names[kind] + " (" + (counts[kind] == null ? "—" : counts[kind]) + ")";
     }
-    setText("sol-ren-pill-pend", "Pendientes (" + counts.pendiente_aprobacion + ")");
-    setText("sol-ren-pill-ok", String(counts.aprobado));
-    setText("sol-ren-pill-no", String(counts.rechazado));
-    setText("sol-ren-pill-total", String(counts.todos));
-    setText("sol-ren-pill-erp", "—");
-    setText("sol-ren-pill-monto", resumen ? money(resumen.monto_pendiente) : "—");
+    setText("emp-ren-pill-pend", "Pendientes (" + counts.pendiente_aprobacion + ")");
+    setText("emp-ren-pill-ok", String(counts.aprobado));
+    setText("emp-ren-pill-no", String(counts.rechazado));
+    setText("emp-ren-pill-total", String(counts.todos));
+    setText("emp-ren-pill-erp", "—");
+    setText("emp-ren-pill-monto", resumen ? money(resumen.monto_pendiente) : "—");
   }
 
   function pintarKpis() {
     var delMes = rows.filter(function (g) { return mismoMes(g.createdAt); }).length;
     var leidos = rows.filter(function (g) { return g.imagenUrl || (g.textoOcr && String(g.textoOcr).trim()); }).length;
     var pend = resumen ? resumen.pendientes : rows.filter(function (g) { return g.estado === "pendiente_aprobacion"; }).length;
-    setText("sol-ren-kpi-mes", String(delMes));
-    setText("sol-ren-kpi-mes-hint", "sin comparación");
-    setText("sol-ren-kpi-mes-sub", (resumen ? resumen.total : rows.length) + " en total");
-    setText("sol-ren-kpi-leidos", String(leidos));
-    setText("sol-ren-kpi-leidos-hint", "con foto o lectura");
-    setText("sol-ren-kpi-leidos-sub", "sin % de OCR");
-    setText("sol-ren-kpi-tiempo", "—");
-    setText("sol-ren-kpi-tiempo-hint", "sin medición");
-    setText("sol-ren-kpi-tiempo-sub", "no está medido");
-    setText("sol-ren-kpi-monto", resumen ? money(resumen.monto_pendiente) : "—");
-    setText("sol-ren-kpi-monto-hint", pend + " tickets");
-    setText("sol-ren-kpi-monto-sub", pend ? "Acción requerida" : "Sin pendientes");
-    setText("sol-ren-erp-estado", "Simulado");
+    setText("emp-ren-kpi-mes", String(delMes));
+    setText("emp-ren-kpi-mes-hint", "sin comparación");
+    setText("emp-ren-kpi-mes-sub", (resumen ? resumen.total : rows.length) + " en total");
+    setText("emp-ren-kpi-leidos", String(leidos));
+    setText("emp-ren-kpi-leidos-hint", "con foto o lectura");
+    setText("emp-ren-kpi-leidos-sub", "sin % de OCR");
+    setText("emp-ren-kpi-tiempo", "—");
+    setText("emp-ren-kpi-tiempo-hint", "sin medición");
+    setText("emp-ren-kpi-tiempo-sub", "no está medido");
+    setText("emp-ren-kpi-monto", resumen ? money(resumen.monto_pendiente) : "—");
+    setText("emp-ren-kpi-monto-hint", pend + " tickets");
+    setText("emp-ren-kpi-monto-sub", pend ? "Acción requerida" : "Sin pendientes");
+    setText("emp-ren-erp-estado", "Simulado");
   }
 
   function pintarBarras() {
@@ -230,12 +230,12 @@
       sums[b] += n;
       sums[0] += n;
     });
-    setText("sol-ren-bar-total", sums[0] ? money(sums[0]) : "—");
+    setText("emp-ren-bar-total", sums[0] ? money(sums[0]) : "—");
     for (var i = 1; i <= 5; i++) {
       var pct = sums[0] ? Math.round((sums[i] / sums[0]) * 100) : 0;
-      setText("sol-ren-bar-" + i + "-monto", money(sums[i]));
-      setText("sol-ren-bar-" + i + "-pct", pct + "%");
-      var w = $("sol-ren-bar-" + i + "-w");
+      setText("emp-ren-bar-" + i + "-monto", money(sums[i]));
+      setText("emp-ren-bar-" + i + "-pct", pct + "%");
+      var w = $("emp-ren-bar-" + i + "-w");
       if (w) w.style.width = pct + "%";
     }
   }
@@ -243,27 +243,27 @@
   function ver(g) {
     if (!g) return;
     selectedId = g.id;
-    setText("sol-ren-ticket", "Inspección de Ticket Activo " + (g.codigo || g.id));
-    setText("sol-ren-ticket-sub", g.estadoLabel || "Gasto");
-    setText("sol-ren-confianza", "sin score");
-    setText("sol-ren-ocr-prov", g.proveedor || "Sin proveedor");
-    setText("sol-ren-ocr-dir", g.descripcion || "Sin domicilio en el comprobante");
-    setText("sol-ren-ocr-cuit", g.cuitProveedor ? "CUIT: " + g.cuitProveedor : "Sin CUIT");
-    setText("sol-ren-ocr-fecha", g.fechaComprobante || fechaCorta(g));
-    setText("sol-ren-ocr-concepto", g.categoriaLabel || "—");
-    setText("sol-ren-ocr-vol", "—");
-    setText("sol-ren-ocr-pago", "—");
-    setText("sol-ren-ocr-total", g.montoLabel || money(g.monto));
-    setText("sol-ren-escaneo", g.imagenUrl ? "Hay foto" : "Sin foto");
-    setText("sol-ren-det-chofer", g.choferNombre || g.telefono || "—");
+    setText("emp-ren-ticket", "Inspección de Ticket Activo " + (g.codigo || g.id));
+    setText("emp-ren-ticket-sub", g.estadoLabel || "Gasto");
+    setText("emp-ren-confianza", "sin score");
+    setText("emp-ren-ocr-prov", g.proveedor || "Sin proveedor");
+    setText("emp-ren-ocr-dir", g.descripcion || "Sin domicilio en el comprobante");
+    setText("emp-ren-ocr-cuit", g.cuitProveedor ? "CUIT: " + g.cuitProveedor : "Sin CUIT");
+    setText("emp-ren-ocr-fecha", g.fechaComprobante || fechaCorta(g));
+    setText("emp-ren-ocr-concepto", g.categoriaLabel || "—");
+    setText("emp-ren-ocr-vol", "—");
+    setText("emp-ren-ocr-pago", "—");
+    setText("emp-ren-ocr-total", g.montoLabel || money(g.monto));
+    setText("emp-ren-escaneo", g.imagenUrl ? "Hay foto" : "Sin foto");
+    setText("emp-ren-det-chofer", g.choferNombre || g.telefono || "—");
     var viaje = g.viajeRef && g.viajeRef !== "—" ? g.viajeRef : (g.nroViajeDelfos || g.remitoRef || "Sin viaje vinculado");
-    setText("sol-ren-det-viaje", viaje);
-    setText("sol-ren-det-cat", g.categoriaLabel || "—");
-    setText("sol-ren-det-canal", g.origenCarga === "administracion" ? "Cargado por administración" : "Chofer");
-    chk("sol-ren-chk-1", g.cuitProveedor ? "CUIT en el comprobante: " + g.cuitProveedor : "Sin CUIT en el comprobante");
-    chk("sol-ren-chk-2", g.fechaComprobante ? "Fecha del comprobante: " + g.fechaComprobante : "Sin fecha de comprobante");
-    chk("sol-ren-chk-3", "Sin validación de geocerca");
-    chk("sol-ren-chk-4", g.monto != null ? "Importe " + (g.montoLabel || money(g.monto)) + ". Sin tope de tramo cargado." : "Sin importe");
+    setText("emp-ren-det-viaje", viaje);
+    setText("emp-ren-det-cat", g.categoriaLabel || "—");
+    setText("emp-ren-det-canal", g.origenCarga === "administracion" ? "Cargado por administración" : "Chofer");
+    chk("emp-ren-chk-1", g.cuitProveedor ? "CUIT en el comprobante: " + g.cuitProveedor : "Sin CUIT en el comprobante");
+    chk("emp-ren-chk-2", g.fechaComprobante ? "Fecha del comprobante: " + g.fechaComprobante : "Sin fecha de comprobante");
+    chk("emp-ren-chk-3", "Sin validación de geocerca");
+    chk("emp-ren-chk-4", g.monto != null ? "Importe " + (g.montoLabel || money(g.monto)) + ". Sin tope de tramo cargado." : "Sin importe");
     nota(g.estado === "pendiente_aprobacion" ? "Pendiente de aprobación humana." : (g.estadoLabel || "Gasto"));
   }
 
@@ -298,10 +298,10 @@
   }
 
   function vacio(texto) {
-    var body = $("sol-ren-body");
+    var body = $("emp-ren-body");
     if (body) body.innerHTML = '<tr><td colspan="10" class="py-8 px-4 text-center text-sm text-slate-500">' + esc(texto) + "</td></tr>";
-    setText("sol-ren-pie", texto);
-    setText("sol-ren-pie-monto", "—");
+    setText("emp-ren-pie", texto);
+    setText("emp-ren-pie-monto", "—");
   }
 
   function pintarTabla() {
@@ -310,17 +310,17 @@
     if (page >= pages) page = pages - 1;
     if (page < 0) page = 0;
     var slice = list.slice(page * PAGE, page * PAGE + PAGE);
-    var body = $("sol-ren-body");
+    var body = $("emp-ren-body");
     if (!body) return;
     if (!slice.length) {
       vacio(rows.length ? "No hay gastos con este filtro." : "No hay gastos.");
     } else {
       body.innerHTML = slice.map(fila).join("");
       var suma = list.reduce(function (a, g) { return a + (Number(g.monto) || 0); }, 0);
-      setText("sol-ren-pie", "Mostrando " + (page * PAGE + 1) + "–" + (page * PAGE + slice.length) + " de " + list.length);
-      setText("sol-ren-pie-monto", money(suma));
+      setText("emp-ren-pie", "Mostrando " + (page * PAGE + 1) + "–" + (page * PAGE + slice.length) + " de " + list.length);
+      setText("emp-ren-pie-monto", money(suma));
     }
-    var footer = $("sol-ren-pie") && $("sol-ren-pie").closest(".p-4");
+    var footer = $("emp-ren-pie") && $("emp-ren-pie").closest(".p-4");
     var grupos = footer ? footer.querySelectorAll(".flex.items-center.gap-1") : [];
     var box = grupos.length ? grupos[grupos.length - 1] : null;
     if (!box) return;
@@ -349,7 +349,7 @@
     rows = [];
     dash();
     vacio(SESION);
-    if (!conv) setText("sol-ren-chat", SESION);
+    if (!conv) setText("emp-ren-chat", SESION);
     nota(SESION);
     cola(SESION);
   }
@@ -441,7 +441,7 @@
     q.set("formato", formato);
     q.set("limit", "500");
     if (estado) q.set("estado", estado);
-    var buscar = ($("sol-ren-buscar") || {}).value || "";
+    var buscar = ($("emp-ren-buscar") || {}).value || "";
     if (buscar.trim()) q.set("q", buscar.trim());
     cola(formato === "erp" ? "Descargando Excel ERP…" : "Descargando Excel…");
     fetch("/backend/api/rendicion/export?" + q.toString(), { credentials: "include" }).then(function (r) {
@@ -475,7 +475,7 @@
     busy = true;
     cola("Simulando envío…");
     var body = { estado: estado, limit: 500 };
-    var buscar = ($("sol-ren-buscar") || {}).value || "";
+    var buscar = ($("emp-ren-buscar") || {}).value || "";
     if (buscar.trim()) body.q = buscar.trim();
     api("/api/rendicion/enviar-erp", { method: "POST", body: JSON.stringify(body) }).then(function (res) {
       cola((res.mensaje || "Simulación lista.") + (res.enviados != null ? " Enviados: " + res.enviados + "." : ""));
@@ -487,7 +487,7 @@
   function preguntar(q) {
     q = String(q || "").trim();
     if (!q) return;
-    setText("sol-ren-chat", "Consultando…");
+    setText("emp-ren-chat", "Consultando…");
     api("/api/agents/chat", {
       method: "POST",
       body: JSON.stringify({ agentId: "rendicion", message: q, conversationId: conv || undefined }),
@@ -495,23 +495,23 @@
       conv = res.conversationId || conv;
       var text = (res.message && res.message.text) || "Sin respuesta.";
       chatLog.push(q + " — " + text);
-      setText("sol-ren-chat", text);
+      setText("emp-ren-chat", text);
     }).catch(function (err) {
-      setText("sol-ren-chat", err.status === 401 ? SESION : (err.message || "No pude consultar."));
+      setText("emp-ren-chat", err.status === 401 ? SESION : (err.message || "No pude consultar."));
     });
   }
 
   dash();
-  setText("sol-ren-fecha", FECHAS[0].label);
-  setText("sol-ren-cat", CATS[0].label);
-  setText("sol-ren-regla", "La aprobación humana es siempre requerida. El envío al ERP desde esta pantalla es una simulación: no liquida en Tango ni SAP.");
-  setText("sol-ren-confianza", "sin score");
-  setText("sol-ren-ocr-vol", "—");
-  setText("sol-ren-ocr-pago", "—");
-  chk("sol-ren-chk-1", "Sin validación de CUIT en AFIP");
-  chk("sol-ren-chk-2", "Sin ventana de viaje medida");
-  chk("sol-ren-chk-3", "Sin validación de geocerca");
-  chk("sol-ren-chk-4", "Sin tope de tramo cargado");
+  setText("emp-ren-fecha", FECHAS[0].label);
+  setText("emp-ren-cat", CATS[0].label);
+  setText("emp-ren-regla", "La aprobación humana es siempre requerida. El envío al ERP desde esta pantalla es una simulación: no liquida en Tango ni SAP.");
+  setText("emp-ren-confianza", "sin score");
+  setText("emp-ren-ocr-vol", "—");
+  setText("emp-ren-ocr-pago", "—");
+  chk("emp-ren-chk-1", "Sin validación de CUIT en AFIP");
+  chk("emp-ren-chk-2", "Sin ventana de viaje medida");
+  chk("emp-ren-chk-3", "Sin validación de geocerca");
+  chk("emp-ren-chk-4", "Sin tope de tramo cargado");
   nota("Elegí un gasto. Todavía no se aprobó ni se rechazó nada.");
   vacio("Cargando rendiciones…");
   load();
@@ -522,32 +522,32 @@
     if (!t || !t.closest) return;
     var pill = t.closest("[data-filtro]");
     var act = t.closest("[data-act]");
-    var row = t.closest("#sol-ren-body tr[data-id]");
+    var row = t.closest("#emp-ren-body tr[data-id]");
     var pageBtn = t.closest("[data-page]");
     var textoBtn = t.closest("button");
     var texto = textoBtn ? labelOf(textoBtn) : "";
     var chipBtn = t.closest("button");
-    var chatChip = chipBtn && $("sol-ren-chat") && chipBtn.closest(".bg-white") === $("sol-ren-chat").closest(".bg-white") && (String(chipBtn.className).indexOf("sol-chat-chip") >= 0 || String(chipBtn.className).indexOf("rounded-full") >= 0);
-    var consultar = $("sol-ren-pregunta") && textoBtn && textoBtn.parentElement === $("sol-ren-pregunta").parentElement && textoBtn !== $("sol-ren-pregunta");
+    var chatChip = chipBtn && $("emp-ren-chat") && chipBtn.closest(".bg-white") === $("emp-ren-chat").closest(".bg-white") && (String(chipBtn.className).indexOf("emp-chat-chip") >= 0 || String(chipBtn.className).indexOf("rounded-full") >= 0);
+    var consultar = $("emp-ren-pregunta") && textoBtn && textoBtn.parentElement === $("emp-ren-pregunta").parentElement && textoBtn !== $("emp-ren-pregunta");
     var chipBox = t.closest(".inline-flex");
-    var fecha = chipBox && chipBox.querySelector("#sol-ren-fecha");
-    var cat = chipBox && chipBox.querySelector("#sol-ren-cat");
-    var preview = t.closest("#sol-ren-preview");
-    var handled = pill || act || row || pageBtn || chatChip || consultar || fecha || cat || preview || t.closest("#sol-ren-aprobar") || t.closest("#sol-ren-rechazar") || t.closest("#sol-ren-observar");
+    var fecha = chipBox && chipBox.querySelector("#emp-ren-fecha");
+    var cat = chipBox && chipBox.querySelector("#emp-ren-cat");
+    var preview = t.closest("#emp-ren-preview");
+    var handled = pill || act || row || pageBtn || chatChip || consultar || fecha || cat || preview || t.closest("#emp-ren-aprobar") || t.closest("#emp-ren-rechazar") || t.closest("#emp-ren-observar");
     if (texto.indexOf("sincronizar") >= 0 || texto.indexOf("cargar comprobante") >= 0 || texto.indexOf("actualizar") >= 0 || texto.indexOf("enviar al erp") >= 0 || texto.indexOf("excel") >= 0 || texto === "anterior" || texto.indexOf("siguiente") >= 0 || texto === "historial" || texto.indexOf("nueva conversacion") >= 0) handled = textoBtn;
     if (!handled) return;
     ev.preventDefault();
     ev.stopPropagation();
 
-    if (t.closest("#sol-ren-aprobar") || (act && act.getAttribute("data-act") === "aprobar")) {
+    if (t.closest("#emp-ren-aprobar") || (act && act.getAttribute("data-act") === "aprobar")) {
       aprobar(act ? byId[row && row.getAttribute("data-id")] : byId[selectedId]);
       return;
     }
-    if (t.closest("#sol-ren-rechazar") || (act && act.getAttribute("data-act") === "rechazar")) {
+    if (t.closest("#emp-ren-rechazar") || (act && act.getAttribute("data-act") === "rechazar")) {
       rechazar(act ? byId[row && row.getAttribute("data-id")] : byId[selectedId]);
       return;
     }
-    if (t.closest("#sol-ren-observar")) {
+    if (t.closest("#emp-ren-observar")) {
       nota("Pedir más info no sale de esta pantalla. El chofer carga el comprobante por WhatsApp.");
       return;
     }
@@ -579,14 +579,14 @@
     }
     if (fecha) {
       fechaIdx = (fechaIdx + 1) % FECHAS.length;
-      setText("sol-ren-fecha", FECHAS[fechaIdx].label);
+      setText("emp-ren-fecha", FECHAS[fechaIdx].label);
       page = 0;
       pintarTabla();
       return;
     }
     if (cat) {
       catIdx = (catIdx + 1) % CATS.length;
-      setText("sol-ren-cat", CATS[catIdx].label);
+      setText("emp-ren-cat", CATS[catIdx].label);
       page = 0;
       pintarTabla();
       return;
@@ -609,25 +609,25 @@
     if (texto === "anterior") { page = Math.max(0, page - 1); pintarTabla(); return; }
     if (texto.indexOf("siguiente") >= 0) { page += 1; pintarTabla(); return; }
     if (texto === "historial") {
-      setText("sol-ren-chat", chatLog.length ? chatLog.slice(-3).join(" · ") : "Todavía no hay preguntas en esta charla.");
+      setText("emp-ren-chat", chatLog.length ? chatLog.slice(-3).join(" · ") : "Todavía no hay preguntas en esta charla.");
       return;
     }
     if (texto.indexOf("nueva conversacion") >= 0) {
       conv = null;
       chatLog = [];
-      setText("sol-ren-chat", "Charla nueva. Preguntá sobre los gastos cargados.");
+      setText("emp-ren-chat", "Charla nueva. Preguntá sobre los gastos cargados.");
       return;
     }
     if (chatChip || consultar) {
-      var q = consultar ? ($("sol-ren-pregunta").value || "") : labelOf(chipBtn);
-      if (consultar) $("sol-ren-pregunta").value = "";
+      var q = consultar ? ($("emp-ren-pregunta").value || "") : labelOf(chipBtn);
+      if (consultar) $("emp-ren-pregunta").value = "";
       preguntar(q);
     }
   }, true);
 
-  var buscar = $("sol-ren-buscar");
+  var buscar = $("emp-ren-buscar");
   if (buscar) buscar.addEventListener("input", function () { page = 0; pintarTabla(); });
-  var pregunta = $("sol-ren-pregunta");
+  var pregunta = $("emp-ren-pregunta");
   if (pregunta) pregunta.addEventListener("keydown", function (ev) {
     if (ev.key !== "Enter") return;
     ev.preventDefault();

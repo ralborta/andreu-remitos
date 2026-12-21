@@ -75,7 +75,7 @@ export async function ensureSeedCobrosDemo() {
       factura_id: null,
       factura_numero: "B-0008-00004410",
       settled_at: settled,
-      metadata: { cliente: "MYE Cargas", nota: "Transferencia Cucuru / demo SOL" },
+      metadata: { cliente: "MYE Cargas", nota: "Transferencia Cucuru / demo Empliados" },
       created_at: settled,
       updated_at: now,
     },

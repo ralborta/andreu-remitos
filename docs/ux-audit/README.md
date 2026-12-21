@@ -15,7 +15,7 @@ _Relevado el 3 de noviembre de 2026 con el usuario demo._
   - [Tres dialectos de diseño](#tres-dialectos-de-diseño)
   - [Confianza en los datos](#confianza-en-los-datos)
   - [Microcopy, idioma y formatos](#microcopy-idioma-y-formatos)
-  - [SOL embebido, accesibilidad y responsive](#sol-embebido-accesibilidad-y-responsive)
+  - [Empliados embebido, accesibilidad y responsive](#emp-embebido-accesibilidad-y-responsive)
 - [Análisis por módulo](#análisis-por-módulo)
   - [Operación](#operación)
   - [Agentes](#agentes)
@@ -53,7 +53,7 @@ _Captura: Torre de Control principal_
 
 ### Los 3 grandes aciertos
 
-✅ **Torre de Control con SOL embebido** y preguntas sugeridas ("¿Cuántos camiones están por salir?") es una gran idea de producto.
+✅ **Torre de Control con Empliados embebido** y preguntas sugeridas ("¿Cuántos camiones están por salir?") es una gran idea de producto.
 
 ✅ **Monitor de Servicios** tiene un glosario de estados y alertas claras de servicio caído.
 
@@ -155,11 +155,11 @@ _Captura: Contadores inconsistentes en Conciliación_
 
 - **Badges "Nuevo" permanentes** en WhatsApp, Finanzas y Marketing pierden sentido.
 
-### SOL embebido, accesibilidad y responsive
+### Empliados embebido, accesibilidad y responsive
 
-- **SOL Agent ocupa el centro** de Torre de Control y también aparece al pie de Conciliación: está en la mejor posición de la pantalla más importante, desplazando excepciones operativas.
+- **Empliados Agent ocupa el centro** de Torre de Control y también aparece al pie de Conciliación: está en la mejor posición de la pantalla más importante, desplazando excepciones operativas.
 
-- **Historial de SOL** muestra preguntas repetidas ("cuantos viajes llegaron tarde ayer" dos veces) sin agrupar.
+- **Historial de Empliados** muestra preguntas repetidas ("cuantos viajes llegaron tarde ayer" dos veces) sin agrupar.
 
 - **Contraste bajo** en texto gris chico (subtítulos, "10:44hs · 2 msgs") y en el logo del login.
 
@@ -187,8 +187,8 @@ _Captura: Login con wordmark de bajo contraste_
 - Simple, centrado, aclara perfiles (operador, supervisor y administrador)
 
 **Problemas críticos:**
-- Logo SOL casi invisible
-- Dos marcas (SOL / Empliados) distintas a la del app (EMPLIADOS Logistics Cloud)
+- Logo Empliados casi invisible
+- Dos marcas (Empliados / Empliados) distintas a la del app (EMPLIADOS Logistics Cloud)
 - Inputs navy oscuros sobre card clara
 - Placeholder "admin"
 - Sin mostrar contraseña ni "¿Olvidaste tu contraseña?"
@@ -208,7 +208,7 @@ Una sola marca; inputs claros con borde; placeholder neutro ("Tu usuario"); ojo 
 - Hero de Viajes activos legible
 - Mapa de flota con leyenda
 - Card de Incidencias abiertas en rojo
-- Preguntas sugeridas de SOL
+- Preguntas sugeridas de Empliados
 
 **Problemas críticos:**
 - El centro lo ocupa un chat, no las excepciones
@@ -217,7 +217,7 @@ Una sola marca; inputs claros con borde; placeholder neutro ("Tu usuario"); ojo 
 - Gráfico Viajes por día sin valores
 
 **Recomendación concreta:**
-Convertirla en torre por excepción: cola de alertas priorizada arriba (viajes demorados, sin asignar, incidencias críticas), SOL como panel lateral plegable.
+Convertirla en torre por excepción: cola de alertas priorizada arriba (viajes demorados, sin asignar, incidencias críticas), Empliados como panel lateral plegable.
 
 #### Monitor de Servicios
 
@@ -565,7 +565,7 @@ Vista previa generada de la selección real; un solo contador; deshabilitar Emai
 - "Todos (3)" vs 142 operaciones y 15 páginas
 - IDs técnicos "demo-FAC-SYS-0002-1793404697156"
 - "Hora Operativa: 15:42 ART" desfasada
-- SOL vacío al pie
+- Empliados vacío al pie
 
 **Recomendación concreta:**
 Paginación real; ID legible; reloj sincronizado o quitarlo.
@@ -813,7 +813,7 @@ Un tablero de 4–6 KPIs norte con definición, período y tendencia, vista mobi
 | Acción | Impacto | Esfuerzo |
 |--------|---------|----------|
 | Capa de métricas única con definiciones compartidas | Muy alto | Alto |
-| Torre de Control por excepción y SOL como panel lateral | Muy alto | Alto |
+| Torre de Control por excepción y Empliados como panel lateral | Muy alto | Alto |
 | Responsive real y salir del esquema de iframes | Alto | Alto |
 
 ---

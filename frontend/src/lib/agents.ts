@@ -95,7 +95,7 @@ export const agents: Agent[] = [
   {
     id: 10,
     slug: "tracking",
-    name: "SOL Tracking Express",
+    name: "Empliados Tracking Express",
     short: "Tracking Express",
     subtitle: "Seguimiento del viaje desde el celular del chofer (webapp, sin instalar app)",
     status: "pruebas",
@@ -106,7 +106,7 @@ export const agents: Agent[] = [
       "Chofer abre la webapp desde WhatsApp",
       "Confirma viaje, unidad y consentimiento",
       "Autoriza GPS e inicia seguimiento",
-      "SOL recibe posiciones (y cola offline)",
+      "Empliados recibe posiciones (y cola offline)",
       "Torre ve estado, alertas e historial",
       "Chofer reporta incidencias y completa POD",
     ],

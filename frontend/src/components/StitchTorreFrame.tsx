@@ -2,12 +2,12 @@
 
 import { StitchFrame } from "./StitchFrame";
 
-/** Home: HTML Stitch Torre de Control SOL. */
+/** Home: HTML Stitch Torre de Control Empliados. */
 export function StitchTorreFrame() {
   return (
     <StitchFrame
-      src="/stitch/torre-sol.html"
-      title="Torre de Control SOL — HTML Stitch"
+      src="/stitch/torre-empliados.html"
+      title="Torre de Control Empliados — HTML Stitch"
     />
   );
 }

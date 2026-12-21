@@ -1,5 +1,5 @@
 /**
- * SOL UX Fixes - Mejoras de usabilidad del BACKLOG
+ * Empliados UX Fixes - Mejoras de usabilidad del BACKLOG
  * Formatos consistentes, estados traducidos, validaciones
  */
 
@@ -273,11 +273,11 @@
       if (tbody.children.length === 0 || tbody.textContent.trim() === "") {
         var emptyRow = document.createElement("tr");
         emptyRow.innerHTML =
-          '<td colspan="100" class="sol-empty-state py-12">' +
+          '<td colspan="100" class="emp-empty-state py-12">' +
           '<div class="flex flex-col items-center gap-4 text-center">' +
-          '<span class="material-symbols-outlined sol-empty-icon">inbox</span>' +
-          '<p class="sol-empty-title">Sin resultados</p>' +
-          '<p class="sol-empty-description">No se encontraron registros que coincidan con los filtros</p>' +
+          '<span class="material-symbols-outlined emp-empty-icon">inbox</span>' +
+          '<p class="emp-empty-title">Sin resultados</p>' +
+          '<p class="emp-empty-description">No se encontraron registros que coincidan con los filtros</p>' +
           "</div>" +
           "</td>";
         tbody.appendChild(emptyRow);
@@ -329,7 +329,7 @@
 
   // Exportar para uso global
   if (typeof window !== "undefined") {
-    window.SOL_UX = {
+    window.EMPLIADOS_UX = {
       formatMoney: formatMoney,
       formatWeight: formatWeight,
       formatNumber: formatNumber,

@@ -7,7 +7,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Empliados - Reclamos Logísticos</title>
 <!-- Tailwind CSS CDN with forms & container queries -->
-<!-- SOL Design System Tokens -->
+<!-- Empliados Design System Tokens -->
 <link href="/stitch/redesign/responsive.css?v=1793850100" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <!-- Google Fonts: Plus Jakarta Sans -->
@@ -210,7 +210,7 @@
 </nav>
 <!-- Estado, Campana y Perfil -->
 <div class="flex items-center gap-4">
-<div data-sol-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">
+<div data-emp-system-status class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/60 rounded-full text-[11px] font-medium">
 <span class="relative flex h-2 w-2">
 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -277,12 +277,12 @@
 <span class="material-symbols-outlined text-base text-secondary">inbox</span>
 </div>
 <div class="flex items-baseline gap-3">
-<span id="sol-rec-kpi-abiertos" class="font-metric-stat text-metric-stat text-on-surface">23</span>
+<span id="emp-rec-kpi-abiertos" class="font-metric-stat text-metric-stat text-on-surface">23</span>
 <span class="inline-flex items-center px-2 py-0.5 rounded-full font-label-caps text-label-caps bg-amber-50 text-amber-700">
           En cola activa
         </span>
 </div>
-<p id="sol-rec-kpi-abiertos-sub" class="font-body-sm text-body-sm text-on-surface-variant">
+<p id="emp-rec-kpi-abiertos-sub" class="font-body-sm text-body-sm text-on-surface-variant">
         6 nuevos sin asignar · 9 en gestión
       </p>
 </div>
@@ -293,13 +293,13 @@
 <span class="material-symbols-outlined text-base text-emerald-600">verified</span>
 </div>
 <div class="flex items-baseline gap-3">
-<span id="sol-rec-kpi-sla" class="font-metric-stat text-metric-stat text-on-surface">89%</span>
-<span id="sol-rec-kpi-sla-hint" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded font-label-caps text-label-caps bg-emerald-50 text-emerald-700">
+<span id="emp-rec-kpi-sla" class="font-metric-stat text-metric-stat text-on-surface">89%</span>
+<span id="emp-rec-kpi-sla-hint" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded font-label-caps text-label-caps bg-emerald-50 text-emerald-700">
           ↑ +10 pts
         </span>
 </div>
 <div class="w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
-<div id="sol-rec-kpi-sla-bar" class="bg-emerald-500 h-1.5 rounded-full" style="width: 89%"></div>
+<div id="emp-rec-kpi-sla-bar" class="bg-emerald-500 h-1.5 rounded-full" style="width: 89%"></div>
 </div>
 </div>
 <!-- KPI 3 -->
@@ -309,13 +309,13 @@
 <span class="material-symbols-outlined text-base text-secondary">schedule</span>
 </div>
 <div class="flex items-baseline gap-3">
-<span id="sol-rec-kpi-tiempo" class="font-metric-stat text-metric-stat text-on-surface">5,8 h</span>
-<span id="sol-rec-kpi-tiempo-hint" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded font-label-caps text-label-caps bg-emerald-50 text-emerald-700">
+<span id="emp-rec-kpi-tiempo" class="font-metric-stat text-metric-stat text-on-surface">5,8 h</span>
+<span id="emp-rec-kpi-tiempo-hint" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded font-label-caps text-label-caps bg-emerald-50 text-emerald-700">
           ↓ -42%
         </span>
 </div>
-<p id="sol-rec-kpi-tiempo-sub" class="font-body-sm text-body-sm text-on-surface-variant">
-        Asistencia SOL IA vs proceso manual
+<p id="emp-rec-kpi-tiempo-sub" class="font-body-sm text-body-sm text-on-surface-variant">
+        Asistencia Empliados IA vs proceso manual
       </p>
 </div>
 <!-- KPI 4 -->
@@ -325,12 +325,12 @@
 <span class="material-symbols-outlined text-base text-secondary">smart_toy</span>
 </div>
 <div class="flex items-baseline gap-3">
-<span id="sol-rec-kpi-ia" class="font-metric-stat text-metric-stat text-on-surface">94,2%</span>
-<span id="sol-rec-kpi-ia-hint" class="inline-flex items-center px-1.5 py-0.5 rounded font-label-caps text-label-caps bg-secondary-fixed text-on-secondary-fixed-variant">
+<span id="emp-rec-kpi-ia" class="font-metric-stat text-metric-stat text-on-surface">94,2%</span>
+<span id="emp-rec-kpi-ia-hint" class="inline-flex items-center px-1.5 py-0.5 rounded font-label-caps text-label-caps bg-secondary-fixed text-on-secondary-fixed-variant">
           Diálogo libre
         </span>
 </div>
-<p id="sol-rec-kpi-ia-sub" class="font-body-sm text-body-sm text-on-surface-variant">
+<p id="emp-rec-kpi-ia-sub" class="font-body-sm text-body-sm text-on-surface-variant">
         Primera línea resuelta sin menús rígidos
       </p>
 </div>
@@ -365,31 +365,31 @@
 <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-surface-container gap-2">
 <div>
 <div class="flex items-center gap-2">
-<span id="sol-rec-codigo" class="font-code-table text-code-table font-bold text-secondary">#REC-20261014-042</span>
-<span id="sol-rec-estado" class="font-label-caps text-label-caps bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full font-semibold">En proceso</span>
+<span id="emp-rec-codigo" class="font-code-table text-code-table font-bold text-secondary">#REC-20261014-042</span>
+<span id="emp-rec-estado" class="font-label-caps text-label-caps bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full font-semibold">En proceso</span>
 </div>
-<div id="sol-rec-cliente" class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Coca-Cola Andina · Centro Logístico Monte Grande</div>
+<div id="emp-rec-cliente" class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Coca-Cola Andina · Centro Logístico Monte Grande</div>
 </div>
 <span class="inline-flex items-center gap-1.5 font-label-caps text-label-caps text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full self-start sm:self-center">
 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-<span id="sol-rec-canal">WhatsApp 100% IA</span>
+<span id="emp-rec-canal">WhatsApp 100% IA</span>
           </span>
 </div>
 <!-- Meta Summary Strip -->
 <div class="grid grid-cols-1 md:grid-cols-2 gap-3 py-3 bg-surface-container-low px-3.5 rounded-lg mt-4">
 <div class="space-y-0.5">
 <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Motivo detectado</span>
-<p id="sol-rec-motivo" class="font-body-sm text-body-sm font-semibold text-on-surface">Faltante de 4 bultos en entrega · Pallets sin precinto en rampa</p>
+<p id="emp-rec-motivo" class="font-body-sm text-body-sm font-semibold text-on-surface">Faltante de 4 bultos en entrega · Pallets sin precinto en rampa</p>
 </div>
 <div class="space-y-0.5">
 <span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Viaje Asociado</span>
-<p id="sol-rec-viaje" class="font-body-sm text-body-sm font-semibold text-on-surface">
+<p id="emp-rec-viaje" class="font-body-sm text-body-sm font-semibold text-on-surface">
 <span class="font-code-table text-code-table text-secondary">VJ-20261014-009</span> · Héctor Maldonado (AF 891 CD)
             </p>
 </div>
 </div>
 <!-- WhatsApp Conversation Thread -->
-<div id="sol-rec-hilo" class="mt-4 space-y-3.5 bg-[#f0f2f5] p-4 rounded-xl">
+<div id="emp-rec-hilo" class="mt-4 space-y-3.5 bg-[#f0f2f5] p-4 rounded-xl">
 <!-- User msg -->
 <div class="flex flex-col items-start max-w-[85%]">
 <span class="font-label-caps text-label-caps text-on-surface-variant mb-1 ml-1">Martín (Recepción Planta) · 11:22</span>
@@ -399,7 +399,7 @@
 </div>
 <!-- Bot msg -->
 <div class="flex flex-col items-end ml-auto max-w-[85%]">
-<span class="font-label-caps text-label-caps text-on-secondary-container mb-1 mr-1">SOL IA · 11:23</span>
+<span class="font-label-caps text-label-caps text-on-secondary-container mb-1 mr-1">Empliados IA · 11:23</span>
 <div class="bg-[#dcf8c6] p-3 rounded-2xl rounded-tr-sm shadow-xs font-body-sm text-body-sm text-on-surface space-y-1">
 <p>Hola Martín, ya identifiqué tu entrega del viaje <span class="font-code-table text-code-table font-semibold">VJ-20261014-009</span> con Héctor Maldonado.</p>
 <p>¿Podés enviarme una foto del remito conformado o del precinto de la unidad?</p>
@@ -420,7 +420,7 @@
 </div>
 <!-- Bot msg final OCR classification -->
 <div class="flex flex-col items-end ml-auto max-w-[88%]">
-<span class="font-label-caps text-label-caps text-on-secondary-container mb-1 mr-1">SOL IA · 11:28</span>
+<span class="font-label-caps text-label-caps text-on-secondary-container mb-1 mr-1">Empliados IA · 11:28</span>
 <div class="bg-[#dcf8c6] p-3 rounded-2xl rounded-tr-sm shadow-xs font-body-sm text-body-sm text-on-surface space-y-2">
 <div class="flex items-center gap-1.5 text-secondary font-label-caps text-label-caps font-bold">
 <span class="material-symbols-outlined text-sm">document_scanner</span>
@@ -436,14 +436,14 @@
 <!-- Quick Action Controls -->
 <div class="flex flex-wrap items-center justify-between pt-3 border-t border-surface-container gap-3">
 <div class="flex items-center gap-2">
-<button id="sol-rec-escalar" class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" type="button">
+<button id="emp-rec-escalar" class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" type="button">
             Escalar a Supervisor
           </button>
-<button id="sol-rec-chofer" class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" type="button">
+<button id="emp-rec-chofer" class="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" type="button">
             Solicitar intervención chofer
           </button>
 </div>
-<button id="sol-rec-resolver" class="px-4 py-1.5 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md hover:bg-secondary/90 transition-colors shadow-xs" type="button">
+<button id="emp-rec-resolver" class="px-4 py-1.5 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md hover:bg-secondary/90 transition-colors shadow-xs" type="button">
           Resolver y notificar cliente
         </button>
 </div>
@@ -459,46 +459,46 @@
 <div class="grid grid-cols-3 gap-2">
 <div class="p-3 bg-surface-container-low rounded-lg space-y-1">
 <span class="font-label-caps text-label-caps text-on-surface-variant block uppercase">Criticidad</span>
-<span id="sol-rec-crit" class="inline-flex items-center px-1.5 py-0.5 rounded font-label-caps text-label-caps bg-amber-100 text-amber-800 font-semibold">
+<span id="emp-rec-crit" class="inline-flex items-center px-1.5 py-0.5 rounded font-label-caps text-label-caps bg-amber-100 text-amber-800 font-semibold">
               Media
             </span>
 </div>
 <div class="p-3 bg-surface-container-low rounded-lg space-y-1">
 <span class="font-label-caps text-label-caps text-on-surface-variant block uppercase">SLA Restante</span>
-<span id="sol-rec-sla" class="font-headline-sm text-headline-sm text-on-surface">42 min</span>
-<span id="sol-rec-sla-sub" class="block font-body-sm text-body-sm text-on-surface-variant">De 60m totales</span>
+<span id="emp-rec-sla" class="font-headline-sm text-headline-sm text-on-surface">42 min</span>
+<span id="emp-rec-sla-sub" class="block font-body-sm text-body-sm text-on-surface-variant">De 60m totales</span>
 </div>
 <div class="p-3 bg-surface-container-low rounded-lg space-y-1">
 <span class="font-label-caps text-label-caps text-on-surface-variant block uppercase">Impacto Est.</span>
-<span id="sol-rec-impacto" class="font-headline-sm text-headline-sm text-error">$ 142.000</span>
-<span id="sol-rec-impacto-sub" class="block font-body-sm text-body-sm text-on-surface-variant">ARS estimado</span>
+<span id="emp-rec-impacto" class="font-headline-sm text-headline-sm text-error">$ 142.000</span>
+<span id="emp-rec-impacto-sub" class="block font-body-sm text-body-sm text-on-surface-variant">ARS estimado</span>
 </div>
 </div>
 <!-- Cross Agent Trazabilidad -->
 <div class="space-y-2">
 <span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider block">
-            Trazabilidad Cruzada de Agentes SOL
+            Trazabilidad Cruzada de Agentes Empliados
           </span>
 <div class="space-y-2 font-body-sm text-body-sm">
 <div class="flex items-start gap-2.5 p-2.5 bg-surface-container-low rounded-lg">
 <span class="material-symbols-outlined text-emerald-600 text-lg">fact_check</span>
 <div>
 <span class="font-semibold text-on-surface">Agente POP/POD:</span>
-<p id="sol-rec-pop" class="text-on-surface-variant">POP verificado con 36 pallets a las 07:45 hs en Planta Pompeya.</p>
+<p id="emp-rec-pop" class="text-on-surface-variant">POP verificado con 36 pallets a las 07:45 hs en Planta Pompeya.</p>
 </div>
 </div>
 <div class="flex items-start gap-2.5 p-2.5 bg-surface-container-low rounded-lg">
 <span class="material-symbols-outlined text-secondary text-lg">timer</span>
 <div>
 <span class="font-semibold text-on-surface">Agente ETA:</span>
-<p id="sol-rec-eta" class="text-on-surface-variant">Entregado a las 11:14 hs (dentro de ventana pactada de 11:00 a 11:30 hs).</p>
+<p id="emp-rec-eta" class="text-on-surface-variant">Entregado a las 11:14 hs (dentro de ventana pactada de 11:00 a 11:30 hs).</p>
 </div>
 </div>
 <div class="flex items-start gap-2.5 p-2.5 bg-surface-container-low rounded-lg">
 <span class="material-symbols-outlined text-secondary text-lg">format_image_left</span>
 <div>
 <span class="font-semibold text-on-surface">Agente Incidencias:</span>
-<p id="sol-rec-inc" class="text-on-surface-variant">Sin paradas no programadas ni alertas de telemetría en trayecto.</p>
+<p id="emp-rec-inc" class="text-on-surface-variant">Sin paradas no programadas ni alertas de telemetría en trayecto.</p>
 </div>
 </div>
 </div>
@@ -509,7 +509,7 @@
 <span class="material-symbols-outlined text-base">psychology</span>
             CONCLUSIÓN IA PRELIMINAR
           </div>
-<p id="sol-rec-conclusion" class="font-body-sm text-body-sm text-on-surface">
+<p id="emp-rec-conclusion" class="font-body-sm text-body-sm text-on-surface">
             Discrepancia originada en rampa de descarga o error de conteo en recepción. Se recomienda cotejo fotográfico de descarga con el chofer Maldonado previo a emitir ajuste de remito.
           </p>
 </div>
@@ -518,7 +518,7 @@
 <label class="font-label-caps text-label-caps text-on-surface-variant uppercase block">
             Acción de Cierre / Resolución
           </label>
-<select id="sol-rec-cierre" class="w-full bg-surface-container-low border-0 text-on-surface font-body-sm text-body-sm rounded-lg p-2.5 focus:ring-1 focus:ring-secondary">
+<select id="emp-rec-cierre" class="w-full bg-surface-container-low border-0 text-on-surface font-body-sm text-body-sm rounded-lg p-2.5 focus:ring-1 focus:ring-secondary">
 <option>Ajuste de remito digital</option>
 <option>Reenvío prioritario de mercadería (Viaje puente)</option>
 <option>Nota de crédito directa</option>
@@ -527,8 +527,8 @@
 </div>
 </div>
 <div class="pt-3 border-t border-surface-container flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm">
-<span id="sol-rec-linea">Operador asignado: GD (Gonzalo Demo)</span>
-<button id="sol-rec-historial" class="text-secondary font-label-md text-label-md font-semibold hover:underline" type="button">
+<span id="emp-rec-linea">Operador asignado: GD (Gonzalo Demo)</span>
+<button id="emp-rec-historial" class="text-secondary font-label-md text-label-md font-semibold hover:underline" type="button">
           Historial de auditoría
         </button>
 </div>
@@ -540,7 +540,7 @@
 <div class="p-space-xl flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-surface-container">
 <div class="flex items-center gap-2">
 <h2 class="font-headline-sm text-headline-sm text-on-surface">Reclamos en Gestión</h2>
-<span id="sol-rec-activos" class="px-2 py-0.5 rounded-full font-code-table text-code-table bg-surface-container text-on-surface-variant font-semibold">
+<span id="emp-rec-activos" class="px-2 py-0.5 rounded-full font-code-table text-code-table bg-surface-container text-on-surface-variant font-semibold">
           23 activos
         </span>
 </div>
@@ -548,10 +548,10 @@
 <!-- Search table -->
 <div class="relative min-w-[260px]">
 <span class="material-symbols-outlined absolute left-2.5 top-2 text-on-surface-variant text-base">search</span>
-<input id="sol-rec-buscar" class="w-full pl-8 pr-3 py-1.5 bg-surface-container-low border-0 rounded-lg font-body-sm text-body-sm text-on-surface focus:ring-1 focus:ring-secondary" placeholder="Buscar por cliente, viaje, ticket o chofer..." type="text"/>
+<input id="emp-rec-buscar" class="w-full pl-8 pr-3 py-1.5 bg-surface-container-low border-0 rounded-lg font-body-sm text-body-sm text-on-surface focus:ring-1 focus:ring-secondary" placeholder="Buscar por cliente, viaje, ticket o chofer..." type="text"/>
 </div>
 <!-- Select criticidad -->
-<select id="sol-rec-crit-filtro" class="bg-surface-container-low border-0 rounded-lg px-3 py-1.5 font-body-sm text-body-sm text-on-surface focus:ring-1 focus:ring-secondary">
+<select id="emp-rec-crit-filtro" class="bg-surface-container-low border-0 rounded-lg px-3 py-1.5 font-body-sm text-body-sm text-on-surface focus:ring-1 focus:ring-secondary">
 <option>Todas las criticidades</option>
 <option>Alta / Crítica</option>
 <option>Media</option>
@@ -560,7 +560,7 @@
 <!-- Date range -->
 <div class="flex items-center gap-1 bg-surface-container-low px-3 py-1.5 rounded-lg font-body-sm text-body-sm text-on-surface">
 <span class="material-symbols-outlined text-base text-on-surface-variant">calendar_today</span>
-<span id="sol-rec-fecha">Hoy, 14 Oct</span>
+<span id="emp-rec-fecha">Hoy, 14 Oct</span>
 </div>
 <!-- Export -->
 <button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Exportar reporte" type="button">
@@ -584,7 +584,7 @@
 <th class="py-3 px-4 text-right">Acciones</th>
 </tr>
 </thead>
-<tbody id="sol-rec-body" class="divide-y divide-surface-container font-body-sm text-body-sm text-on-surface">
+<tbody id="emp-rec-body" class="divide-y divide-surface-container font-body-sm text-body-sm text-on-surface">
 <!-- Row 1 (Active) -->
 <tr class="hover:bg-surface-container-low/50 bg-secondary-fixed/10 transition-colors">
 <td class="py-3 px-4 font-code-table text-code-table font-bold text-secondary">#REC-042</td>
@@ -733,8 +733,8 @@
 </table>
 </div>
 <!-- Pagination -->
-<div id="sol-rec-paginacion" class="p-space-lg flex flex-col sm:flex-row items-center justify-between gap-3 bg-surface-container-low/30 border-t border-surface-container text-on-surface-variant font-body-sm text-body-sm">
-<span id="sol-rec-pagina">Mostrando 6 de 23 reclamos activos · Página 1 de 4</span>
+<div id="emp-rec-paginacion" class="p-space-lg flex flex-col sm:flex-row items-center justify-between gap-3 bg-surface-container-low/30 border-t border-surface-container text-on-surface-variant font-body-sm text-body-sm">
+<span id="emp-rec-pagina">Mostrando 6 de 23 reclamos activos · Página 1 de 4</span>
 <div class="flex items-center gap-2">
 <button class="px-3 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container disabled:opacity-50 font-label-md text-label-md transition-colors" disabled="" type="button">
           Anterior
@@ -746,7 +746,7 @@
 </div>
 </div>
 <!-- 6. ASISTENTE INTELIGENTE EMBEBIDO -->
-<div data-sol-desk-chat data-agent-id="reclamos" data-label="Reclamos" data-subtitle="Consultá reclamos reales, causas, SLA y estados." data-suggestions="¿cuántos reclamos abiertos hay?|¿cuáles están escalados?|mostrame los últimos de Quilmes|¿cuál es el tiempo medio de resolución?" data-icon="support_agent" data-mode="local"></div>
+<div data-emp-desk-chat data-agent-id="reclamos" data-label="Reclamos" data-subtitle="Consultá reclamos reales, causas, SLA y estados." data-suggestions="¿cuántos reclamos abiertos hay?|¿cuáles están escalados?|mostrame los últimos de Quilmes|¿cuál es el tiempo medio de resolución?" data-icon="support_agent" data-mode="local"></div>
 <!-- 7.<!-- 7. ARQUITECTURA Y FUNCIONAMIENTO DEL AGENTE DE RECLAMOS -->
 <div class="bg-surface-container-lowest p-space-xl rounded-xl shadow-sm space-y-6">
 <div class="space-y-1">
@@ -860,7 +860,7 @@
 </div>
 <div class="flex items-center gap-4">
 <span class="inline-flex items-center gap-1 text-emerald-600 font-medium">
-<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Monitor SOL Activo
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Monitor Empliados Activo
       </span>
 <a class="hover:text-slate-600" href="#">Soporte Técnico</a>
 <a class="hover:text-slate-600" href="#">Salas Demo</a>

@@ -509,7 +509,7 @@ export function TrackingDriverApp({ token }: { token: string }) {
       <TrackingShell title="Privacidad y ubicación" subtitle="Consentimiento informado">
         <TrackingCard className="mb-4 space-y-3 text-sm leading-relaxed text-[var(--text-dim)]">
           <p>
-            SOL recopilará tu ubicación GPS mientras dure este viaje, únicamente para seguimiento
+            Empliados recopilará tu ubicación GPS mientras dure este viaje, únicamente para seguimiento
             operativo y seguridad.
           </p>
           <p>Podés detener el seguimiento en cualquier momento desde esta pantalla.</p>

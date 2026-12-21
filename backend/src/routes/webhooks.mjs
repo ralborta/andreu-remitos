@@ -933,7 +933,7 @@ function inferMediaKind(ev, esFoto, mediaEsAudio) {
 }
 
 /**
- * Camino SOL Commander v1: Adapter → decide() → executor.
+ * Camino Empliados Commander v1: Adapter → decide() → executor.
  * Sin decisiones conversacionales pre-Commander.
  * Con SHADOW=true: observa (traces + parity vs flow del executor) sin re-ejecutar legacy.
  */
@@ -996,7 +996,7 @@ async function handleInboundCommanderV1(request, ev, tenantCfg) {
         activeProcesses: activeProcesses.map((p) => p.processType),
         executorKey: decision.executorHints?.executorKey ?? null,
       },
-      "SOL Commander V1+SHADOW observation armed",
+      "Empliados Commander V1+SHADOW observation armed",
     );
   } else {
     log.info(
@@ -1011,7 +1011,7 @@ async function handleInboundCommanderV1(request, ev, tenantCfg) {
         sticky: decision.trace?.notes?.[0] ?? null,
         executorKey: decision.executorHints?.executorKey ?? null,
       },
-      "SOL Commander V1 decision",
+      "Empliados Commander V1 decision",
     );
   }
 
@@ -1054,7 +1054,7 @@ async function handleInboundCommanderV1(request, ev, tenantCfg) {
       agentId: decision.agentId,
       action: decision.action,
     },
-    "SOL Commander V1 executor done",
+    "Empliados Commander V1 executor done",
   );
   return out;
 }
@@ -1102,7 +1102,7 @@ async function shadowCommanderDecide(ev, tenantCfg, log) {
     // Deja el store listo; el caller debe runWithShadowStore.
     return store;
   } catch (err) {
-    log?.warn?.({ err: err.message }, "SOL Commander SHADOW falló");
+    log?.warn?.({ err: err.message }, "Empliados Commander SHADOW falló");
     return null;
   }
 }
@@ -1310,12 +1310,12 @@ export default async function webhooksRoutes(fastify) {
       "incidencias",
       "intent-router",
       "tenant-ia",
-      "sol-commander-v1",
+      "emp-commander-v1",
     ],
-    sol_commander_v1: isCommanderV1Enabled(),
-    sol_commander_shadow: isCommanderShadowEnabled(),
-    sol_commander_v1_1_interrupt: isCommanderV11InterruptEnabled(),
-    sol_commander_v1_1_gate: getCommanderV11GateSnapshot(),
+    empliados_commander_v1: isCommanderV1Enabled(),
+    empliados_commander_shadow: isCommanderShadowEnabled(),
+    empliados_commander_v1_1_interrupt: isCommanderV11InterruptEnabled(),
+    empliados_commander_v1_1_gate: getCommanderV11GateSnapshot(),
   }));
 
   fastify.post("/builderbot", async (request, reply) => {
@@ -1359,10 +1359,10 @@ export default async function webhooksRoutes(fastify) {
         return respuestaWebhook({ ok: true, event: "outgoing" });
       }
 
-      // ——— SOL Commander v1 (único cerebro de decisión cuando flag ON) ———
+      // ——— Empliados Commander v1 (único cerebro de decisión cuando flag ON) ———
       if (isCommanderV1Enabled()) {
         try {
-          request.log.info({ from: ev.from }, "SOL Commander V1 path");
+          request.log.info({ from: ev.from }, "Empliados Commander V1 path");
           return await handleInboundCommanderV1(request, ev, tenantCfg);
         } catch (err) {
           request.log.error(
@@ -1372,7 +1372,7 @@ export default async function webhooksRoutes(fastify) {
               from: ev.from,
               fallback: "legacy",
             },
-            "SOL Commander V1 ERROR → fallback legacy",
+            "Empliados Commander V1 ERROR → fallback legacy",
           );
           // cae al path legacy debajo (rollback por request)
         }
@@ -1393,7 +1393,7 @@ export default async function webhooksRoutes(fastify) {
               branch: shadowStore.commanderDecision?.trace?.branch,
               activeProcesses: shadowStore.activeProcesses?.map((p) => p.processType),
             },
-            "SOL Commander SHADOW armed (legacy ejecutará)",
+            "Empliados Commander SHADOW armed (legacy ejecutará)",
           );
         }
       }

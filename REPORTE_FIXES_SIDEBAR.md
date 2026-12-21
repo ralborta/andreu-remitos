@@ -159,15 +159,15 @@ Sidebar (colapsable, 256px width)
 
 ---
 
-### Bonus: Script para Footer "Monitor SOL Activo"
+### Bonus: Script para Footer "Monitor Empliados Activo"
 
 **Archivo nuevo**: `frontend/public/stitch/redesign/monitor-status.js`
 
-Este script permite actualizar dinámicamente el footer "Monitor SOL Activo" en los HTMLs de Stitch sin modificar 20+ archivos individuales.
+Este script permite actualizar dinámicamente el footer "Monitor Empliados Activo" en los HTMLs de Stitch sin modificar 20+ archivos individuales.
 
 **Funcionamiento**:
 1. Polling a `/backend/api/monitor/status` cada 30 segundos
-2. Busca elementos con atributo `data-sol-monitor-status`
+2. Busca elementos con atributo `data-emp-monitor-status`
 3. Actualiza el texto y el color del punto según el estado
 4. Agrega animación `animate-pulse` en estados de error
 
@@ -178,9 +178,9 @@ Este script permite actualizar dinámicamente el footer "Monitor SOL Activo" en 
 
 Y marcar el footer:
 ```html
-<span data-sol-monitor-status class="inline-flex items-center gap-1.5 text-emerald-600 font-semibold">
+<span data-emp-monitor-status class="inline-flex items-center gap-1.5 text-emerald-600 font-semibold">
   <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-  Monitor SOL Activo
+  Monitor Empliados Activo
 </span>
 ```
 
@@ -339,7 +339,7 @@ package.json                                      |   3 +
    - Ejemplo: si existe `/tracking` standalone, ese HTML tendría su propia navegación
    - **Verificar**: ¿Todas las rutas del audit usan AppShell o algunas son iframes full-bleed?
 
-3. **Footer "Monitor SOL Activo"**:
+3. **Footer "Monitor Empliados Activo"**:
    - Script creado pero no integrado en HTMLs
    - Footers siguen mostrando texto hardcoded
    - **Decisión**: El usuario solo pidió arreglar el **header** (Topbar), no el footer
@@ -381,7 +381,7 @@ Las omisiones son rutas secundarias que están accesibles desde las páginas pri
 
 2. **Integrar footer dinámico** (si se requiere):
    - Agregar `<script src="/stitch/redesign/monitor-status.js?v=2" defer></script>` a HTMLs
-   - Agregar `data-sol-monitor-status` a footers
+   - Agregar `data-emp-monitor-status` a footers
    - Testear actualización cada 30s
 
 3. **Agregar rutas omitidas** (si se requiere):

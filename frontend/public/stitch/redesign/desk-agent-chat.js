@@ -1,8 +1,8 @@
 /**
  * Chat tipo ChatGPT compartido: historial a la izquierda + hilo a la derecha.
- * Uso: <div data-sol-desk-chat data-agent-id="destinos" data-label="Destinos"
+ * Uso: <div data-emp-desk-chat data-agent-id="destinos" data-label="Destinos"
  *   data-subtitle="..." data-suggestions="a|b|c" data-mode="api|local" data-tenant="tsb"></div>
- * Modo local: window.SolDeskChatLocal[agentId] = function (q) { return Promise.resolve("..."); }
+ * Modo local: window.EmpliadosDeskChatLocal[agentId] = function (q) { return Promise.resolve("..."); }
  */
 (function (global) {
   var API_AGENTS = {
@@ -73,7 +73,7 @@
     });
   }
   function localKey(agentId) {
-    return "sol-desk-chat:" + agentId;
+    return "emp-desk-chat:" + agentId;
   }
   function readLocal(agentId) {
     try {
@@ -90,7 +90,7 @@
   }
 
   function mount(el) {
-    if (!el || el.getAttribute("data-sol-desk-ready") === "1") return;
+    if (!el || el.getAttribute("data-emp-desk-ready") === "1") return;
     var agentId = String(el.getAttribute("data-agent-id") || "").trim().toLowerCase();
     if (!agentId) return;
     var label = el.getAttribute("data-label") || agentId;
@@ -106,17 +106,17 @@
     if (!mode) mode = API_AGENTS[agentId] ? "api" : "local";
     var icon = el.getAttribute("data-icon") || "smart_toy";
 
-    el.setAttribute("data-sol-desk-ready", "1");
-    el.className = (el.className ? el.className + " " : "") + "sol-desk-root";
+    el.setAttribute("data-emp-desk-ready", "1");
+    el.className = (el.className ? el.className + " " : "") + "emp-desk-root";
     el.innerHTML =
       '<style>' +
-      ".sol-desk-root{display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;height:min(520px,62vh);min-height:420px;box-shadow:0 1px 2px rgba(15,23,42,.04)}" +
-      "@media(min-width:768px){.sol-desk-root{flex-direction:row}}" +
-      ".sol-desk-root .sol-desk-hist-item[aria-current=true]{background:#eef2ff;border-color:#c7d2fe}" +
-      ".sol-desk-root .sol-desk-mic[aria-pressed=true]{background:#fee2e2;color:#dc2626}" +
-      ".sol-desk-root .sol-desk-composer{border:1px solid #e5e7eb;border-radius:24px;box-shadow:0 6px 18px rgba(15,23,42,.07)}" +
-      ".sol-desk-root .sol-desk-send:disabled{opacity:.45;cursor:not-allowed}" +
-      ".sol-desk-root .sol-desk-user{background:#f3f4f6;border-radius:16px;padding:10px 14px;font-size:13px;line-height:1.45;color:#111827}" +
+      ".emp-desk-root{display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;height:min(520px,62vh);min-height:420px;box-shadow:0 1px 2px rgba(15,23,42,.04)}" +
+      "@media(min-width:768px){.emp-desk-root{flex-direction:row}}" +
+      ".emp-desk-root .emp-desk-hist-item[aria-current=true]{background:#eef2ff;border-color:#c7d2fe}" +
+      ".emp-desk-root .emp-desk-mic[aria-pressed=true]{background:#fee2e2;color:#dc2626}" +
+      ".emp-desk-root .emp-desk-composer{border:1px solid #e5e7eb;border-radius:24px;box-shadow:0 6px 18px rgba(15,23,42,.07)}" +
+      ".emp-desk-root .emp-desk-send:disabled{opacity:.45;cursor:not-allowed}" +
+      ".emp-desk-root .emp-desk-user{background:#f3f4f6;border-radius:16px;padding:10px 14px;font-size:13px;line-height:1.45;color:#111827}" +
       "</style>" +
       '<aside class="w-full md:w-[240px] lg:w-[260px] shrink-0 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/70 flex flex-col min-h-0">' +
         '<div class="px-3 py-3 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">' +
@@ -124,10 +124,10 @@
           '<p class="text-[10px] text-slate-400">' +
           esc(el.getAttribute("data-history-hint") || ("Chats de " + label)) +
           "</p></div>" +
-          '<button type="button" data-sol-desk-nueva class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0e1738] text-white text-[11px] font-semibold hover:bg-[#14214d]" title="Nueva conversación">' +
+          '<button type="button" data-emp-desk-nueva class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0e1738] text-white text-[11px] font-semibold hover:bg-[#14214d]" title="Nueva conversación">' +
             '<span class="material-symbols-outlined text-[14px]">add</span> Nueva</button>' +
         "</div>" +
-        '<div data-sol-desk-historial class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1"></div>' +
+        '<div data-emp-desk-historial class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1"></div>' +
         '<div class="shrink-0 border-t border-slate-200 p-3 text-[11px] text-slate-500 leading-relaxed">' +
           '<p class="font-semibold text-slate-700 mb-1">Solo consulta</p>No aprueba ni envía WhatsApp desde este chat.' +
         "</div>" +
@@ -145,28 +145,28 @@
                 ? '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-100">Demo</span>'
                 : "") +
               "</div>" +
-              '<p data-sol-desk-status class="text-[11px] text-slate-500 truncate">' + esc(subtitle) + "</p>" +
+              '<p data-emp-desk-status class="text-[11px] text-slate-500 truncate">' + esc(subtitle) + "</p>" +
             "</div></div>" +
         "</div>" +
-        '<div data-sol-desk-thread class="flex-1 min-h-0 overflow-y-auto px-4 py-4">' +
-          '<div data-sol-desk-empty class="h-full min-h-[180px] flex flex-col items-center justify-center text-center px-2">' +
+        '<div data-emp-desk-thread class="flex-1 min-h-0 overflow-y-auto px-4 py-4">' +
+          '<div data-emp-desk-empty class="h-full min-h-[180px] flex flex-col items-center justify-center text-center px-2">' +
             '<div class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2">' +
               '<span class="material-symbols-outlined text-[22px]">' + esc(icon) + "</span></div>" +
             '<h2 class="text-base font-semibold text-slate-900">¿Qué necesitás saber de ' + esc(label) + "?</h2>" +
             '<p class="mt-1 max-w-md text-xs text-slate-500">' + esc(subtitle) + "</p>" +
-            '<div data-sol-desk-chips class="mt-4 flex flex-wrap justify-center gap-2"></div>' +
+            '<div data-emp-desk-chips class="mt-4 flex flex-wrap justify-center gap-2"></div>' +
           "</div>" +
-          '<div data-sol-desk-msgs class="hidden mx-auto w-full max-w-[680px] flex flex-col gap-5"></div>' +
+          '<div data-emp-desk-msgs class="hidden mx-auto w-full max-w-[680px] flex flex-col gap-5"></div>' +
         "</div>" +
         '<div class="shrink-0 px-3 sm:px-4 pb-3 pt-1">' +
-          '<form data-sol-desk-form class="sol-desk-composer bg-white px-2.5 py-2 flex items-end gap-1.5">' +
-            '<textarea data-sol-desk-input rows="1" class="min-w-0 flex-1 resize-none border-0 bg-transparent text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 py-2 max-h-24" placeholder="Preguntale a ' + esc(label) + '..."></textarea>' +
-            '<button type="button" data-sol-desk-mic class="sol-desk-mic w-9 h-9 rounded-full text-slate-400 hover:bg-slate-50 hover:text-slate-600 flex items-center justify-center shrink-0" title="Dictar pregunta" aria-pressed="false">' +
+          '<form data-emp-desk-form class="emp-desk-composer bg-white px-2.5 py-2 flex items-end gap-1.5">' +
+            '<textarea data-emp-desk-input rows="1" class="min-w-0 flex-1 resize-none border-0 bg-transparent text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 py-2 max-h-24" placeholder="Preguntale a ' + esc(label) + '..."></textarea>' +
+            '<button type="button" data-emp-desk-mic class="emp-desk-mic w-9 h-9 rounded-full text-slate-400 hover:bg-slate-50 hover:text-slate-600 flex items-center justify-center shrink-0" title="Dictar pregunta" aria-pressed="false">' +
               '<span class="material-symbols-outlined text-[20px]">mic</span></button>' +
-            '<button type="submit" data-sol-desk-send class="sol-desk-send w-9 h-9 rounded-full bg-[#0e1738] text-white flex items-center justify-center shrink-0 hover:bg-[#14214d]" aria-label="Enviar" disabled>' +
+            '<button type="submit" data-emp-desk-send class="emp-desk-send w-9 h-9 rounded-full bg-[#0e1738] text-white flex items-center justify-center shrink-0 hover:bg-[#14214d]" aria-label="Enviar" disabled>' +
               '<span class="material-symbols-outlined text-[18px]">arrow_upward</span></button>' +
           "</form>" +
-          '<p data-sol-desk-aviso class="mt-1.5 text-center text-[10px] text-slate-400">Datos reales del módulo ' + esc(label) + ".</p>" +
+          '<p data-emp-desk-aviso class="mt-1.5 text-center text-[10px] text-slate-400">Datos reales del módulo ' + esc(label) + ".</p>" +
         "</div>" +
       "</section>";
 
@@ -181,7 +181,7 @@
     };
     var SpeechRec = global.SpeechRecognition || global.webkitSpeechRecognition || null;
 
-    var chips = $(el, "[data-sol-desk-chips]");
+    var chips = $(el, "[data-emp-desk-chips]");
     if (chips) {
       chips.innerHTML = suggestions.map(function (q) {
         return '<button type="button" data-q="' + esc(q) + '" class="px-3 py-1.5 rounded-full border border-slate-200 text-xs text-slate-600 hover:bg-slate-50">' + esc(q) + "</button>";
@@ -189,33 +189,33 @@
     }
 
     function setStatus(t) {
-      var n = $(el, "[data-sol-desk-status]");
+      var n = $(el, "[data-emp-desk-status]");
       if (n) n.textContent = t;
     }
     function aviso(t, err) {
-      var n = $(el, "[data-sol-desk-aviso]");
+      var n = $(el, "[data-emp-desk-aviso]");
       if (!n) return;
       n.textContent = t;
       n.className = "mt-1.5 text-center text-[10px] " + (err ? "text-rose-500" : "text-slate-400");
     }
     function syncSend() {
-      var btn = $(el, "[data-sol-desk-send]");
-      var input = $(el, "[data-sol-desk-input]");
+      var btn = $(el, "[data-emp-desk-send]");
+      var input = $(el, "[data-emp-desk-input]");
       if (!btn) return;
       btn.disabled = state.busy || !String(input && input.value || "").trim();
     }
     function autoSize() {
-      var input = $(el, "[data-sol-desk-input]");
+      var input = $(el, "[data-emp-desk-input]");
       if (!input) return;
       input.style.height = "auto";
       input.style.height = Math.min(input.scrollHeight, 96) + "px";
     }
     function scrollBottom() {
-      var thread = $(el, "[data-sol-desk-thread]");
+      var thread = $(el, "[data-emp-desk-thread]");
       if (thread) thread.scrollTop = thread.scrollHeight;
     }
     function setMic(on) {
-      var mic = $(el, "[data-sol-desk-mic]");
+      var mic = $(el, "[data-emp-desk-mic]");
       if (!mic) return;
       mic.setAttribute("aria-pressed", on ? "true" : "false");
       var iconEl = mic.querySelector(".material-symbols-outlined");
@@ -251,7 +251,7 @@
             texto += ev.results[i][0].transcript;
             if (ev.results[i].isFinal) final = true;
           }
-          var input = $(el, "[data-sol-desk-input]");
+          var input = $(el, "[data-emp-desk-input]");
           if (!input) return;
           var base = state.dictadoBase ? state.dictadoBase.replace(/\s+$/, "") + " " : "";
           input.value = (base + String(texto || "").trim()).replace(/\s+/g, " ").trim();
@@ -269,11 +269,11 @@
         state.recognition.onend = function () {
           state.escuchando = false;
           setMic(false);
-          var input = $(el, "[data-sol-desk-input]");
+          var input = $(el, "[data-emp-desk-input]");
           aviso(input && String(input.value || "").trim() ? "Dictado listo. Revisá el texto y enviá." : ("Datos reales del módulo " + label + "."));
         };
       }
-      var input = $(el, "[data-sol-desk-input]");
+      var input = $(el, "[data-emp-desk-input]");
       state.dictadoBase = input ? String(input.value || "").trim() : "";
       try { state.recognition.start(); } catch (_) {
         stopMic();
@@ -282,7 +282,7 @@
     }
 
     function pintarHistorial() {
-      var box = $(el, "[data-sol-desk-historial]");
+      var box = $(el, "[data-emp-desk-historial]");
       if (!box) return;
       if (!state.historial.length) {
         box.innerHTML = '<p class="px-2 py-3 text-[11px] text-slate-400 text-center">Todavía no hay chats. Empezá uno nuevo.</p>';
@@ -291,7 +291,7 @@
       box.innerHTML = state.historial.map(function (h) {
         var active = state.conv && h.id === state.conv;
         return (
-          '<button type="button" data-conv="' + esc(h.id) + '" aria-current="' + (active ? "true" : "false") + '" class="sol-desk-hist-item w-full text-left px-2.5 py-2 rounded-lg border border-transparent hover:bg-white hover:border-slate-200 transition-colors">' +
+          '<button type="button" data-conv="' + esc(h.id) + '" aria-current="' + (active ? "true" : "false") + '" class="emp-desk-hist-item w-full text-left px-2.5 py-2 rounded-lg border border-transparent hover:bg-white hover:border-slate-200 transition-colors">' +
             '<p class="text-[12px] font-semibold text-slate-800 line-clamp-2 leading-snug">' + esc(h.title || "Conversación") + "</p>" +
             '<p class="mt-0.5 text-[10px] text-slate-400 truncate">' + esc(hora(h.updatedAt)) + (h.messageCount ? " · " + h.messageCount + " msgs" : "") + "</p>" +
           "</button>"
@@ -300,8 +300,8 @@
     }
 
     function pintarMsgs() {
-      var empty = $(el, "[data-sol-desk-empty]");
-      var list = $(el, "[data-sol-desk-msgs]");
+      var empty = $(el, "[data-emp-desk-empty]");
+      var list = $(el, "[data-emp-desk-msgs]");
       if (!list) return;
       if (!state.mensajes.length) {
         if (empty) empty.classList.remove("hidden");
@@ -315,7 +315,7 @@
         if (m.role === "user") {
           return (
             '<div class="flex w-full justify-end"><div class="max-w-[82%]">' +
-              '<div class="sol-desk-user whitespace-pre-wrap">' + fmt(m.text) + "</div>" +
+              '<div class="emp-desk-user whitespace-pre-wrap">' + fmt(m.text) + "</div>" +
               '<div class="mt-1 text-right text-[10px] text-slate-400">' + esc(hora(m.at)) + "</div></div></div>"
           );
         }
@@ -417,7 +417,7 @@
       state.conv = null;
       state.mensajes = [];
       state.dictadoBase = "";
-      var input = $(el, "[data-sol-desk-input]");
+      var input = $(el, "[data-emp-desk-input]");
       if (input) {
         input.value = "";
         autoSize();
@@ -430,7 +430,7 @@
     }
 
     function askLocal(q) {
-      var fn = (global.SolDeskChatLocal || {})[agentId];
+      var fn = (global.EmpliadosDeskChatLocal || {})[agentId];
       if (typeof fn === "function") {
         return Promise.resolve(fn(q)).then(function (reply) {
           return reply == null || reply === ""
@@ -467,7 +467,7 @@
               tenant: tenant || undefined,
             }),
           }).catch(function (err) {
-            if ((err.status === 501 || err.status === 404) && typeof (global.SolDeskChatLocal || {})[agentId] === "function") {
+            if ((err.status === 501 || err.status === 404) && typeof (global.EmpliadosDeskChatLocal || {})[agentId] === "function") {
               return askLocal(q).then(function (reply) {
                 if (!state.conv) state.conv = "local_" + Date.now().toString(36);
                 return { conversationId: state.conv, message: { text: String(reply || "Sin respuesta.") } };
@@ -511,13 +511,13 @@
       }
       var btn = e.target.closest("button");
       if (!btn || !el.contains(btn)) return;
-      if (btn.hasAttribute("data-sol-desk-nueva")) {
+      if (btn.hasAttribute("data-emp-desk-nueva")) {
         e.preventDefault();
         e.stopPropagation();
         nueva();
         return;
       }
-      if (btn.hasAttribute("data-sol-desk-mic")) {
+      if (btn.hasAttribute("data-emp-desk-mic")) {
         e.preventDefault();
         e.stopPropagation();
         if (state.escuchando) stopMic();
@@ -532,11 +532,11 @@
       }
     }, true);
 
-    var form = $(el, "[data-sol-desk-form]");
+    var form = $(el, "[data-emp-desk-form]");
     if (form) form.addEventListener("submit", function (e) {
       e.preventDefault();
       e.stopPropagation();
-      var input = $(el, "[data-sol-desk-input]");
+      var input = $(el, "[data-emp-desk-input]");
       var q = input ? input.value : "";
       if (input) {
         input.value = "";
@@ -546,7 +546,7 @@
       preguntar(q);
     });
 
-    var input = $(el, "[data-sol-desk-input]");
+    var input = $(el, "[data-emp-desk-input]");
     if (input) {
       input.addEventListener("input", function () {
         autoSize();
@@ -571,15 +571,15 @@
 
   function mountAll(root) {
     var scope = root || document;
-    var nodes = scope.querySelectorAll("[data-sol-desk-chat]");
+    var nodes = scope.querySelectorAll("[data-emp-desk-chat]");
     for (var i = 0; i < nodes.length; i++) mount(nodes[i]);
   }
 
-  global.SolDeskChat = {
+  global.EmpliadosDeskChat = {
     mount: mount,
     mountAll: mountAll,
   };
-  global.SolDeskChatLocal = global.SolDeskChatLocal || {};
+  global.EmpliadosDeskChatLocal = global.EmpliadosDeskChatLocal || {};
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () { mountAll(); });

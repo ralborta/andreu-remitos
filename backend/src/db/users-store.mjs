@@ -119,7 +119,7 @@ export async function ensureSeedAdmin() {
   await ensureSeedDemo();
 }
 
-/** Misma cuenta de demo que SOL original (sol.nivel41.com). */
+/** Misma cuenta de demo que Empliados original (dominio legacy Easypanel). */
 async function ensureSeedDemo() {
   const rows = readAll();
   if (rows.some((r) => r.username === "demo")) return null;
@@ -128,7 +128,7 @@ async function ensureSeedDemo() {
   return createUser({
     username,
     password,
-    nombre: "Demo SOL",
+    nombre: "Demo Empliados",
     rol: "administrador",
   });
 }

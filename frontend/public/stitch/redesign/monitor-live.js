@@ -10,7 +10,7 @@
   }
 
   function paintClock() {
-    var el = document.getElementById("sol-monitor-fecha");
+    var el = document.getElementById("emp-monitor-fecha");
     if (!el) return;
     function tick() {
       try {
@@ -33,9 +33,9 @@
   }
 
   function paintAgentes() {
-    var el = document.getElementById("sol-monitor-agentes-online");
+    var el = document.getElementById("emp-monitor-agentes-online");
     if (!el) return;
-    var online = n("sol-mon-n-activo") + n("sol-mon-n-espera") + n("sol-mon-n-hold");
+    var online = n("emp-mon-n-activo") + n("emp-mon-n-espera") + n("emp-mon-n-hold");
     el.textContent = online + " agentes en línea";
   }
 

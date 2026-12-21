@@ -21,7 +21,7 @@ function mapError(reply, err) {
 export default async function trackingRoutes(fastify) {
   fastify.get("/meta", async () => ({
     enabled: isTrackingExpressEnabled(),
-    module: "SOL Tracking Express",
+    module: "Empliados Tracking Express",
     version: "0.5.0",
     note: "MVP piloto — allowlist + métricas (Fase 5)",
     whatsappEnabled: isTrackingWhatsAppEnabled(),

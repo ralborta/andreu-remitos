@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Regresión: selección numerada de propuestas de viajes (demo SOL).
+ * Regresión: selección numerada de propuestas de viajes (demo Empliados).
  * Caso Gonzalo: "2" debe ser 13:00, no 16:00.
  *
  * Uso: node scripts/verify-viajes-seleccion-opcion.mjs

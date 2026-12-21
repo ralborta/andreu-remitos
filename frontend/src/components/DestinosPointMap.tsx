@@ -78,7 +78,7 @@ export function DestinosPointMap() {
 
         function onMsg(ev: MessageEvent) {
           const data = ev.data;
-          if (!data || data.type !== "sol-destinos" || data.action !== "point") return;
+          if (!data || data.type !== "emp-destinos" || data.action !== "point") return;
           const lat = Number(data.lat);
           const lng = Number(data.lng);
           if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
@@ -86,7 +86,7 @@ export function DestinosPointMap() {
         }
 
         window.addEventListener("message", onMsg);
-        window.parent?.postMessage({ type: "sol-destinos", action: "ready" }, "*");
+        window.parent?.postMessage({ type: "emp-destinos", action: "ready" }, "*");
 
         setTimeout(() => map.invalidateSize(), 160);
         setReady(true);

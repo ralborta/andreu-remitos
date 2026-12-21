@@ -13,7 +13,7 @@
 <!-- FontAwesome Icons -->
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet"/>
 <!-- Tailwind CSS CDN with plugins -->
-<!-- SOL Design System Tokens -->
+<!-- Empliados Design System Tokens -->
 <link href="/stitch/redesign/responsive.css?v=1793850100" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script>
@@ -127,7 +127,7 @@
 <!-- Estado, Alertas y Perfil de Usuario -->
 <div class="flex items-center gap-3 shrink-0">
 <!-- Badge Sistemas Activos -->
-<div data-sol-system-status class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+<div data-emp-system-status class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           Sistemas activos
         </div>
@@ -539,17 +539,17 @@
 <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wider">
               Canal de Comunicación
             </label>
-<div class="grid grid-cols-3 gap-2" data-sol-fin-tpl-canales>
-<button data-sol-fin-tpl-canal="whatsapp" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm ring-1 ring-slate-900" type="button" aria-pressed="true">
+<div class="grid grid-cols-3 gap-2" data-emp-fin-tpl-canales>
+<button data-emp-fin-tpl-canal="whatsapp" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm ring-1 ring-slate-900" type="button" aria-pressed="true">
 <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i>
                 WhatsApp
                 <span class="text-[9px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.2 rounded font-mono font-normal">98%</span>
 </button>
-<button data-sol-fin-tpl-canal="email" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50" type="button" aria-pressed="false">
+<button data-emp-fin-tpl-canal="email" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50" type="button" aria-pressed="false">
 <i class="fa-regular fa-envelope text-slate-400"></i>
                 Email
               </button>
-<button data-sol-fin-tpl-canal="ambos" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50" type="button" aria-pressed="false">
+<button data-emp-fin-tpl-canal="ambos" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50" type="button" aria-pressed="false">
 <i class="fa-solid fa-arrows-split-up-and-left text-slate-400 text-xs"></i>
                 Ambos
               </button>
@@ -561,12 +561,12 @@
 <label class="text-xs font-bold text-slate-700 uppercase tracking-wider" for="template-selector">
                 PLANTILLA DE RECORDATORIO
               </label>
-<button type="button" data-sol-fin-tpl-edit class="text-[10px] text-brand-600 font-bold hover:underline cursor-pointer">
+<button type="button" data-emp-fin-tpl-edit class="text-[10px] text-brand-600 font-bold hover:underline cursor-pointer">
 <i class="fa-solid fa-pen text-[9px] mr-1"></i> Editar plantilla
               </button>
 </div>
 <div class="relative">
-<select data-sol-fin-tpl-select class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs rounded-lg focus:ring-slate-900 focus:border-slate-900 p-2.5 font-medium appearance-none pr-9" id="template-selector">
+<select data-emp-fin-tpl-select class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs rounded-lg focus:ring-slate-900 focus:border-slate-900 p-2.5 font-medium appearance-none pr-9" id="template-selector">
 <option value="corto" selected>Recordatorio corto (WhatsApp optimizado)</option>
 <option value="preventivo">Aviso previo al vencimiento (Preventivo)</option>
 <option value="intimacion">Intimación formal de cobranza con link DEBIN</option>
@@ -619,7 +619,7 @@
 </div>
 <div>
 <div class="text-xs font-bold leading-tight flex items-center gap-1">
-                      SOL Empliados · Cobranzas
+                      Empliados Empliados · Cobranzas
                       <i class="fa-solid fa-circle-check text-emerald-300 text-[10px]"></i>
 </div>
 <div class="text-[9px] text-emerald-100">Cuenta Oficial Verificada</div>
@@ -638,7 +638,7 @@
                   </span>
 </div>
 <!-- Burbuja de mensaje -->
-<div data-sol-fin-tpl-preview class="whatsapp-bubble p-3 max-w-[92%] ml-2 border border-slate-200/40 text-xs text-slate-800 leading-relaxed font-sans">
+<div data-emp-fin-tpl-preview class="whatsapp-bubble p-3 max-w-[92%] ml-2 border border-slate-200/40 text-xs text-slate-800 leading-relaxed font-sans">
 <p class="font-medium">Cargando plantilla…</p>
 </div>
 </div>
@@ -714,7 +714,7 @@
 </section>
 <!-- END: OperationalWorkflowSection -->
 <!-- BEGIN: SOLFinancialAssistant -->
-<div class="px-4 sm:px-6 lg:px-8 pb-6 max-w-[1720px] mx-auto w-full"><div data-sol-desk-chat data-agent-id="comunicacion" data-label="Comunicación" data-subtitle="Te oriento sobre recordatorios y envíos de cobranza." data-suggestions="¿Cómo armo un recordatorio?|¿A quién contactar primero?|Resumen de cartera" data-mode="api" data-icon="send"></div></div>
+<div class="px-4 sm:px-6 lg:px-8 pb-6 max-w-[1720px] mx-auto w-full"><div data-emp-desk-chat data-agent-id="comunicacion" data-label="Comunicación" data-subtitle="Te oriento sobre recordatorios y envíos de cobranza." data-suggestions="¿Cómo armo un recordatorio?|¿A quién contactar primero?|Resumen de cartera" data-mode="api" data-icon="send"></div></div>
 <!-- END: SOLFinancialAssistant -->
 
 </main>

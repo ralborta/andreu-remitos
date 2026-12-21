@@ -398,12 +398,12 @@ const scenarios = [
 ];
 
 const health = await fetch(`${API}/api/webhooks/builderbot/health`).then((r) => r.json());
-if (health.sol_commander_v1 === true) {
-  console.error("ABORT: SOL_COMMANDER_V1 está true — no ejecutar protocolo");
+if (health.empliados_commander_v1 === true) {
+  console.error("ABORT: EMPLIADOS_COMMANDER_V1 está true — no ejecutar protocolo");
   process.exit(2);
 }
-if (health.sol_commander_shadow !== true) {
-  console.error("ABORT: SOL_COMMANDER_SHADOW no está true");
+if (health.empliados_commander_shadow !== true) {
+  console.error("ABORT: EMPLIADOS_COMMANDER_SHADOW no está true");
   process.exit(2);
 }
 
@@ -453,8 +453,8 @@ const report = {
   started,
   finished: new Date().toISOString(),
   health: {
-    sol_commander_v1: health.sol_commander_v1,
-    sol_commander_shadow: health.sol_commander_shadow,
+    empliados_commander_v1: health.empliados_commander_v1,
+    empliados_commander_shadow: health.empliados_commander_shadow,
   },
   totals: {
     scenarios: results.length,
