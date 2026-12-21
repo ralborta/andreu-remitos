@@ -3,54 +3,159 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Andreu · Cómo rendir por WhatsApp</title>
+  <title>Andreu · Cómo cargar la hoja de ruta y los comprobantes</title>
   <style>
-    @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+    @page { size: A4; margin: 12mm 14mm 14mm 14mm; }
     * { box-sizing: border-box; }
     body {
-      font: 12pt/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
-      max-width: 42rem;
+      font: 10.5pt/1.38 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      max-width: 180mm;
       margin: 0 auto;
-      padding: 8mm 4mm;
+      padding: 0;
       color: #1c2430;
     }
-    h1 { font-size: 20pt; margin: 0 0 6px; letter-spacing: -0.02em; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px solid #1c2430;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .brand {
+      font-size: 9pt;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    h1 { font-size: 16pt; margin: 0 0 6px; letter-spacing: -0.02em; line-height: 1.15; }
+    .lead { margin: 0 0 10px; }
     h2 {
-      font-size: 13pt;
-      margin: 16px 0 6px;
-      padding-top: 8px;
-      border-top: 1px solid #d5dbe3;
+      font-size: 11pt;
+      margin: 11px 0 5px;
       page-break-after: avoid;
     }
-    p, li { margin: 0 0 7px; }
-    ol, ul { margin: 0 0 10px; padding-left: 20px; }
-    .muted { color: #5b6775; font-size: 10.5pt; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-    code { background: #f1f5f9; padding: 0.08em 0.35em; border-radius: 4px; font-size: 0.95em; }
+    p, li { margin: 0 0 5px; }
+    ol, ul { margin: 0 0 7px; padding-left: 18px; }
+    .bot {
+      background: #f4f6f8;
+      border-left: 3px solid #1c2430;
+      padding: 6px 10px;
+      margin: 6px 0 8px;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+    }
+    .note { font-size: 9.5pt; color: #3d4754; }
+    table { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font-size: 9.5pt; }
+    th, td { text-align: left; vertical-align: top; padding: 5px 7px; border-bottom: 1px solid #d5dbe3; }
+    th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; color: #5b6775; }
+    code { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.95em; }
+    footer {
+      margin-top: 10px;
+      padding-top: 6px;
+      border-top: 1px solid #d5dbe3;
+      font-size: 8.5pt;
+      color: #5b6775;
+    }
   </style>
 </head>
 <body>
-  <p class="muted">Andreu Logística · instructivo para choferes</p>
-  <h1>Cómo rendir gastos por WhatsApp</h1>
-  <p>Mandá todo al mismo número de siempre. Corto y claro, sin preguntas raras.</p>
+  <header>
+    <span class="brand">Andreu · WhatsApp</span>
+    <span class="brand">Diciembre 2026</span>
+  </header>
 
-  <h2>1. Empezá el viaje</h2>
+  <h1>Cómo cargar la hoja de ruta y los comprobantes</h1>
+  <p class="lead">Guía corta para el chofer. Todo se hace por el WhatsApp de la empresa, con el número que ya tenés registrado.</p>
+  <p><strong>Primero la hoja de ruta y el número de viaje. Después, los tickets.</strong> Si mandás un peaje o una nafta sin viaje activo, el bot te lo va a pedir.</p>
+
+  <h2>1. Mandá la hoja de ruta</h2>
   <ol>
-    <li>Mandá la <strong>foto de la hoja de ruta</strong>, o escribí <code>viaje 79042</code> (el Nº Delfos).</li>
-    <li>Confirmá con <strong>sí</strong>.</li>
-    <li>Mandá las fotos de los tickets (peaje, nafta, etc.), de a una.</li>
-    <li>Cuando termines, escribí <strong>listo</strong>.</li>
+    <li>Escribí <code>hoja de ruta</code>.</li>
+    <li>Sacá una foto de la hoja completa y mandala. Tiene que leerse el número de viaje, tu nombre, la patente y el anticipo.</li>
+    <li>También podés mandar la foto directo. Si en el papel dice “hoja de ruta”, el bot la reconoce.</li>
   </ol>
+  <p class="note">Una sola hoja por foto. Sin dedo tapando el número, sin sombra y sin recorte.</p>
 
-  <h2>2. Se te olvidó un ticket</h2>
-  <p>Escribí de nuevo <code>viaje 79042</code> (el mismo número) y mandá la foto. Podés reabrir el viaje las veces que haga falta, <strong>hasta que Mayra cierre ese viaje o el período</strong> (del 21 al 20). Después, lo que falte va a un viaje nuevo.</p>
+  <h2>2. Confirmá el número de viaje</h2>
+  <p>El bot te muestra el número que leyó y te pregunta si es el de la hoja.</p>
+  <p class="bot">En la hoja de ruta leí el número de viaje <strong>605095</strong>. ¿Es correcto? Respondé <strong>SÍ</strong> o <strong>NO</strong>.</p>
+  <ul>
+    <li>Si es el que figura en el papel, respondé <strong>SÍ</strong>.</li>
+    <li>Si está mal, respondé <strong>NO</strong>. El bot te pide el correcto. Escribilo solo, por ejemplo <code>605095</code>. También podés escribir <code>no, es 605095</code>.</li>
+    <li>Si no pudo leer ninguno, te lo pide por texto. Escribí el número que ves en la hoja.</li>
+  </ul>
+  <p class="bot">Listo. Anoté el número de viaje <strong>605095</strong> de la hoja de ruta. La mesa confirma aparte el Nº Delfos.<br />Ahora mandá las fotos de los tickets de a una. Cuando no tengas más, escribí <strong>listo</strong>.</p>
+  <p class="note">El número que confirmás es el de la hoja de ruta. La mesa, en la oficina, confirma aparte el número de Delfos. No es lo mismo.</p>
 
-  <h2>3. Duplicados</h2>
-  <p>Cada ticket tiene un <strong>Nº T</strong>. Si ya está cargado, no entra otra vez (aunque el importe sea el mismo). Si el bot no lee el número, te lo pide: escribilo.</p>
+  <h2>3. Mandá los comprobantes, de a uno</h2>
+  <p>Con el viaje ya confirmado, mandá cada ticket en su propia foto: peaje · nafta o gasoil · llantas, aceite, remolque, auxilio o un arreglo menor.</p>
+  <ol>
+    <li>Una foto por ticket. Que se vean el importe, la fecha, el proveedor y el <strong>Nº T</strong> (el número del ticket).</li>
+    <li>Esperá la respuesta del bot antes de mandar el siguiente.</li>
+    <li>El gasto queda pendiente de aprobación. No está aprobado todavía.</li>
+  </ol>
+  <p>Si la nafta fue por cuenta corriente de la empresa, el bot puede anotar importe cero. Si la pagaste vos, reenviá la foto y escribí: <code>combustible abonado por el chofer</code>.</p>
+  <p>Si el bot no lee el <strong>Nº T</strong>, te lo pide. Escribilo. Sin ese número no entra el ticket (así no se duplican peajes del mismo importe).</p>
+  <p class="bot">Leí el ticket, pero no veo el Nº T. Escribí el número del ticket (ej: <strong>123456</strong>).</p>
+  <p>Si el ticket está en <strong>pesos chilenos</strong>, mandalo igual. El tipo de cambio lo carga la mesa. En tu liquidación va a decir <strong>Viaje Chile</strong> y el TC.</p>
 
-  <h2>4. Remito (guía)</h2>
-  <p>La foto de la <strong>guía / remito</strong> sigue igual: la mandás y listo. No es un gasto.</p>
+  <h2>4. Cerrá la carga</h2>
+  <p>Cuando no te queden más tickets, escribí <strong>listo</strong>.</p>
+  <p class="bot">Listo. Cerramos la carga de tickets de esta hoja. Si te faltó un ticket del mismo viaje, escribí de nuevo <code>viaje 605095</code> y mandá la foto. Cuando Mayra cierre ese viaje o el período (del 21 al 20), ya no se reabre: lo que falte va a un viaje nuevo.</p>
+  <p>Si más adelante te aprueban o te rechazan un gasto, te llega un mensaje con el código. Si lo rechazan, viene el motivo.</p>
 
-  <h2>5. Chile</h2>
-  <p>Si el ticket es en pesos chilenos, administración carga el tipo de cambio. En tu liquidación va a decir <strong>Viaje Chile</strong> y el TC.</p>
+  <h2>5. Se te olvidó un ticket</h2>
+  <p>Escribí de nuevo <code>viaje 605095</code> (el mismo número) y mandá la foto. Podés reabrir el viaje las veces que haga falta, <strong>hasta que Mayra cierre ese viaje o el período</strong> (del 21 al 20). Después, lo que falte va a un viaje nuevo.</p>
+  <p class="note">Si tenés la hoja a mano, es mejor mandarla: así queda la foto y el número juntos. Si no, alcanza con <code>viaje</code> y el número.</p>
+
+  <h2>6. Remito (guía)</h2>
+  <p>La foto de la <strong>guía / remito</strong> no es un gasto. Mandala aparte, como siempre. No la mezcles con un peaje ni con la hoja de ruta.</p>
+
+  <h2>Qué hacer si el bot te frena</h2>
+  <table>
+    <thead>
+      <tr><th>Te dice</th><th>Qué hacés</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>No hay una hoja o viaje activo</td>
+        <td>Mandá la foto de la hoja, o escribí <code>viaje</code> y el número. Después volvé a mandar el ticket.</td>
+      </tr>
+      <tr>
+        <td>La foto no parece un ticket</td>
+        <td>Sacá de nuevo el comprobante, más de cerca y con más luz. Si ya terminaste, escribí <strong>listo</strong>.</td>
+      </tr>
+      <tr>
+        <td>Este ticket ya está cargado</td>
+        <td>No lo mandes otra vez. El duplicado es el <strong>Nº T</strong>, no el importe. Seguí con el próximo o escribí <strong>listo</strong>.</td>
+      </tr>
+      <tr>
+        <td>No pudo leer el Nº T</td>
+        <td>Mirá el ticket y escribí el número. No hace falta otra foto si el número se lee bien.</td>
+      </tr>
+      <tr>
+        <td>No pudo leer el número de la hoja</td>
+        <td>Mirá el papel y escribí el número. No hace falta otra foto si el número se lee bien.</td>
+      </tr>
+      <tr>
+        <td>Mayra ya cerró el viaje / el período</td>
+        <td>Ese número no se reabre. Lo que falte, cargalo en un viaje nuevo.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Cómo sacar las fotos</h2>
+  <ul>
+    <li>Apoyá el papel y sacá la foto de frente, no de costado.</li>
+    <li>Que entre la hoja o el ticket entero.</li>
+    <li>Evitá el reflejo del flash sobre el número y el importe.</li>
+    <li>No juntes varios tickets en la misma foto.</li>
+    <li>No mandes la hoja de ruta mezclada con un peaje ni con un remito.</li>
+  </ul>
+
+  <footer>
+    Andreu · carga por WhatsApp · diciembre 2026. El número que confirmás en el chat es el de la hoja. La aprobación del gasto y el número de Delfos los cierra la mesa. El cierre del viaje o del período (21 al 20) lo hace Mayra.
+  </footer>
 </body>
 </html>
