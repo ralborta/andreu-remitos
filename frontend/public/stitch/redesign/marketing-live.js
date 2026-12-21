@@ -532,10 +532,7 @@
           '<p class="mt-0.5 text-[11px] text-slate-500 leading-snug">' +
           esc(meta.hint) +
           "</p></div></div>" +
-          '<div class="mt-3 flex items-center justify-between gap-2">' +
-          '<span class="text-[11px] text-slate-500 truncate">' +
-          esc(meta.hint) +
-          "</span>" +
+          '<div class="mt-3 flex items-center justify-end gap-2">' +
           chip(meta.chip, meta.tone) +
           "</div></button>"
         );
