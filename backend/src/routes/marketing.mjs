@@ -105,7 +105,7 @@ export default async function marketingRoutes(fastify) {
 
   fastify.post("/contenidos", async (request, reply) => {
     try {
-      return reply.code(201).send(createPiece(request.body ?? {}));
+      return reply.code(201).send(await createPiece(request.body ?? {}));
     } catch (err) {
       return sendError(reply, err);
     }
@@ -137,7 +137,7 @@ export default async function marketingRoutes(fastify) {
 
   fastify.post("/difusion", async (request, reply) => {
     try {
-      return reply.code(201).send(analyzeDifusion(request.body ?? {}));
+      return reply.code(201).send(await analyzeDifusion(request.body ?? {}));
     } catch (err) {
       return sendError(reply, err);
     }
@@ -145,7 +145,7 @@ export default async function marketingRoutes(fastify) {
 
   fastify.post("/difusion/:id/pitch", async (request, reply) => {
     try {
-      return reply.code(201).send(createMentionPitch(request.params.id, request.body ?? {}));
+      return reply.code(201).send(await createMentionPitch(request.params.id, request.body ?? {}));
     } catch (err) {
       return sendError(reply, err);
     }
@@ -195,7 +195,7 @@ export default async function marketingRoutes(fastify) {
           .code(400)
           .send({ error: "title y objective son requeridos (u opportunityId)" });
       }
-      return reply.code(201).send(createCampaign(body));
+      return reply.code(201).send(await createCampaign(body));
     } catch (err) {
       return sendError(reply, err);
     }
@@ -219,7 +219,7 @@ export default async function marketingRoutes(fastify) {
 
   fastify.post("/campaigns/:id/generate-email", async (request, reply) => {
     try {
-      return generateEmail(request.params.id);
+      return await generateEmail(request.params.id);
     } catch (err) {
       return sendError(reply, err);
     }
@@ -231,7 +231,7 @@ export default async function marketingRoutes(fastify) {
       if (!body.concept && (!body.title || !body.description)) {
         return reply.code(400).send({ error: "Faltan el concepto, o el título y la descripción" });
       }
-      return reply.code(201).send(createOffer(body));
+      return reply.code(201).send(await createOffer(body));
     } catch (err) {
       return sendError(reply, err);
     }
@@ -255,7 +255,7 @@ export default async function marketingRoutes(fastify) {
 
   fastify.post("/emails", async (request, reply) => {
     try {
-      return reply.code(201).send(createEmail(request.body ?? {}));
+      return reply.code(201).send(await createEmail(request.body ?? {}));
     } catch (err) {
       return sendError(reply, err);
     }
