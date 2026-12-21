@@ -165,6 +165,17 @@ export async function listGastosPorViaje(nroViaje) {
   return readAll().filter((r) => String(r.nro_viaje_delfos || "").trim() === nro);
 }
 
+/** El chofer ya usó este Nº Delfos (puede reabrirlo hasta el cierre de período). */
+export async function nroViajeConocidoPorChofer(telefono, nroViaje) {
+  const nro = String(nroViaje || "").trim();
+  const phone = sanitizePhone(telefono);
+  if (!nro || !phone) return false;
+  return readAll().some(
+    (r) =>
+      r.telefono === phone && String(r.nro_viaje_delfos || "").trim() === nro,
+  );
+}
+
 export async function crearGasto(body = {}) {
   const rows = readAll();
   const now = new Date().toISOString();

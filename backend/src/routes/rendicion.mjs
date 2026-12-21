@@ -25,7 +25,9 @@ import { sendWhatsAppMessage } from "../../../lib/builderbot-send.mjs";
 import * as convStore from "../db/conversations-store.mjs";
 import * as master from "../db/master-data-store.mjs";
 import { findChoferPorNombre } from "../../../lib/maestros-match.mjs";
-import { buildPurchaseInvoiceRendicion } from "../../../lib/sap-b1-rendicion.mjs";
+import { buildPurchaseInvoiceRendicion, isTestCompanyDb } from "../../../lib/sap-b1-rendicion.mjs";
+import { postPurchaseInvoice, sapCredencialesOk } from "../../../lib/sap-b1-client.mjs";
+import { infoDetalladaRendicion } from "../../../lib/rendicion-export.mjs";
 import {
   periodoActual21a20,
   puedeCerrarPeriodoRendicion,
@@ -243,8 +245,13 @@ export default async function rendicionRoutes(fastify) {
   fastify.post("/enviar-erp", async (request) => {
     const body = request.body ?? {};
     const estado = body.estado || "aprobado";
+    const confirmar = body.confirmar === true || body.confirmar === "true";
     const rows = await rendicionStore.listGastos({
-      limit: body.limit ? parseInt(body.limit, 10) : 5000,
+      limit: confirmar
+        ? Math.min(Number(body.limit) || 30, 40)
+        : body.limit
+          ? parseInt(body.limit, 10)
+          : 5000,
       estado,
       q: body.q || undefined,
       desde: body.desde || undefined,
@@ -276,21 +283,127 @@ export default async function rendicionRoutes(fastify) {
     const errores = asientos.filter((a) => !a.ok);
     const jobId = `ERP-RND-${Date.now().toString(36).toUpperCase()}`;
     const montoTotal = rows.reduce((a, r) => a + (Number(r.monto) || 0), 0);
+
+    if (!confirmar) {
+      return {
+        ok: true,
+        modo: "preview",
+        mensaje:
+          rows.length === 0
+            ? "No hay gastos para armar asiento."
+            : `Preview SAP: ${listos.length} listos (cuenta chofer + concepto). ${errores.length} con falta de cuenta/empresa. No se envió a SAP.`,
+        jobId,
+        enviados: 0,
+        listos: listos.length,
+        erroresCount: errores.length,
+        montoTotal,
+        preview: asientos.slice(0, 12).map((a) => a.preview),
+        generadoEn: new Date().toISOString(),
+      };
+    }
+
+    if (!sapCredencialesOk()) {
+      return {
+        ok: false,
+        modo: "preview",
+        mensaje: "Faltan SAP_B1_USER / SAP_B1_PASSWORD en el servidor. No se postea.",
+        jobId,
+        enviados: 0,
+        listos: listos.length,
+        erroresCount: errores.length,
+        montoTotal,
+        preview: asientos.slice(0, 12).map((a) => a.preview),
+        generadoEn: new Date().toISOString(),
+      };
+    }
+
+    let enviados = 0;
+    const postPreview = [];
+    for (let i = 0; i < rows.length; i += 1) {
+      const row = rows[i];
+      const built = asientos[i];
+      if (!built?.ok || built.skip) {
+        postPreview.push(built?.preview || { codigo: row.codigo, motivo: "omitido" });
+        continue;
+      }
+      if (!isTestCompanyDb(built.companyDb)) {
+        postPreview.push({
+          codigo: row.codigo,
+          motivo: "CompanyDB no es TEST_* — no se postea.",
+        });
+        continue;
+      }
+      try {
+        const posted = await postPurchaseInvoice({
+          companyDb: built.companyDb,
+          invoice: built.invoice,
+        });
+        await rendicionStore.actualizarGasto(row.id, {
+          sap_docentry: posted.DocEntry,
+          sap_docnum: posted.DocNum,
+          sap_company: built.companyDb,
+          sap_cuenta_chofer: built.preview?.cuentaChofer || null,
+          sap_cuenta_concepto: built.preview?.cuentaConcepto || null,
+          historial_push: `${new Date().toISOString()} · SAP TEST ${posted.DocNum || posted.DocEntry} · chofer ${built.preview?.cuentaChofer || "—"}`,
+        });
+        enviados += 1;
+        postPreview.push({
+          ...built.preview,
+          sapDocnum: posted.DocNum,
+          sapDocentry: posted.DocEntry,
+        });
+      } catch (err) {
+        postPreview.push({
+          codigo: row.codigo,
+          chofer: row.chofer_nombre,
+          motivo: err.message || "Error SAP",
+        });
+      }
+    }
+
     return {
       ok: true,
-      modo: "preview",
-      mensaje:
-        rows.length === 0
-          ? "No hay gastos para armar asiento."
-          : `Preview SAP: ${listos.length} listos (cuenta chofer + concepto). ${errores.length} con falta de cuenta/empresa. No se envió a SAP.`,
+      modo: "test-post",
+      mensaje: `SAP TEST: ${enviados} enviados (cuenta chofer + concepto). No es producción.`,
       jobId,
-      enviados: 0,
+      enviados,
       listos: listos.length,
       erroresCount: errores.length,
       montoTotal,
-      preview: asientos.slice(0, 12).map((a) => a.preview),
+      preview: postPreview.slice(0, 12),
       generadoEn: new Date().toISOString(),
     };
+  });
+
+  /** Liquidación al WhatsApp del chofer (viaje Chile + TC incluido). */
+  fastify.post("/enviar-liquidacion", async (request, reply) => {
+    const body = request.body ?? {};
+    const nro = String(body.nro_viaje_delfos || body.nroViajeDelfos || "").trim();
+    if (!nro) return reply.code(400).send({ error: "Indicá el Nº viaje Delfos" });
+    const rows = (await rendicionStore.listGastosPorViaje(nro)).filter(
+      (r) => r.estado !== "rechazado",
+    );
+    if (!rows.length) return reply.code(404).send({ error: "No hay gastos en ese viaje" });
+    const telefono = rows.find((r) => r.telefono)?.telefono;
+    if (!telefono) {
+      return reply.code(400).send({ error: "Ese viaje no tiene teléfono de chofer" });
+    }
+    const chofer = rows.find((r) => r.chofer_nombre)?.chofer_nombre || "chofer";
+    const lineas = rows.slice(0, 25).map((r) => {
+      const chile = infoDetalladaRendicion(r);
+      const extra = chile ? ` · ${chile}` : "";
+      const nroT = r.nro_t ? ` Nº T ${r.nro_t}` : "";
+      return `• ${r.codigo} ${labelCategoria(r.categoria)} ${r.monto != null ? moneyAR(r.monto) : "—"}${nroT}${extra}`;
+    });
+    const total = rows.reduce((a, r) => a + (Number(r.monto) || 0), 0);
+    const msg =
+      `Liquidación viaje *${nro}* · *${chofer}*\n\n` +
+      `${lineas.join("\n")}` +
+      (rows.length > 25 ? `\n• … y ${rows.length - 25} más` : "") +
+      `\n\nTotal ${moneyAR(total)}\n\n` +
+      `Si hay un viaje Chile, figura el tipo de cambio en la línea.`;
+    await sendWhatsAppMessage({ number: telefono, message: msg }).catch(() => {});
+    return { ok: true, nroViaje: nro, telefono, enviados: rows.length, mensaje: msg };
   });
 
   /** Sugerencias desde remitos + hojas de ruta del chofer. */

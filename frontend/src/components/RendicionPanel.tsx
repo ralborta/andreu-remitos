@@ -8,6 +8,7 @@ import {
   decidirGastosRendicionLote,
   downloadAuthenticatedFile,
   enviarRendicionErp,
+  enviarLiquidacionChofer,
   periodoRendicion,
   cerrarPeriodoRendicion,
   listGastosRendicion,
@@ -784,6 +785,7 @@ export function RendicionPanel() {
     puedeCerrar: boolean;
   } | null>(null);
   const [periodoBusy, setPeriodoBusy] = useState(false);
+  const [liqBusy, setLiqBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [foto, setFoto] = useState<FotoPreview | null>(null);
   const [detalle, setDetalle] = useState<GastoRendicion | null>(null);
@@ -1209,10 +1211,60 @@ export function RendicionPanel() {
         alert: true,
         confirmLabel: "Entendido",
       });
+      if ((res.listos || 0) > 0) {
+        const mandar = await confirm({
+          title: "¿Enviar a SAP TEST?",
+          message:
+            `Van ${res.listos} asientos a TEST (cuenta del chofer + cuenta del concepto).\n` +
+            "No es producción. Máximo 30 por lote.",
+          confirmLabel: "Enviar a TEST",
+        });
+        if (mandar) {
+          const posted = await enviarRendicionErp({
+            estado: estadoErp,
+            q: exportParams.q,
+            desde: exportParams.desde,
+            hasta: exportParams.hasta,
+            limit: 30,
+            confirmar: true,
+          });
+          await confirm({
+            title: posted.enviados > 0 ? "SAP TEST OK" : "SAP TEST",
+            message: posted.mensaje,
+            alert: true,
+            confirmLabel: "Entendido",
+          });
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pude armar el preview SAP");
     } finally {
       setErpBusy(false);
+    }
+  }
+
+  async function enviarLiquidacionUi(nroViaje: string) {
+    const ok = await confirm({
+      title: "Mandar liquidación por WhatsApp",
+      message:
+        `Viaje ${nroViaje}: le llega al chofer el detalle (Chile + tipo de cambio si aplica).`,
+      confirmLabel: "Enviar",
+    });
+    if (!ok) return;
+    setLiqBusy(nroViaje);
+    setError(null);
+    try {
+      const res = await enviarLiquidacionChofer(nroViaje);
+      await confirm({
+        title: "Liquidación enviada",
+        message: `${res.enviados} gasto(s) al WhatsApp del chofer.`,
+        alert: true,
+        confirmLabel: "Entendido",
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pude enviar la liquidación");
+    } finally {
+      setLiqBusy(null);
     }
   }
 
@@ -1481,6 +1533,7 @@ export function RendicionPanel() {
                       <th className="py-2 pr-3 font-medium">Aprobado</th>
                       <th className="py-2 pr-3 font-medium">Saldo (vs rendido)</th>
                       <th className="py-2 font-medium">Gastos</th>
+                      <th className="py-2 font-medium">WhatsApp</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1525,6 +1578,21 @@ export function RendicionPanel() {
                         <td className="py-3 text-xs text-[var(--text-dim)]">
                           {v.cantidadGastos} · {v.cantidadPendientes} pend ·{" "}
                           {v.cantidadAprobados} OK
+                        </td>
+                        <td className="py-3" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            disabled={liqBusy === v.nroViajeDelfos || !v.telefono}
+                            onClick={() => void enviarLiquidacionUi(v.nroViajeDelfos)}
+                            className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-semibold text-sky-800 hover:bg-sky-100 disabled:opacity-50"
+                            title={
+                              v.telefono
+                                ? "Manda al chofer el detalle (Chile + TC)"
+                                : "Sin teléfono de chofer"
+                            }
+                          >
+                            {liqBusy === v.nroViajeDelfos ? "Enviando…" : "Al chofer"}
+                          </button>
                         </td>
                       </tr>
                     ))}

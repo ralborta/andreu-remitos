@@ -51,6 +51,7 @@ import {
   pareceRendicionGasto,
   parseAsignacionViaje,
   parseForzarDuplicado,
+  parseNroTicketRespuesta,
   pareceAfirmacionCorta,
   pareceNegacionCorta,
   mensajeCierreComprobantesRendicion,
@@ -958,8 +959,10 @@ export default async function webhooksRoutes(fastify) {
         (pareceAfirmacionCorta(texto) ||
           pareceNegacionCorta(texto) ||
           parseForzarDuplicado(texto) ||
+          parseNroTicketRespuesta(texto) ||
           convStore.getPendienteConfirmViajeRendicion(convEarly) ||
-          convStore.getPendienteDuplicadoRendicion(convEarly))
+          convStore.getPendienteDuplicadoRendicion(convEarly) ||
+          convStore.getPendienteNroTRendicion(convEarly))
       ) {
         try {
           const pend = await procesarPendientesRendicionWhatsApp({
@@ -977,7 +980,7 @@ export default async function webhooksRoutes(fastify) {
       }
 
       // Asociar gastos a viaje anterior: "viaje 79042" → pide confirmación sí/no
-      if (parseAsignacionViaje(texto)) {
+      if (parseAsignacionViaje(texto) || /^\d{4,8}$/.test(String(texto || "").trim())) {
         try {
           const asig = await asignarViajeRendicionWhatsApp({
             telefono: ev.from,

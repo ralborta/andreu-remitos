@@ -16,6 +16,9 @@ import {
   pareceRendicionGasto,
   parseAsignacionViaje,
   parseForzarDuplicado,
+  parseNroTicketRespuesta,
+  necesitaNroT,
+  mensajePedirNroT,
   motivoForzarDuplicadoValido,
   pareceAfirmacionCorta,
   pareceNegacionCorta,
@@ -296,6 +299,44 @@ export async function procesarPendientesRendicionWhatsApp({
 
   const conv = await convStore.getConversacion(phone);
 
+  const pendNroT = convStore.getPendienteNroTRendicion(conv);
+  if (pendNroT?.payload) {
+    const nroT = parseNroTicketRespuesta(t);
+    if (!nroT) {
+      const msg = mensajePedirNroT();
+      await enviar(phone, msg, { nombre });
+      return { flow: "rendicion_pedir_nro_t", mensaje: msg, message: msg };
+    }
+    await convStore.clearPendienteNroTRendicion(phone);
+    const payload = { ...pendNroT.payload, nro_t: nroT };
+    const dup = await rendicionStore.buscarDuplicadoGasto({
+      nro_t: nroT,
+      punto_venta: payload.punto_venta,
+    });
+    if (dup) {
+      await convStore.setPendienteDuplicadoRendicion(phone, {
+        dup_codigo: dup.codigo,
+        dup_id: dup.id,
+        payload,
+      });
+      const msg = mensajeDuplicadoGasto(dup);
+      await enviar(phone, msg, { nombre });
+      return { flow: "rendicion_duplicado", gasto: dup, mensaje: msg, message: msg };
+    }
+    const gasto = await rendicionStore.crearGasto({
+      ...payload,
+      estado: "pendiente_aprobacion",
+    });
+    await convStore.setEsperandoComprobantesRendicion(phone, true, {
+      nroViajeDelfos: payload.nro_viaje_delfos || null,
+    });
+    const msg =
+      `Listo. Ticket *${gasto.codigo}* · Nº T *${nroT}* pendiente de aprobación.\n\n` +
+      `Si tenés *otro ticket*, mandá la foto. Si no, escribí *listo*.`;
+    await enviar(phone, msg, { nombre, gasto_id: gasto.id });
+    return { flow: "rendicion_nro_t_ok", gasto, mensaje: msg, message: msg };
+  }
+
   // 1) Confirmar / cancelar asociación a viaje
   const pendViaje = convStore.getPendienteConfirmViajeRendicion(conv);
   if (pendViaje) {
@@ -416,7 +457,15 @@ export async function asignarViajeRendicionWhatsApp({
   log,
 } = {}) {
   const phone = sanitizePhone(telefono);
-  const nro = parseAsignacionViaje(texto);
+  let nro = parseAsignacionViaje(texto);
+  const t = String(texto ?? "").trim();
+  if (!nro && /^\d{4,8}$/.test(t)) {
+    const conocido = await rendicionStore.nroViajeConocidoPorChofer(phone, t);
+    const hojaPrev = conocido
+      ? true
+      : Boolean(await hojaStore.findHojaPorNroViaje({ telefono: phone, nroViajeDelfos: t }));
+    if (conocido || hojaPrev) nro = t;
+  }
   if (!phone || !nro) return null;
 
   const chofer = await resolverChoferRendicion(phone);
@@ -570,6 +619,41 @@ export async function procesarGastoWhatsApp({
     await enviar(phone, msg, { nombre });
     log?.info?.({ phone }, "Rendición: sin viaje activo tras LISTO / sin hoja");
     return { flow: "rendicion_pedir_viaje", mensaje: msg, message: msg };
+  }
+
+  if (necesitaNroT(interp)) {
+    await convStore.setPendienteNroTRendicion(phone, {
+      payload: {
+        telefono: phone,
+        chofer_nombre: nombre || chofer?.nombre || null,
+        categoria: interp.categoria,
+        monto: interp.monto,
+        moneda: interp.moneda || "ARS",
+        moneda_origen: interp.moneda_origen || null,
+        monto_origen: interp.monto_origen ?? null,
+        tc_clp_ars: interp.tc_clp_ars ?? null,
+        tc_fecha: interp.tc_fecha || null,
+        tc_fuente: interp.tc_fuente || null,
+        proveedor: interp.proveedor,
+        fecha_comprobante: interp.fecha_comprobante,
+        descripcion: interp.descripcion,
+        punto_venta: interp.punto_venta,
+        nro_t: null,
+        iva_pct: interp.iva_pct,
+        rae: interp.rae,
+        monto_rae: interp.monto_rae,
+        cuit_proveedor: interp.cuit_proveedor,
+        viaje_documento: interp.viaje_documento,
+        nro_viaje_delfos: nroViaje,
+        remito_ref: hojaId ? `hoja:${hojaId}` : null,
+        nota_chofer: t || null,
+        texto_ocr: ocrTexto || interp.texto_ocr || null,
+        imagen_url: imagenPersistida || null,
+      },
+    });
+    const msg = mensajePedirNroT();
+    await enviar(phone, msg, { nombre });
+    return { flow: "rendicion_pedir_nro_t", mensaje: msg, message: msg };
   }
 
   const dup = await rendicionStore.buscarDuplicadoGasto({
@@ -800,6 +884,22 @@ export async function procesarCargaEncargadoRendicion({
   const pareceCancelar = /^(cancel|cancelá|cancelar|olvidate)$/i.test(t);
 
   // Después de cada boleta: ¿otra, CLP o cerramos?
+  if (pending.fase === "pedir_nro_t") {
+    const nroT = parseNroTicketRespuesta(t);
+    if (!nroT) {
+      const msg = mensajePedirNroT();
+      await convStore.setRendicionEncargadoPendiente(phone, pending);
+      await enviar(phone, msg, { nombre });
+      return { flow: "rendicion_encargado_pedir_nro_t", mensaje: msg, message: msg };
+    }
+    if (pending.interp_borrador && typeof pending.interp_borrador === "object") {
+      pending.interp_borrador.nro_t = nroT;
+    }
+    pending.skip_ocr = true;
+    pending.fase = "foto";
+    await convStore.setRendicionEncargadoPendiente(phone, pending);
+  }
+
   if (pending.fase === "pedir_tc") {
     const tc = extraerTipoCambio(t);
     if (!tc) {
@@ -980,7 +1080,13 @@ export async function procesarCargaEncargadoRendicion({
 
   let ocrTexto = null;
   let interp = {};
-  if (imageBuffer?.length) {
+  if (pending.skip_ocr && pending.interp_borrador) {
+    interp = pending.interp_borrador;
+    ocrTexto = pending.ocr_texto || null;
+    delete pending.skip_ocr;
+    delete pending.interp_borrador;
+    delete pending.ocr_texto;
+  } else if (imageBuffer?.length) {
     try {
       const { ocrDocumento } = await import("../../../lib/document-ai.mjs");
       const ocr = await ocrDocumento(imageBuffer, "gasto.jpg");
@@ -996,6 +1102,16 @@ export async function procesarCargaEncargadoRendicion({
         ocrTexto,
         log,
       })) || {};
+  }
+
+  if (necesitaNroT(interp) && pending.imagen_url) {
+    pending.fase = "pedir_nro_t";
+    pending.interp_borrador = interp;
+    pending.ocr_texto = ocrTexto;
+    await convStore.setRendicionEncargadoPendiente(phone, pending);
+    const msg = mensajePedirNroT();
+    await enviar(phone, msg, { nombre });
+    return { flow: "rendicion_encargado_pedir_nro_t", mensaje: msg, message: msg };
   }
 
   if (pending.nro_viaje) {

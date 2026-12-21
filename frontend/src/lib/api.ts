@@ -731,6 +731,7 @@ export function enviarRendicionErp(body?: {
   desde?: string;
   hasta?: string;
   limit?: number;
+  confirmar?: boolean;
 }) {
   return api<{
     ok: boolean;
@@ -761,6 +762,13 @@ export function periodoRendicion() {
     }>;
     puedeCerrar: boolean;
   }>("/api/rendicion/periodo");
+}
+
+export function enviarLiquidacionChofer(nroViajeDelfos: string) {
+  return api<{ ok: boolean; nroViaje: string; telefono: string; enviados: number }>(
+    "/api/rendicion/enviar-liquidacion",
+    { method: "POST", body: JSON.stringify({ nro_viaje_delfos: nroViajeDelfos }) },
+  );
 }
 
 export function cerrarPeriodoRendicion(body?: { id?: string; desde?: string; hasta?: string }) {

@@ -473,6 +473,7 @@ export async function clearEsperandoComprobantesRendicion(telefono) {
   const conv = await setEsperandoComprobantesRendicion(telefono, false);
   await clearPendienteConfirmViajeRendicion(telefono);
   await clearPendienteDuplicadoRendicion(telefono);
+  await clearPendienteNroTRendicion(telefono);
   return conv;
 }
 
@@ -549,6 +550,31 @@ export async function clearPendienteDuplicadoRendicion(telefono) {
 
 export function getPendienteDuplicadoRendicion(conv) {
   const d = conv?.rendicion_dup_pendiente;
+  if (!d || typeof d !== "object") return null;
+  return d;
+}
+
+/** Ticket leído sin Nº T: esperamos el número para controlar duplicados. */
+export async function setPendienteNroTRendicion(telefono, draft = null) {
+  if (!telefono) return null;
+  const rows = readAll();
+  const conv = findOrCreate(rows, telefono, null);
+  if (draft && typeof draft === "object") {
+    conv.rendicion_nro_t_pendiente = { ...draft, at: new Date().toISOString() };
+  } else {
+    delete conv.rendicion_nro_t_pendiente;
+  }
+  conv.updated_at = new Date().toISOString();
+  writeAll(rows);
+  return conv;
+}
+
+export async function clearPendienteNroTRendicion(telefono) {
+  return setPendienteNroTRendicion(telefono, null);
+}
+
+export function getPendienteNroTRendicion(conv) {
+  const d = conv?.rendicion_nro_t_pendiente;
   if (!d || typeof d !== "object") return null;
   return d;
 }
