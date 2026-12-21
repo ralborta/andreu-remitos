@@ -166,7 +166,9 @@
       return api("/api/marketing/resultados").then(function (data) {
         if (!data) return "Sin resultados de marketing todavía.";
         var keys = Object.keys(data).slice(0, 6);
-        return "Analítica Marketing — campos: " + keys.join(", ") + ". Pedime un KPI concreto de esta pantalla.";
+        var ops = data.operations || {};
+        var viajes = ops.viajes || {};
+        return "Analítica: " + (viajes.total || 0) + " viajes, " + ((ops.reclamos && ops.reclamos.abiertos) || 0) + " reclamos abiertos. Pedime un concepto y un criterio en la pantalla.";
       });
     }
   );

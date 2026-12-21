@@ -11,6 +11,7 @@ import {
   buildReplyDraft,
   buildVisibilityBrief,
   buildMentionPitch,
+  buildResultsBrief,
   campaignFromOpportunity,
   offerDerivedStatus,
 } from "../lib/marketing/agents.mjs";
@@ -25,6 +26,12 @@ import {
   removeItem,
   updateItem,
 } from "../db/marketing-store.mjs";
+import { listViajes } from "../db/viajes-store.mjs";
+import { listRemitos } from "../db/file-store.mjs";
+import { resumenReclamos } from "../db/reclamos-store.mjs";
+import { resumenIncidencias } from "../db/incidencias-store.mjs";
+import { resumenEvidence } from "../db/evidence-store.mjs";
+import { resumenEta } from "./eta-agent.mjs";
 
 const WORKSPACE_SLUG = "sol";
 const SENDING_NOTE =
@@ -825,6 +832,57 @@ export function patchMentionDraft(opportunityId, draftId, body) {
   return { ok: true, opportunity: saved, draft: drafts[i] };
 }
 
+function countBy(rows, key) {
+  return rows.reduce((acc, row) => {
+    const value = row?.[key] || "sin_dato";
+    acc[value] = (acc[value] ?? 0) + 1;
+    return acc;
+  }, {});
+}
+
+function cleexsIsLive() {
+  return Boolean(
+    (process.env.CLEEXS_API_URL || "").trim() &&
+      (process.env.CLEEXS_MARKETING_SERVICE_KEY || "").trim(),
+  );
+}
+
+async function loadOperationsSnapshot() {
+  const [viajes, remitos, reclamos, incidencias, eta] = await Promise.all([
+    listViajes({ limit: 500 }),
+    listRemitos({ limit: 500 }),
+    resumenReclamos(),
+    resumenIncidencias(),
+    resumenEta(),
+  ]);
+  const evidence = resumenEvidence();
+  const remitoSeed = remitos.filter((r) => r._seed_demo).length;
+  return {
+    source: "sol",
+    viajes: {
+      total: viajes.length,
+      byStatus: countBy(viajes, "estado"),
+      enCurso: viajes.filter((v) => v.estado === "en_curso").length,
+      solicitados: viajes.filter((v) => v.estado === "solicitado").length,
+      asignados: viajes.filter((v) => v.estado === "asignado").length,
+      cancelados: viajes.filter((v) => v.estado === "cancelado").length,
+      clientes: [...new Set(viajes.map((v) => v.cliente).filter(Boolean))].slice(0, 8),
+    },
+    remitos: {
+      total: remitos.length,
+      byStatus: countBy(remitos, "estado"),
+      confirmados: remitos.filter((r) => r.estado === "confirmado").length,
+      pendientes: remitos.filter((r) => r.estado !== "confirmado").length,
+      seed: remitoSeed,
+      live: remitos.length - remitoSeed,
+    },
+    reclamos,
+    incidencias,
+    eta,
+    evidence,
+  };
+}
+
 export async function getResultados() {
   ensureSeed();
   const campaigns = listCollection("campaigns");
@@ -840,16 +898,40 @@ export async function getResultados() {
     (o) => o.status === "idea" || o.status === "queued",
   );
   const growthOpps = countCollection("growthOpportunities");
-  const cleexs = await fetchCleexsSnapshot();
+  const cleexsLive = cleexsIsLive();
+  const cleexs = cleexsLive ? await fetchCleexsSnapshot() : {
+    configured: false,
+    reason: "Cleexs no está conectado en vivo. El score de muestra no se usa como resultado.",
+  };
+  const operations = await loadOperationsSnapshot();
   const now = new Date();
   const expired = offers.filter((o) => offerDerivedStatus(o, now) === "expired").length;
+  const runs = listCollection("resultadosRuns", {
+    take: 8,
+    orderBy: "createdAt",
+    order: "desc",
+  });
 
   const recommendations = [];
-  if (openOpps > 0) {
+  if ((operations.incidencias.abiertas || 0) > 0) {
     recommendations.push({
       level: "alta",
-      text: `Hay ${openOpps} oportunidades de visibilidad sin campaña. Convertí las de mayor puntaje en campañas desde Visibilidad.`,
-      route: "/marketing/visibilidad",
+      text: `Hay ${operations.incidencias.abiertas} incidencias abiertas en la operación.`,
+      route: "/incidencias",
+    });
+  }
+  if ((operations.reclamos.abiertos || 0) > 0) {
+    recommendations.push({
+      level: "alta",
+      text: `Hay ${operations.reclamos.abiertos} reclamos abiertos.`,
+      route: "/reclamos",
+    });
+  }
+  if ((operations.eta.demorasAbiertas || 0) > 0) {
+    recommendations.push({
+      level: "media",
+      text: `Hay ${operations.eta.demorasAbiertas} demoras abiertas en la cola de ETA.`,
+      route: "/eta",
     });
   }
   if (expired > 0) {
@@ -859,13 +941,6 @@ export async function getResultados() {
       route: "/marketing/ofertas",
     });
   }
-  if (emails.filter((e) => e.status === "approved").length > 0) {
-    recommendations.push({
-      level: "media",
-      text: "Hay emails aprobados esperando: se enviarán cuando el cliente conecte su dominio.",
-      route: "/marketing/email",
-    });
-  }
   if (pieces.filter((p) => p.status === "published").length === 0 && pieces.length > 0) {
     recommendations.push({
       level: "alta",
@@ -873,64 +948,97 @@ export async function getResultados() {
       route: "/marketing/contenidos",
     });
   }
-  if (growthOpps > 0) {
+  if (emails.filter((e) => e.status === "approved").length > 0) {
     recommendations.push({
       level: "baja",
-      text: `${growthOpps} oportunidades de difusión detectadas: prepará propuestas de contacto desde Difusión.`,
-      route: "/marketing/difusion",
+      text: "Hay emails aprobados esperando: se enviarán cuando el cliente conecte su dominio.",
+      route: "/marketing/email",
     });
   }
-  if (cleexs.configured && cleexs.snapshot.latest && cleexs.snapshot.latest.weakPrompts.length > 0) {
-    const weak = cleexs.snapshot.latest.weakPrompts[0];
-    recommendations.unshift({
-      level: "alta",
-      text: `Cleexs Score ${
-        cleexs.snapshot.cleexsScore != null ? Math.round(cleexs.snapshot.cleexsScore) : "—"
-      }: tu marca no aparece en "${weak.prompt.slice(0, 90)}" (ganan: ${
-        weak.top.join(", ") || "otros"
-      }). Rankear recomienda una campaña sobre esa consulta.`,
-      route: "/marketing/visibilidad",
-    });
-  }
-  if (!cleexs.configured) {
+  if (!cleexsLive) {
     recommendations.push({
-      level: "alta",
-      text: `Datos de Cleexs sin conectar: ${cleexs.reason}`,
+      level: "media",
+      text: "Cleexs no está conectado en vivo. Analítica mide la operación de SOL y el trabajo del módulo, sin el score de muestra.",
       route: "/marketing/visibilidad",
     });
   }
   if (recommendations.length === 0) {
     recommendations.push({
       level: "baja",
-      text: "Sin alertas: el sistema está al día. Revisá Rankear para detectar nuevas oportunidades.",
-      route: "/marketing/visibilidad",
+      text: "Sin alertas operativas. Pedile a Analítica un concepto y un criterio para el próximo movimiento.",
+      route: "/marketing/resultados",
     });
   }
 
+  const counts = {
+    campaigns: campaigns.length,
+    campaignsByStatus: campaigns.reduce(
+      (a, c) => ({ ...a, [c.status]: (a[c.status] ?? 0) + 1 }),
+      {},
+    ),
+    offers: offers.length,
+    offersExpired: expired,
+    emailsByStatus: emails.reduce(
+      (a, e) => ({ ...a, [e.status]: (a[e.status] ?? 0) + 1 }),
+      {},
+    ),
+    pieces: pieces.length,
+    piecesByStatus: pieces.reduce(
+      (a, p) => ({ ...a, [p.status]: (a[p.status] ?? 0) + 1 }),
+      {},
+    ),
+    publications,
+    diffusionOpportunities: growthOpps,
+    openOpportunities: openOpps,
+  };
+
   return {
     workspace: WORKSPACE_SLUG,
+    workspaceName: workspaceName(),
+    agent: MKT_AGENTS.find((a) => a.key === "resultados"),
     cleexs,
-    counts: {
-      campaigns: campaigns.length,
-      campaignsByStatus: campaigns.reduce(
-        (a, c) => ({ ...a, [c.status]: (a[c.status] ?? 0) + 1 }),
-        {},
-      ),
-      offers: offers.length,
-      offersExpired: expired,
-      emailsByStatus: emails.reduce(
-        (a, e) => ({ ...a, [e.status]: (a[e.status] ?? 0) + 1 }),
-        {},
-      ),
-      pieces: pieces.length,
-      piecesByStatus: pieces.reduce(
-        (a, p) => ({ ...a, [p.status]: (a[p.status] ?? 0) + 1 }),
-        {},
-      ),
-      publications,
-      diffusionOpportunities: growthOpps,
-    },
+    cleexsLive,
+    operations,
+    counts,
     recommendations,
+    runs,
+    goals: CAMPAIGN_GOALS,
+  };
+}
+
+export async function analyzeResultados(body) {
+  ensureSeed();
+  const concept = String(body?.concept || "").trim();
+  if (concept.length < 8) {
+    const err = new Error("Contá el concepto del análisis (mínimo 8 caracteres)");
+    err.statusCode = 400;
+    throw err;
+  }
+  const goal = String(body?.goal || "visibilidad");
+  if (!CAMPAIGN_GOALS.some((g) => g.key === goal)) {
+    const err = new Error("Objetivo de Analítica inválido");
+    err.statusCode = 400;
+    throw err;
+  }
+  const data = await getResultados();
+  const brief = buildResultsBrief({
+    concept,
+    criteria: body?.criteria,
+    audience: body?.audience,
+    goal,
+    operations: data.operations,
+    marketing: data.counts,
+    cleexsLive: data.cleexsLive,
+  });
+  const run = insertItem("resultadosRuns", {
+    id: mktId("res"),
+    ...brief,
+    status: "ready",
+  });
+  return {
+    ok: true,
+    run,
+    note: "Analítica armó el diagnóstico con el concepto, el criterio y los datos de la operación.",
   };
 }
 

@@ -18,6 +18,7 @@ import {
   patchMentionDraft,
   getOverview,
   getResultados,
+  analyzeResultados,
   getVisibilidad,
   analyzeVisibility,
   patchCampaign,
@@ -161,6 +162,14 @@ export default async function marketingRoutes(fastify) {
   fastify.get("/resultados", async (_request, reply) => {
     try {
       return await getResultados();
+    } catch (err) {
+      return sendError(reply, err);
+    }
+  });
+
+  fastify.post("/resultados", async (request, reply) => {
+    try {
+      return reply.code(201).send(await analyzeResultados(request.body ?? {}));
     } catch (err) {
       return sendError(reply, err);
     }

@@ -648,3 +648,104 @@ export function buildMentionPitch(input) {
     status: "draft",
   };
 }
+
+export function buildResultsBrief(input) {
+  const concept = String(input.concept || "").trim();
+  const criteriaNotes = String(input.criteria || "").trim();
+  const audience = String(input.audience || "").trim() || "Operación y marketing";
+  const goalKey = String(input.goal || "visibilidad");
+  const goal = CAMPAIGN_GOALS.find((g) => g.key === goalKey) || CAMPAIGN_GOALS[0];
+  const ops = input.operations || {};
+  const mkt = input.marketing || {};
+  const viajes = ops.viajes || {};
+  const remitos = ops.remitos || {};
+  const reclamos = ops.reclamos || {};
+  const incidencias = ops.incidencias || {};
+  const eta = ops.eta || {};
+  const evidence = ops.evidence || {};
+
+  const criterionSummary = [
+    `Público: ${audience}`,
+    `Objetivo: ${goal.label}`,
+    criteriaNotes ? `Criterio: ${criteriaNotes}` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const diagnosis = [
+    `Hay ${viajes.total ?? 0} viajes en SOL: ${viajes.enCurso ?? 0} en curso, ${viajes.solicitados ?? 0} solicitados y ${viajes.cancelados ?? 0} cancelados.`,
+    `Remitos: ${remitos.total ?? 0} cargados, ${remitos.confirmados ?? 0} confirmados y ${remitos.pendientes ?? 0} pendientes de revisión.`,
+    `Reclamos abiertos: ${reclamos.abiertos ?? 0} de ${reclamos.total ?? 0}. Incidencias abiertas: ${incidencias.abiertas ?? 0} de ${incidencias.total ?? 0}.`,
+    `ETA: ${eta.enCola ?? 0} en cola, ${eta.conEta ?? 0} con estimado y ${eta.demorasAbiertas ?? 0} demoras abiertas.`,
+    `Evidencias POD: ${evidence.ok ?? 0} ok, ${evidence.pendientes ?? 0} pendientes y ${evidence.observados ?? 0} observadas.`,
+    `Marketing tiene ${mkt.campaigns ?? 0} campañas, ${mkt.pieces ?? 0} piezas y ${mkt.publications ?? 0} publicadas.`,
+    input.cleexsLive
+      ? "Cleexs está conectado y el score entra en el diagnóstico."
+      : "Cleexs no está conectado en vivo, así que este diagnóstico no usa el score de muestra.",
+  ].join(" ");
+
+  const recommendations = [];
+  if ((incidencias.abiertas || 0) > 0) {
+    recommendations.push({
+      agent: "operación",
+      action: "Revisar incidencias",
+      reason: `Hay ${incidencias.abiertas} incidencias abiertas. Conviene cerrar las de criticidad alta antes de comunicar plazos.`,
+      route: "/incidencias",
+    });
+  }
+  if ((reclamos.abiertos || 0) > 0) {
+    recommendations.push({
+      agent: "operación",
+      action: "Revisar reclamos",
+      reason: `Hay ${reclamos.abiertos} reclamos abiertos. El mensaje comercial tiene que alinearse con esa carga.`,
+      route: "/reclamos",
+    });
+  }
+  if ((eta.demorasAbiertas || 0) > 0) {
+    recommendations.push({
+      agent: "operación",
+      action: "Mirar demoras",
+      reason: `Hay ${eta.demorasAbiertas} demoras abiertas en la cola de ETA.`,
+      route: "/eta",
+    });
+  }
+  if ((mkt.offersExpired || 0) > 0) {
+    recommendations.push({
+      agent: "promociones",
+      action: "Revisar ofertas",
+      reason: `Hay ${mkt.offersExpired} ofertas vencidas. No conviene comunicar precios viejos.`,
+      route: "/marketing/ofertas",
+    });
+  }
+  if ((mkt.pieces || 0) > (mkt.publications || 0)) {
+    recommendations.push({
+      agent: "contenidos",
+      action: "Publicar piezas",
+      reason: `Hay ${mkt.pieces} piezas y ${mkt.publications} publicadas. Falta sacar contenido aprobado.`,
+      route: "/marketing/contenidos",
+    });
+  }
+  if (!recommendations.length) {
+    recommendations.push({
+      agent: "analítica",
+      action: "Seguir midiendo",
+      reason: "La operación no muestra un desvío dominante para este concepto.",
+      route: "/marketing/resultados",
+    });
+  }
+
+  return {
+    title: concept,
+    concept,
+    criteria: {
+      audience,
+      goal: goal.key,
+      goalLabel: goal.label,
+      notes: criteriaNotes || null,
+    },
+    criterionSummary,
+    diagnosis,
+    recommendations: recommendations.slice(0, 4),
+    source: "agent",
+  };
+}

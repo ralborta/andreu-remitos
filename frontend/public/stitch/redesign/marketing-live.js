@@ -2982,16 +2982,242 @@
   }
 
   /* ─── Resultados ─── */
+  var analiticaFlash = null;
+
+  var STATUS_ES = {
+    en_curso: "En curso",
+    solicitado: "Solicitado",
+    asignado: "Asignado",
+    cancelado: "Cancelado",
+    confirmado: "Confirmado",
+    pendiente_revision: "Pendiente",
+    incompleto: "Incompleto",
+    proposed: "Propuesta",
+    approved: "Aprobada",
+    active: "Activa",
+    draft: "Borrador",
+    published: "Publicada",
+    nuevo: "Nuevo",
+    en_proceso: "En proceso",
+    escalado: "Escalado",
+    resuelto: "Resuelto",
+    nueva: "Nueva",
+    en_gestion: "En gestión",
+    resuelta: "Resuelta",
+  };
+
+  function labelStatus(key) {
+    return STATUS_ES[key] || String(key || "").replace(/_/g, " ");
+  }
+
+  function barChart(title, hint, rows, tone) {
+    rows = rows || [];
+    var max = rows.reduce(function (m, r) {
+      return Math.max(m, Number(r.value) || 0);
+    }, 1);
+    var color = tone || "bg-blue-600";
+    var body = rows.length
+      ? rows
+          .map(function (r) {
+            var value = Number(r.value) || 0;
+            var pct = Math.max(value ? 8 : 0, Math.round((value / max) * 100));
+            return (
+              '<div class="space-y-1">' +
+              '<div class="flex items-center justify-between gap-3 text-[12px]">' +
+              '<span class="text-slate-600">' +
+              esc(r.label) +
+              "</span>" +
+              '<span class="font-semibold text-slate-900">' +
+              esc(String(value)) +
+              "</span></div>" +
+              '<div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">' +
+              '<div class="h-full rounded-full ' +
+              color +
+              '" style="width:' +
+              pct +
+              '%"></div></div></div>'
+            );
+          })
+          .join("")
+      : emptyState("Sin datos para graficar.");
+    return (
+      '<section class="' +
+      CARD +
+      '">' +
+      '<div class="flex items-start justify-between gap-3 mb-4">' +
+      "<div><h3 class=\"text-[15px] font-bold text-slate-900\">" +
+      esc(title) +
+      "</h3>" +
+      (hint ? '<p class="mt-1 text-[12px] text-slate-500">' + esc(hint) + "</p>" : "") +
+      "</div>" +
+      icon("bar_chart", 20) +
+      "</div>" +
+      '<div class="space-y-3">' +
+      body +
+      "</div></section>"
+    );
+  }
+
+  function donutChart(title, hint, rows) {
+    rows = (rows || []).filter(function (r) {
+      return Number(r.value) > 0;
+    });
+    var total = rows.reduce(function (n, r) {
+      return n + (Number(r.value) || 0);
+    }, 0);
+    var colors = ["#2563eb", "#0f766e", "#d97706", "#e11d48", "#64748b", "#7c3aed"];
+    var acc = 0;
+    var stops = rows
+      .map(function (r, i) {
+        var start = total ? (acc / total) * 360 : 0;
+        acc += Number(r.value) || 0;
+        var end = total ? (acc / total) * 360 : 0;
+        return colors[i % colors.length] + " " + start + "deg " + end + "deg";
+      })
+      .join(", ");
+    var legend = rows
+      .map(function (r, i) {
+        return (
+          '<div class="flex items-center justify-between gap-3 text-[12px]">' +
+          '<span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full" style="background:' +
+          colors[i % colors.length] +
+          '"></span>' +
+          esc(r.label) +
+          "</span>" +
+          '<span class="font-semibold text-slate-900">' +
+          esc(String(r.value)) +
+          "</span></div>"
+        );
+      })
+      .join("");
+    return (
+      '<section class="' +
+      CARD +
+      '">' +
+      '<div class="mb-4"><h3 class="text-[15px] font-bold text-slate-900">' +
+      esc(title) +
+      "</h3>" +
+      (hint ? '<p class="mt-1 text-[12px] text-slate-500">' + esc(hint) + "</p>" : "") +
+      "</div>" +
+      '<div class="flex flex-col sm:flex-row items-center gap-5">' +
+      '<div class="relative h-36 w-36 shrink-0 rounded-full" style="background:conic-gradient(' +
+      (stops || "#e2e8f0 0deg 360deg") +
+      ')">' +
+      '<div class="absolute inset-5 rounded-full bg-white flex flex-col items-center justify-center">' +
+      '<div class="text-[22px] font-bold text-slate-900">' +
+      esc(String(total)) +
+      "</div>" +
+      '<div class="text-[10px] uppercase tracking-wide text-slate-500">Total</div>' +
+      "</div></div>" +
+      '<div class="w-full space-y-2">' +
+      (legend || emptyState("Sin datos para graficar.")) +
+      "</div></div></section>"
+    );
+  }
+
+  function rowsFromMap(map) {
+    return Object.keys(map || {}).map(function (k) {
+      return { label: labelStatus(k), value: map[k] };
+    });
+  }
+
+  function refreshResultados(flash) {
+    if (flash) analiticaFlash = flash;
+    return api("/api/marketing/resultados")
+      .then(function (data) {
+        mount(renderResultados(data), wireResultados);
+      })
+      .catch(function (err) {
+        toast((err && err.message) || "No se pudo actualizar Analítica.", "err");
+        throw err;
+      });
+  }
+
   function renderResultados(data) {
     var c = data.counts || {};
+    var ops = data.operations || {};
+    var viajes = ops.viajes || {};
+    var remitos = ops.remitos || {};
+    var reclamos = ops.reclamos || {};
+    var incidencias = ops.incidencias || {};
+    var eta = ops.eta || {};
+    var evidence = ops.evidence || {};
     var recs = data.recommendations || [];
+    var runs = data.runs || [];
+    var goals = data.goals || [];
+    var latest = runs[0] || null;
+
+    var flashHtml = "";
+    if (analiticaFlash && analiticaFlash.text) {
+      flashHtml =
+        '<div class="rounded-2xl border px-4 py-3 text-[13px] font-semibold ' +
+        (analiticaFlash.tone === "err"
+          ? "border-rose-200 bg-rose-50 text-rose-800"
+          : "border-emerald-200 bg-emerald-50 text-emerald-800") +
+        '">' +
+        esc(analiticaFlash.text) +
+        "</div>";
+    }
+
+    var goalOpts = goals
+      .map(function (g) {
+        return '<option value="' + esc(g.key) + '">' + esc(g.label) + "</option>";
+      })
+      .join("");
+
+    var analysisHtml = latest
+      ? '<article class="rounded-2xl border border-emerald-200 bg-white p-4 space-y-3">' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+        '<h3 class="text-[15px] font-bold text-slate-900">' +
+        esc(latest.title || latest.concept) +
+        "</h3>" +
+        badge(latest.status || "ready") +
+        "</div>" +
+        '<div class="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Concepto</div><p class="mt-1 text-[13px] text-slate-800">' +
+        esc(latest.concept) +
+        "</p></div>" +
+        '<div class="rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-blue-700">Criterio</div><p class="mt-1 text-[13px] text-slate-800">' +
+        esc(latest.criterionSummary || "") +
+        "</p></div>" +
+        '<p class="text-[13px] leading-6 text-slate-700">' +
+        esc(latest.diagnosis || "") +
+        "</p>" +
+        ((latest.recommendations || []).length
+          ? '<div class="grid md:grid-cols-2 gap-2">' +
+            latest.recommendations
+              .map(function (r) {
+                return (
+                  '<div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">' +
+                  '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">' +
+                  esc(r.agent || "agente") +
+                  " · " +
+                  esc(r.action || "") +
+                  "</div>" +
+                  '<p class="mt-1 text-[13px] text-slate-800">' +
+                  esc(r.reason || "") +
+                  "</p>" +
+                  (r.route
+                    ? '<button type="button" data-act="1" data-mkt-go="' +
+                      esc(r.route) +
+                      '" class="' +
+                      BTN_SECONDARY +
+                      ' mt-2">Abrir</button>'
+                    : "") +
+                  "</div>"
+                );
+              })
+              .join("") +
+            "</div>"
+          : "") +
+        "</article>"
+      : emptyState("Todavía no hay un análisis. Pedile a Analítica un concepto y un criterio.");
 
     var recHtml = recs.length
       ? recs
           .map(function (r) {
             return (
-              '<div class="flex flex-wrap items-start justify-between gap-3 py-3 border-b border-slate-100 last:border-0">' +
-              "<div>" +
+              '<article class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center gap-3">' +
+              '<div class="min-w-0 flex-1">' +
               '<div class="mb-1">' +
               badge(r.level) +
               "</div>" +
@@ -2999,70 +3225,176 @@
               esc(r.text) +
               "</p></div>" +
               (r.route
-                ? '<button type="button" data-mkt-go="' +
+                ? '<button type="button" data-act="1" data-mkt-go="' +
                   esc(r.route) +
                   '" class="' +
                   BTN_SECONDARY +
                   ' shrink-0">Abrir</button>'
                 : "") +
-              "</div>"
+              "</article>"
             );
           })
           .join("")
       : emptyState("Sin recomendaciones.");
 
-    function breakdown(obj, title) {
-      obj = obj || {};
-      var keys = Object.keys(obj);
-      if (!keys.length) return "";
-      return (
-        '<div class="' +
-        CARD +
-        '"><h3 class="text-[13px] font-bold text-slate-900 mb-2">' +
-        esc(title) +
-        "</h3>" +
-        keys
-          .map(function (k) {
-            return (
-              '<div class="flex justify-between text-[12px] py-1.5 border-b border-slate-50 last:border-0">' +
-              "<span class=\"text-slate-600\">" +
-              esc(k) +
-              '</span><span class="font-semibold text-slate-900">' +
-              esc(String(obj[k])) +
-              "</span></div>"
-            );
-          })
-          .join("") +
-        "</div>"
-      );
-    }
+    var remitoHint =
+      remitos.live > 0
+        ? remitos.live + " remitos propios y " + (remitos.seed || 0) + " de carga inicial"
+        : "Los remitos cargados hoy vienen de la carga inicial del módulo";
 
     return (
       '<div class="space-y-5">' +
       opsBanner(true, null, data.workspaceName) +
       pageHeader(
         "Analítica",
-        "Desempeño del motor de marketing y próximos movimientos.",
+        "El agente mide la operación de SOL y el trabajo de marketing, y arma el diagnóstico con concepto y criterio.",
         "monitoring",
       ) +
-      cleexsScoreBlock(data.cleexs) +
-      '<div class="grid grid-cols-2 lg:grid-cols-4 gap-3">' +
-      statCard("Campañas", c.campaigns) +
-      statCard("Ofertas", c.offers, (c.offersExpired || 0) + " vencidas") +
-      statCard("Piezas", c.pieces, (c.publications || 0) + " publicadas") +
-      statCard("Difusión", c.diffusionOpportunities) +
+      flashHtml +
+      '<div class="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white p-5">' +
+      '<div class="flex flex-wrap items-start justify-between gap-4">' +
+      "<div>" +
+      '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Operación SOL</div>' +
+      '<div class="mt-1 text-[28px] font-bold tracking-tight">Tablero con datos del sistema</div>' +
+      '<p class="mt-2 text-[13px] text-slate-300 max-w-2xl">Viajes, remitos, reclamos, incidencias, ETA y evidencias salen de los módulos reales. Cleexs en vivo no está conectado, así que el score de muestra no se muestra como resultado.</p>' +
       "</div>" +
-      '<div class="' +
+      '<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 min-w-[240px]">' +
+      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Viajes</div><div class="text-[22px] font-bold">' +
+      esc(String(viajes.total ?? "—")) +
+      "</div></div>" +
+      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">En curso</div><div class="text-[22px] font-bold">' +
+      esc(String(viajes.enCurso ?? "—")) +
+      "</div></div>" +
+      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Remitos</div><div class="text-[22px] font-bold">' +
+      esc(String(remitos.total ?? "—")) +
+      "</div></div>" +
+      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Reclamos abiertos</div><div class="text-[22px] font-bold">' +
+      esc(String(reclamos.abiertos ?? "—")) +
+      "</div></div>" +
+      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Incidencias</div><div class="text-[22px] font-bold">' +
+      esc(String(incidencias.abiertas ?? "—")) +
+      "</div></div>" +
+      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Demoras ETA</div><div class="text-[22px] font-bold">' +
+      esc(String(eta.demorasAbiertas ?? "—")) +
+      "</div></div>" +
+      "</div></div></div>" +
+      '<section class="' +
       CARD +
-      '"><h2 class="text-[15px] font-bold text-slate-900 mb-2">Recomendaciones</h2>' +
-      recHtml +
+      ' border-blue-200 bg-gradient-to-br from-white to-blue-50/40">' +
+      '<div class="flex flex-wrap items-start justify-between gap-3 mb-4">' +
+      "<div>" +
+      '<h2 class="text-[18px] font-bold text-slate-900">Pedirle un análisis a Analítica</h2>' +
+      '<p class="mt-1 text-[13px] text-slate-600">Decile el concepto y el criterio. El agente cruza la operación y el trabajo de marketing.</p>' +
       "</div>" +
-      '<div class="grid md:grid-cols-3 gap-3">' +
-      breakdown(c.campaignsByStatus, "Campañas por estado") +
-      breakdown(c.emailsByStatus, "Emails por estado") +
-      breakdown(c.piecesByStatus, "Piezas por estado") +
-      "</div></div>"
+      '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de resultados</span>' +
+      "</div>" +
+      '<form id="mkt-analitica" class="space-y-3.5">' +
+      '<div><label class="' +
+      LABEL +
+      '">Concepto</label><textarea name="concept" class="' +
+      TEXTAREA +
+      '" required minlength="8" placeholder="Ej. Ver si la operación sostiene la promesa de última milla"></textarea></div>' +
+      '<div><label class="' +
+      LABEL +
+      '">Criterio</label><textarea name="criteria" class="' +
+      TEXTAREA +
+      '" placeholder="Ej. Priorizar desvíos abiertos, no inventar scores y pasar solo lo accionable"></textarea></div>' +
+      '<div class="grid sm:grid-cols-2 gap-3">' +
+      '<div><label class="' +
+      LABEL +
+      '">Público</label><input name="audience" class="' +
+      INPUT +
+      '" placeholder="Ej. gerencia de operaciones"/></div>' +
+      '<div><label class="' +
+      LABEL +
+      '">Objetivo</label><select name="goal" class="' +
+      SELECT +
+      '">' +
+      goalOpts +
+      "</select></div></div>" +
+      '<button type="submit" data-act="1" class="' +
+      BTN_PRIMARY +
+      ' h-10 px-5">' +
+      icon("monitoring", 16) +
+      " Generar análisis</button></form></section>" +
+      '<section class="space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Último análisis</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Diagnóstico con concepto, criterio y números de la operación.</p></div>' +
+      analysisHtml +
+      "</section>" +
+      '<div class="grid lg:grid-cols-2 gap-3">' +
+      donutChart("Viajes por estado", "Fuente: módulo Viajes", rowsFromMap(viajes.byStatus)) +
+      barChart("Remitos por estado", remitoHint, rowsFromMap(remitos.byStatus), "bg-teal-600") +
+      barChart(
+        "Reclamos e incidencias",
+        "Abiertos contra el total de cada módulo",
+        [
+          { label: "Reclamos abiertos", value: reclamos.abiertos || 0 },
+          { label: "Reclamos resueltos", value: reclamos.resuelto || 0 },
+          { label: "Incidencias abiertas", value: incidencias.abiertas || 0 },
+          { label: "Incidencias resueltas", value: incidencias.resuelta || 0 },
+        ],
+        "bg-amber-500",
+      ) +
+      barChart(
+        "ETA y evidencias",
+        "Cola de estimados y POD",
+        [
+          { label: "En cola ETA", value: eta.enCola || 0 },
+          { label: "Con ETA", value: eta.conEta || 0 },
+          { label: "Demoras abiertas", value: eta.demorasAbiertas || 0 },
+          { label: "POD ok", value: evidence.ok || 0 },
+          { label: "POD pendientes", value: evidence.pendientes || 0 },
+        ],
+        "bg-indigo-600",
+      ) +
+      "</div>" +
+      '<div class="grid lg:grid-cols-3 gap-3">' +
+      barChart("Campañas por estado", "Módulo Marketing", rowsFromMap(c.campaignsByStatus), "bg-blue-600") +
+      barChart("Piezas por estado", (c.publications || 0) + " publicadas", rowsFromMap(c.piecesByStatus), "bg-violet-600") +
+      barChart("Emails por estado", "Borradores del módulo", rowsFromMap(c.emailsByStatus), "bg-slate-700") +
+      "</div>" +
+      '<section class="space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Próximos movimientos</h2>' +
+      '<p class="mt-1 text-[12px] text-slate-500">Cada recomendación abre el módulo donde se puede actuar.</p></div>' +
+      recHtml +
+      "</section></div>"
     );
+  }
+
+  function wireResultados(root) {
+    var form = root.querySelector("#mkt-analitica");
+    if (!form) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var concept = String((form.concept && form.concept.value) || "").trim();
+      if (concept.length < 8) {
+        toast("Contá el concepto del análisis.", "err");
+        return;
+      }
+      var btn = form.querySelector('button[type="submit"]');
+      var restore = setBusy(btn, "Generando…");
+      mut(
+        "/api/marketing/resultados",
+        {
+          method: "POST",
+          body: {
+            concept: concept,
+            criteria: String((form.criteria && form.criteria.value) || "").trim() || undefined,
+            audience: String((form.audience && form.audience.value) || "").trim() || undefined,
+            goal: String((form.goal && form.goal.value) || "visibilidad"),
+          },
+        },
+        "Análisis generado",
+        function (data) {
+          var run = data && data.run;
+          refreshResultados({
+            tone: "ok",
+            text: run && run.concept ? "Análisis listo: " + run.concept : "Análisis listo",
+          });
+        },
+      ).then(function (data) {
+        if (!data) restore();
+      });
+    });
   }
 
   function wireNav(root) {
@@ -3136,11 +3468,7 @@
     }
 
     if (key === "resultados") {
-      api("/api/marketing/resultados")
-        .then(function (data) {
-          mount(renderResultados(data), null);
-        })
-        .catch(errorMain);
+      refreshResultados().catch(errorMain);
       return;
     }
 
