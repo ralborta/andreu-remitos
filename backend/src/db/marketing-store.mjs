@@ -16,6 +16,7 @@ const COLLECTIONS = [
   "growthOpportunities",
   "growthRuns",
   "visibilityRuns",
+  "resultadosRuns",
 ];
 
 function emptyDb() {
