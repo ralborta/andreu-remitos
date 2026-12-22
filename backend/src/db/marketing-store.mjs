@@ -567,6 +567,51 @@ export function ensureSeed() {
     }),
   ];
 
+  db.resultadosRuns = [
+    stamp({
+      id: mktId("res"),
+      status: "ready",
+      title: "¿La operación sostiene la promesa de última milla?",
+      concept: "¿La operación sostiene la promesa de última milla?",
+      criterionSummary:
+        "Público: Operación, Comercial, Marketing · Criterio: Viajes, remitos, reclamos y acciones comerciales",
+      diagnosis:
+        "El análisis cruza la operación y el marketing de Empliados Logística para detectar puntos de atención antes de lanzar nuevas campañas. Priorizá incidencias y reclamos abiertos, y alineá la vigencia de las promociones con la capacidad real de entrega.",
+      recommendations: [
+        {
+          agent: "operación",
+          action: "Operación / disponibilidad",
+          reason: "Revisá viajes en curso y capacidad antes de prometer plazos agresivos.",
+          route: "/agentes/viajes",
+          level: "media",
+        },
+        {
+          agent: "operación",
+          action: "Operación / SLA y reclamos",
+          reason: "Los reclamos abiertos afectan la percepción comercial de última milla.",
+          route: "/agentes/reclamos",
+          level: "alta",
+        },
+        {
+          agent: "operación",
+          action: "Operación / incidencias",
+          reason: "Cerrá incidencias críticas antes de comunicar nuevas promesas de servicio.",
+          route: "/agentes/incidencias",
+          level: "alta",
+        },
+        {
+          agent: "promociones",
+          action: "Promociones / vigencia comercial",
+          reason: "Renovás o archivalas ofertas vencidas para no comunicar precios viejos.",
+          route: "/marketing/ofertas",
+          level: "media",
+        },
+      ],
+      source: "agent",
+      createdAt: isoDaysFromNow(-2),
+    }),
+  ];
+
   db.meta = {
     workspaceName: "Empliados Logística",
     cleexsSnapshot: {

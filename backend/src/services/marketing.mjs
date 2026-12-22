@@ -929,7 +929,7 @@ async function loadOperationsSnapshot() {
   const evidence = resumenEvidence();
   const remitoSeed = remitos.filter((r) => r._seed_demo).length;
   return {
-    source: "sol",
+    source: "empliados",
     viajes: {
       total: viajes.length,
       byStatus: countBy(viajes, "estado"),
@@ -1029,7 +1029,7 @@ export async function getResultados() {
   if (!cleexsLive) {
     recommendations.push({
       level: "media",
-      text: "Cleexs no está conectado en vivo. Analítica mide la operación de SOL y el trabajo del módulo, sin el score de muestra.",
+      text: "Cleexs no está conectado en vivo. Analítica mide la operación de Empliados y el trabajo del módulo, sin el score de muestra.",
       route: "/marketing/visibilidad",
     });
   }

@@ -5655,6 +5655,7 @@
     solicitado: "Solicitado",
     asignado: "Asignado",
     cancelado: "Cancelado",
+    finalizado: "Finalizado",
     confirmado: "Confirmado",
     pendiente_revision: "Pendiente",
     incompleto: "Incompleto",
@@ -5676,6 +5677,46 @@
     return STATUS_ES[key] || String(key || "").replace(/_/g, " ");
   }
 
+  function demoPill() {
+    return (
+      '<span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">' +
+      icon("info", 12) +
+      " Datos demo</span>"
+    );
+  }
+
+  function priorityPill(level) {
+    var s = String(level || "").toLowerCase();
+    var label = s === "alta" ? "Alta" : s === "baja" ? "Baja" : s === "media" ? "Media" : labelStatus(s);
+    var cls =
+      s === "alta"
+        ? "bg-rose-100 text-rose-700"
+        : s === "baja"
+          ? "bg-sky-100 text-sky-700"
+          : "bg-amber-100 text-amber-800";
+    return (
+      '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ' +
+      cls +
+      '">' +
+      esc(label) +
+      "</span>"
+    );
+  }
+
+  function findingIcon(rec) {
+    var blob = String(
+      ((rec && rec.agent) || "") + " " + ((rec && rec.action) || "") + " " + ((rec && rec.route) || ""),
+    ).toLowerCase();
+    if (/reclamo/.test(blob)) return { ico: "headset_mic", tone: "bg-amber-50 text-amber-700" };
+    if (/incidencia/.test(blob)) return { ico: "warning", tone: "bg-rose-50 text-rose-700" };
+    if (/oferta|promo/.test(blob)) return { ico: "sell", tone: "bg-emerald-50 text-emerald-700" };
+    if (/contenido|pieza|public/.test(blob)) return { ico: "newspaper", tone: "bg-violet-50 text-violet-700" };
+    if (/email|correo/.test(blob)) return { ico: "mail", tone: "bg-sky-50 text-sky-700" };
+    if (/eta|demora/.test(blob)) return { ico: "schedule", tone: "bg-sky-50 text-sky-700" };
+    if (/viaje|disponib/.test(blob)) return { ico: "local_shipping", tone: "bg-emerald-50 text-emerald-700" };
+    return { ico: "monitoring", tone: "bg-sky-50 text-sky-700" };
+  }
+
   function barChart(title, hint, rows, tone) {
     rows = rows || [];
     var max = rows.reduce(function (m, r) {
@@ -5691,7 +5732,7 @@
               '<div class="space-y-1">' +
               '<div class="flex items-center justify-between gap-3 text-[12px]">' +
               '<span class="text-slate-600">' +
-              esc(r.label) +
+              esc(brandSafe(r.label)) +
               "</span>" +
               '<span class="font-semibold text-slate-900">' +
               esc(String(value)) +
@@ -5705,18 +5746,14 @@
             );
           })
           .join("")
-      : emptyState("Sin datos para graficar.");
+      : '<div class="text-[12px] text-slate-500">Sin datos para graficar.</div>';
     return (
-      '<section class="' +
-      CARD +
-      '">' +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] h-full">' +
       '<div class="flex items-start justify-between gap-3 mb-4">' +
-      "<div><h3 class=\"text-[15px] font-bold text-slate-900\">" +
+      '<h3 class="text-[15px] font-bold text-slate-900">' +
       esc(title) +
       "</h3>" +
-      (hint ? '<p class="mt-1 text-[12px] text-slate-500">' + esc(hint) + "</p>" : "") +
-      "</div>" +
-      icon("bar_chart", 20) +
+      demoPill() +
       "</div>" +
       '<div class="space-y-3">' +
       body +
@@ -5731,24 +5768,50 @@
     var total = rows.reduce(function (n, r) {
       return n + (Number(r.value) || 0);
     }, 0);
-    var colors = ["#2563eb", "#0f766e", "#d97706", "#e11d48", "#64748b", "#7c3aed"];
+    var colors = ["#10b981", "#e11d48", "#2563eb", "#d97706", "#64748b", "#7c3aed"];
+    var statusColor = {
+      finalizado: "#10b981",
+      cancelado: "#e11d48",
+      en_curso: "#2563eb",
+      asignado: "#d97706",
+      solicitado: "#64748b",
+    };
     var acc = 0;
     var stops = rows
-      .map(function (r, i) {
+      .map(function (r) {
+        var key = String(r.key || r.label || "").toLowerCase();
+        var color = statusColor[key] || colors[0];
         var start = total ? (acc / total) * 360 : 0;
         acc += Number(r.value) || 0;
         var end = total ? (acc / total) * 360 : 0;
-        return colors[i % colors.length] + " " + start + "deg " + end + "deg";
+        return color + " " + start + "deg " + end + "deg";
       })
       .join(", ");
-    var legend = rows
-      .map(function (r, i) {
+    // rebuild with per-row colors for legend
+    var colored = rows.map(function (r, i) {
+      var key = String(r.key || "").toLowerCase();
+      return {
+        label: r.label,
+        value: r.value,
+        color: statusColor[key] || colors[i % colors.length],
+      };
+    });
+    stops = "";
+    acc = 0;
+    colored.forEach(function (r) {
+      var start = total ? (acc / total) * 360 : 0;
+      acc += Number(r.value) || 0;
+      var end = total ? (acc / total) * 360 : 0;
+      stops += (stops ? ", " : "") + r.color + " " + start + "deg " + end + "deg";
+    });
+    var legend = colored
+      .map(function (r) {
         return (
           '<div class="flex items-center justify-between gap-3 text-[12px]">' +
           '<span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full" style="background:' +
-          colors[i % colors.length] +
+          r.color +
           '"></span>' +
-          esc(r.label) +
+          esc(brandSafe(r.label)) +
           "</span>" +
           '<span class="font-semibold text-slate-900">' +
           esc(String(r.value)) +
@@ -5757,13 +5820,12 @@
       })
       .join("");
     return (
-      '<section class="' +
-      CARD +
-      '">' +
-      '<div class="mb-4"><h3 class="text-[15px] font-bold text-slate-900">' +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] h-full">' +
+      '<div class="flex items-start justify-between gap-3 mb-4">' +
+      '<h3 class="text-[15px] font-bold text-slate-900">' +
       esc(title) +
       "</h3>" +
-      (hint ? '<p class="mt-1 text-[12px] text-slate-500">' + esc(hint) + "</p>" : "") +
+      demoPill() +
       "</div>" +
       '<div class="flex flex-col sm:flex-row items-center gap-5">' +
       '<div class="relative h-36 w-36 shrink-0 rounded-full" style="background:conic-gradient(' +
@@ -5772,18 +5834,17 @@
       '<div class="absolute inset-5 rounded-full bg-white flex flex-col items-center justify-center">' +
       '<div class="text-[22px] font-bold text-slate-900">' +
       esc(String(total)) +
-      "</div>" +
-      '<div class="text-[10px] uppercase tracking-wide text-slate-500">Total</div>' +
+      '</div><div class="text-[10px] uppercase tracking-wide text-slate-500">Total</div>' +
       "</div></div>" +
       '<div class="w-full space-y-2">' +
-      (legend || emptyState("Sin datos para graficar.")) +
+      (legend || '<div class="text-[12px] text-slate-500">Sin datos para graficar.</div>') +
       "</div></div></section>"
     );
   }
 
   function rowsFromMap(map) {
     return Object.keys(map || {}).map(function (k) {
-      return { label: labelStatus(k), value: map[k] };
+      return { key: k, label: labelStatus(k), value: map[k] };
     });
   }
 
@@ -5810,8 +5871,11 @@
     var evidence = ops.evidence || {};
     var recs = data.recommendations || [];
     var runs = data.runs || [];
-    var goals = data.goals || [];
     var latest = runs[0] || null;
+    var BTN_BLUE =
+      BTN + " bg-[#2563eb] hover:bg-[#1d4ed8] text-white disabled:opacity-60 disabled:cursor-wait";
+    var BTN_OUTLINE_BLUE =
+      BTN + " border border-sky-300 bg-white hover:bg-sky-50 text-sky-700";
 
     var flashHtml = "";
     if (analiticaFlash && analiticaFlash.text) {
@@ -5821,182 +5885,213 @@
           ? "border-rose-200 bg-rose-50 text-rose-800"
           : "border-emerald-200 bg-emerald-50 text-emerald-800") +
         '">' +
-        esc(analiticaFlash.text) +
+        esc(brandSafe(analiticaFlash.text)) +
         "</div>";
     }
 
-    var goalOpts = goals
-      .map(function (g) {
-        return '<option value="' + esc(g.key) + '">' + esc(g.label) + "</option>";
-      })
-      .join("");
+    var contextoOpts =
+      '<option value="operacion_marketing">Operación + Marketing</option>' +
+      '<option value="empliados_marketing" selected>Empliados + Marketing</option>';
+
+    var findingsSource =
+      latest && (latest.recommendations || []).length
+        ? latest.recommendations
+        : recs.slice(0, 4).map(function (r) {
+            return {
+              agent: "analítica",
+              action: truncate(brandSafe(r.text || "Hallazgo"), 48),
+              reason: brandSafe(r.text || ""),
+              route: r.route,
+              level: r.level,
+            };
+          });
+
+    var findingsHtml = findingsSource.length
+      ? '<div class="grid md:grid-cols-2 gap-3">' +
+        findingsSource
+          .slice(0, 4)
+          .map(function (r) {
+            var ico = findingIcon(r);
+            var level = r.level || (/alta|incidencia|reclamo/i.test(String(r.action || "") + String(r.reason || "")) ? "alta" : "media");
+            return (
+              '<article class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col gap-3">' +
+              '<div class="flex items-start gap-3">' +
+              '<span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ' +
+              ico.tone +
+              '">' +
+              icon(ico.ico, 18) +
+              '</span><div class="min-w-0 flex-1">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+              '<h4 class="text-[13px] font-bold text-slate-900">' +
+              esc(brandSafe(r.action || r.agent || "Hallazgo")) +
+              "</h4>" +
+              priorityPill(level) +
+              '</div><p class="mt-1 text-[12px] text-slate-600 leading-snug">' +
+              esc(brandSafe(truncate(r.reason || "", 120))) +
+              "</p></div></div>" +
+              (r.route
+                ? '<button type="button" data-act="1" data-mkt-go="' +
+                  esc(r.route) +
+                  '" class="' +
+                  BTN_OUTLINE_BLUE +
+                  ' self-start">Abrir →</button>'
+                : "") +
+              "</article>"
+            );
+          })
+          .join("") +
+        "</div>"
+      : "";
 
     var analysisHtml = latest
-      ? '<article class="rounded-2xl border border-emerald-200 bg-white p-4 space-y-3">' +
-        '<div class="flex flex-wrap items-center gap-2">' +
-        '<h3 class="text-[15px] font-bold text-slate-900">' +
-        esc(latest.title || latest.concept) +
+      ? '<div class="space-y-4">' +
+        '<h3 class="text-[18px] font-bold text-slate-900">' +
+        esc(brandSafe(latest.title || latest.concept || "Último análisis")) +
         "</h3>" +
-        badge(latest.status || "ready") +
-        "</div>" +
-        '<div class="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Concepto</div><p class="mt-1 text-[13px] text-slate-800">' +
-        esc(latest.concept) +
-        "</p></div>" +
-        '<div class="rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-blue-700">Criterio</div><p class="mt-1 text-[13px] text-slate-800">' +
-        esc(latest.criterionSummary || "") +
-        "</p></div>" +
+        '<div class="flex flex-wrap gap-2">' +
+        '<span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">Concepto · ' +
+        esc(brandSafe(truncate(latest.concept || "", 60))) +
+        "</span>" +
+        '<span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">Criterio · ' +
+        esc(brandSafe(truncate(latest.criterionSummary || "", 70))) +
+        "</span></div>" +
         '<p class="text-[13px] leading-6 text-slate-700">' +
-        esc(latest.diagnosis || "") +
+        esc(brandSafe(latest.diagnosis || "")) +
         "</p>" +
-        ((latest.recommendations || []).length
-          ? '<div class="grid md:grid-cols-2 gap-2">' +
-            latest.recommendations
-              .map(function (r) {
-                return (
-                  '<div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">' +
-                  '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">' +
-                  esc(r.agent || "agente") +
-                  " · " +
-                  esc(r.action || "") +
-                  "</div>" +
-                  '<p class="mt-1 text-[13px] text-slate-800">' +
-                  esc(r.reason || "") +
-                  "</p>" +
-                  (r.route
-                    ? '<button type="button" data-act="1" data-mkt-go="' +
-                      esc(r.route) +
-                      '" class="' +
-                      BTN_SECONDARY +
-                      ' mt-2">Abrir</button>'
-                    : "") +
-                  "</div>"
-                );
-              })
-              .join("") +
-            "</div>"
-          : "") +
-        "</article>"
+        findingsHtml +
+        "</div>"
       : emptyState("Todavía no hay un análisis. Pedile a Analítica un concepto y un criterio.");
 
     var recHtml = recs.length
-      ? recs
+      ? '<div class="space-y-2.5">' +
+        recs
           .map(function (r) {
             return (
-              '<article class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center gap-3">' +
+              '<article class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 flex flex-wrap items-center gap-3">' +
+              priorityPill(r.level) +
+              '<span class="hidden sm:block w-px h-8 bg-slate-200 shrink-0"></span>' +
               '<div class="min-w-0 flex-1">' +
-              '<div class="mb-1">' +
-              badge(r.level) +
-              "</div>" +
-              '<p class="text-[13px] text-slate-700">' +
-              esc(r.text) +
+              '<div class="text-[13px] font-bold text-slate-900">' +
+              esc(brandSafe(truncate(r.text || "Movimiento", 70))) +
+              '</div><p class="mt-0.5 text-[12px] text-slate-500">' +
+              esc(brandSafe(r.text || "")) +
               "</p></div>" +
               (r.route
                 ? '<button type="button" data-act="1" data-mkt-go="' +
                   esc(r.route) +
                   '" class="' +
-                  BTN_SECONDARY +
-                  ' shrink-0">Abrir</button>'
+                  BTN_OUTLINE_BLUE +
+                  ' shrink-0">Abrir →</button>'
                 : "") +
               "</article>"
             );
           })
-          .join("")
+          .join("") +
+        "</div>"
       : emptyState("Sin recomendaciones.");
 
-    var remitoHint =
-      remitos.live > 0
-        ? remitos.live + " remitos propios y " + (remitos.seed || 0) + " de carga inicial"
-        : "Los remitos cargados hoy vienen de la carga inicial del módulo";
+    var heroMetrics = [
+      { label: "Viajes", value: viajes.total },
+      { label: "En curso", value: viajes.enCurso },
+      { label: "Remitos", value: remitos.total },
+      { label: "Reclamos abiertos", value: reclamos.abiertos },
+      { label: "Incidencias", value: incidencias.abiertas },
+      { label: "Conectividad", value: evidence.ok != null ? evidence.ok : eta.conEta },
+    ];
+
+    var hero =
+      '<section class="rounded-2xl bg-[#0f172a] text-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.08)]">' +
+      '<div class="grid lg:grid-cols-[1.1fr_1fr] gap-0">' +
+      '<div class="p-5 lg:p-6">' +
+      '<div class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">Operación + Marketing</div>' +
+      '<h2 class="mt-2 text-[24px] md:text-[28px] font-bold tracking-tight">Tablero con datos del sistema</h2>' +
+      '<p class="mt-2 text-[13px] text-slate-300 max-w-xl leading-snug">Una lectura integrada de viajes, documentos y acciones comerciales.</p>' +
+      "</div>" +
+      '<div class="p-5 lg:p-6 lg:border-l border-white/10">' +
+      '<div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-4">' +
+      heroMetrics
+        .map(function (m) {
+          return (
+            '<div class="min-w-0">' +
+            '<div class="text-[10px] uppercase tracking-wide text-slate-400">' +
+            esc(m.label) +
+            '</div><div class="mt-1 text-[22px] font-bold tracking-tight">' +
+            esc(String(m.value == null ? "—" : m.value)) +
+            "</div></div>"
+          );
+        })
+        .join("") +
+      "</div></div></div></section>";
+
+    var pageHead =
+      '<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">' +
+      '<div class="flex items-start gap-3 min-w-0">' +
+      '<span class="w-11 h-11 rounded-xl bg-[#2563eb] text-white flex items-center justify-center shrink-0">' +
+      icon("bar_chart", 22) +
+      '</span><div class="min-w-0">' +
+      '<h1 class="text-[22px] md:text-[26px] font-bold tracking-tight text-slate-900">Analítica</h1>' +
+      '<p class="mt-1 text-[13px] text-slate-500 leading-snug">Conectá tu operación y tu marketing para decidir el próximo paso.</p>' +
+      "</div></div>" +
+      demoPill() +
+      "</div>";
 
     return (
       '<div class="space-y-5">' +
-      opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
-      pageHeader(
-        "Analítica",
-        "El agente mide la operación de SOL y el trabajo de marketing, y arma el diagnóstico con concepto y criterio.",
-        "monitoring",
-      ) +
+      pageHead +
       flashHtml +
-      '<div class="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white p-5">' +
-      '<div class="flex flex-wrap items-start justify-between gap-4">' +
-      "<div>" +
-      '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-300">Operación SOL</div>' +
-      '<div class="mt-1 text-[28px] font-bold tracking-tight">Tablero con datos del sistema</div>' +
-      '<p class="mt-2 text-[13px] text-slate-300 max-w-2xl">Viajes, remitos, reclamos, incidencias, ETA y evidencias salen de los módulos reales. Cleexs en vivo no está conectado, así que el score de muestra no se muestra como resultado.</p>' +
-      "</div>" +
-      '<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 min-w-[240px]">' +
-      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Viajes</div><div class="text-[22px] font-bold">' +
-      esc(String(viajes.total ?? "—")) +
-      "</div></div>" +
-      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">En curso</div><div class="text-[22px] font-bold">' +
-      esc(String(viajes.enCurso ?? "—")) +
-      "</div></div>" +
-      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Remitos</div><div class="text-[22px] font-bold">' +
-      esc(String(remitos.total ?? "—")) +
-      "</div></div>" +
-      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Reclamos abiertos</div><div class="text-[22px] font-bold">' +
-      esc(String(reclamos.abiertos ?? "—")) +
-      "</div></div>" +
-      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Incidencias</div><div class="text-[22px] font-bold">' +
-      esc(String(incidencias.abiertas ?? "—")) +
-      "</div></div>" +
-      '<div><div class="text-[10px] uppercase tracking-wide text-slate-400">Demoras ETA</div><div class="text-[22px] font-bold">' +
-      esc(String(eta.demorasAbiertas ?? "—")) +
-      "</div></div>" +
-      "</div></div></div>" +
-      '<section class="' +
-      CARD +
-      ' border-blue-200 bg-gradient-to-br from-white to-blue-50/40">' +
-      '<div class="flex flex-wrap items-start justify-between gap-3 mb-4">' +
-      "<div>" +
-      '<h2 class="text-[18px] font-bold text-slate-900">Pedirle un análisis a Analítica</h2>' +
-      '<p class="mt-1 text-[13px] text-slate-600">Decile el concepto y el criterio. El agente cruza la operación y el trabajo de marketing.</p>' +
-      "</div>" +
-      '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de resultados</span>' +
-      "</div>" +
+      hero +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead(
+        "sky",
+        "chat",
+        "Pedirle un análisis a Analítica",
+        "Describí un concepto y un criterio. Elegí un público y el contexto para obtener un análisis integrado.",
+      ) +
+      '<div class="p-4">' +
       '<form id="mkt-analitica" class="space-y-3.5" novalidate>' +
       '<div><label class="' +
       LABEL +
       '">Concepto</label><textarea name="concept" class="' +
       TEXTAREA +
-      '" required minlength="8" placeholder="Ej. Ver si la operación sostiene la promesa de última milla"></textarea></div>' +
+      '" required minlength="8" placeholder="Ej. ¿La operación sostiene la promesa de última milla?"></textarea></div>' +
       '<div><label class="' +
       LABEL +
       '">Criterio</label><textarea name="criteria" class="' +
       TEXTAREA +
-      '" placeholder="Ej. Priorizar desvíos abiertos, no inventar scores y pasar solo lo accionable"></textarea></div>' +
+      '" placeholder="Ej. Considerando viajes, remitos, reclamos y acciones comerciales."></textarea></div>' +
       '<div class="grid sm:grid-cols-2 gap-3">' +
       '<div><label class="' +
       LABEL +
       '">Público</label><input name="audience" class="' +
       INPUT +
-      '" placeholder="Ej. gerencia de operaciones"/></div>' +
+      '" placeholder="Ej. Operación, Comercial, Marketing"/></div>' +
       '<div><label class="' +
       LABEL +
-      '">Objetivo</label><select name="goal" class="' +
+      '">Contexto</label><select name="contexto" class="' +
       SELECT +
       '">' +
-      goalOpts +
+      contextoOpts +
       "</select></div></div>" +
       formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
-      BTN_PRIMARY +
+      BTN_BLUE +
       ' h-10 px-5">' +
-      icon("monitoring", 16) +
-      " Generar análisis</button></form></section>" +
-      '<section class="space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Último análisis</h2>' +
-      '<p class="mt-1 text-[12px] text-slate-500">Diagnóstico con concepto, criterio y números de la operación.</p></div>' +
+      icon("auto_awesome", 16) +
+      " Generar análisis</button></form></div></section>" +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead("navy", "monitoring", "Último análisis", "", demoPill()) +
+      '<div class="p-4">' +
       analysisHtml +
-      "</section>" +
+      "</div></section>" +
       '<div class="grid lg:grid-cols-2 gap-3">' +
-      donutChart("Viajes por estado", "Fuente: módulo Viajes", rowsFromMap(viajes.byStatus)) +
-      barChart("Remitos por estado", remitoHint, rowsFromMap(remitos.byStatus), "bg-teal-600") +
+      donutChart("Viajes por estado", "", rowsFromMap(viajes.byStatus)) +
+      barChart("Remitos por estado", "", rowsFromMap(remitos.byStatus), "bg-emerald-600") +
       barChart(
         "Reclamos e incidencias",
-        "Abiertos contra el total de cada módulo",
+        "",
         [
           { label: "Reclamos abiertos", value: reclamos.abiertos || 0 },
-          { label: "Reclamos resueltos", value: reclamos.resuelto || 0 },
+          { label: "Reclamos cerrados", value: reclamos.resuelto || 0 },
           { label: "Incidencias abiertas", value: incidencias.abiertas || 0 },
           { label: "Incidencias resueltas", value: incidencias.resuelta || 0 },
         ],
@@ -6004,26 +6099,27 @@
       ) +
       barChart(
         "ETA y evidencias",
-        "Cola de estimados y POD",
+        "",
         [
-          { label: "En cola ETA", value: eta.enCola || 0 },
+          { label: "Estado ETA", value: eta.enCola || 0 },
           { label: "Con ETA", value: eta.conEta || 0 },
-          { label: "Demoras abiertas", value: eta.demorasAbiertas || 0 },
-          { label: "POD ok", value: evidence.ok || 0 },
+          { label: "Desactualizadas", value: eta.demorasAbiertas || 0 },
+          { label: "POD OK", value: evidence.ok || 0 },
           { label: "POD pendientes", value: evidence.pendientes || 0 },
         ],
-        "bg-indigo-600",
+        "bg-blue-600",
       ) +
       "</div>" +
       '<div class="grid lg:grid-cols-3 gap-3">' +
-      barChart("Campañas por estado", "Módulo Marketing", rowsFromMap(c.campaignsByStatus), "bg-blue-600") +
-      barChart("Piezas por estado", (c.publications || 0) + " publicadas", rowsFromMap(c.piecesByStatus), "bg-violet-600") +
-      barChart("Emails por estado", "Borradores del módulo", rowsFromMap(c.emailsByStatus), "bg-slate-700") +
+      barChart("Campañas por estado", "", rowsFromMap(c.campaignsByStatus), "bg-blue-600") +
+      barChart("Piezas por estado", "", rowsFromMap(c.piecesByStatus), "bg-violet-600") +
+      barChart("Emails por estado", "", rowsFromMap(c.emailsByStatus), "bg-slate-800") +
       "</div>" +
-      '<section class="space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Próximos movimientos</h2>' +
-      '<p class="mt-1 text-[12px] text-slate-500">Cada recomendación abre el módulo donde se puede actuar.</p></div>' +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead("navy", "bolt", "Próximos movimientos", "") +
+      '<div class="p-4">' +
       recHtml +
-      "</section></div>"
+      "</div></section></div>"
     );
   }
 
@@ -6038,6 +6134,17 @@
         return;
       }
       clearFormError(form);
+      var criteria = String((form.criteria && form.criteria.value) || "").trim();
+      var contexto = String((form.contexto && form.contexto.value) || "").trim();
+      var contextoLabel =
+        contexto === "empliados_marketing"
+          ? "Empliados + Marketing"
+          : contexto === "operacion_marketing"
+            ? "Operación + Marketing"
+            : "";
+      if (contextoLabel) {
+        criteria = (criteria ? criteria + "\n" : "") + "Contexto: " + contextoLabel;
+      }
       var btn = form.querySelector('button[type="submit"]');
       var restore = setBusy(btn, "Generando…");
       mut(
@@ -6046,9 +6153,9 @@
           method: "POST",
           body: {
             concept: concept,
-            criteria: String((form.criteria && form.criteria.value) || "").trim() || undefined,
+            criteria: criteria || undefined,
             audience: String((form.audience && form.audience.value) || "").trim() || undefined,
-            goal: String((form.goal && form.goal.value) || "visibilidad"),
+            goal: "visibilidad",
           },
         },
         "Análisis generado",
@@ -6056,7 +6163,10 @@
           var run = data && data.run;
           refreshResultados({
             tone: "ok",
-            text: run && run.concept ? "Análisis listo: " + run.concept : "Análisis listo",
+            text:
+              run && run.concept
+                ? "Análisis listo: " + brandSafe(run.concept)
+                : "Análisis listo",
           });
         },
       ).then(function (data) {
