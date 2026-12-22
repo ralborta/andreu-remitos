@@ -22,7 +22,7 @@ const COLLECTIONS = [
 function emptyDb() {
   const db = Object.fromEntries(COLLECTIONS.map((c) => [c, []]));
   db.meta = {
-    workspaceName: "TransitOne",
+    workspaceName: "Empliados Logística",
     cleexsSnapshot: null,
   };
   return db;
@@ -41,7 +41,7 @@ export function readDb() {
       if (!Array.isArray(db[c])) db[c] = [];
     }
     if (!db.meta || typeof db.meta !== "object") {
-      db.meta = { workspaceName: "TransitOne", cleexsSnapshot: null };
+      db.meta = { workspaceName: "Empliados Logística", cleexsSnapshot: null };
     }
     return db;
   } catch {
@@ -79,7 +79,7 @@ function isEmpty(db) {
   return COLLECTIONS.every((c) => !Array.isArray(db[c]) || db[c].length === 0);
 }
 
-/** Siembra datos demo ricos de TransitOne / SOL si el store está vacío. */
+/** Siembra datos demo ricos de TransitOne / Empliados si el store está vacío. */
 export function ensureSeed() {
   const db = readDb();
   if (!isEmpty(db)) return { seeded: false, db };
@@ -143,7 +143,7 @@ export function ensureSeed() {
     stamp({
       id: cat3,
       kind: "producto",
-      name: "SOL Desk — torre de control",
+      name: "Empliados Desk — torre de control",
       description:
         "Plataforma de monitoreo unificado: viajes, remitos, POD, ETA e incidencias en un solo escritorio para operaciones TransitOne.",
       priceText: "Licencia anual por flota",
@@ -201,7 +201,7 @@ export function ensureSeed() {
     stamp({
       id: opp4,
       keyword: "software torre de control logística",
-      cluster: "software SOL",
+      cluster: "software Empliados",
       stage: "mofu",
       status: "in_progress",
       priority: 84,
@@ -209,7 +209,7 @@ export function ensureSeed() {
       demandScore: 75,
       monthlySearches: 720,
       intentLabel: "evaluación de producto",
-      scoreReason: "Alinea con SOL Desk y genera leads de alto valor",
+      scoreReason: "Alinea con Empliados Desk y genera leads de alto valor",
       gscImpressions: 950,
       gscClicks: 61,
     }),
@@ -260,8 +260,8 @@ export function ensureSeed() {
     }),
     stamp({
       id: mktId("qst"),
-      question: "¿SOL Desk se integra con WhatsApp del chofer?",
-      cluster: "software SOL",
+      question: "¿Empliados Desk se integra con WhatsApp del chofer?",
+      cluster: "software Empliados",
       stage: "mofu",
       priority: 80,
       businessFit: 95,
@@ -303,18 +303,18 @@ export function ensureSeed() {
     }),
     stamp({
       id: cmp3,
-      title: "SOL Desk — torre de control: software torre de control logística",
+      title: "Empliados Desk — torre de control: software torre de control logística",
       objective:
-        "Ser más visible en IA y Google con SOL Desk. Posicionar TransitOne como referente en torre de control logística.",
+        "Ser más visible en IA y Google con Empliados Desk. Posicionar TransitOne como referente en torre de control logística.",
       audience: "Gerentes de operaciones y planners de flota",
       sourceType: "catalog",
-      sourceLabel: "SOL Desk — torre de control",
+      sourceLabel: "Empliados Desk — torre de control",
       sourceRefId: cat3,
       status: "proposed",
       startsAt: null,
       endsAt: null,
       brief: {
-        product: { name: "SOL Desk — torre de control", kind: "producto" },
+        product: { name: "Empliados Desk — torre de control", kind: "producto" },
         goal: { key: "visibilidad", label: "Ser más visible en IA y Google" },
       },
     }),
@@ -340,7 +340,7 @@ export function ensureSeed() {
       campaignId: cmp2,
       title: "Demo tracking 30 días",
       description:
-        "Acceso a la vista de tracking y ETA predictivo de TransitOne durante 30 días sin compromiso.",
+        "Acceso a la vista de tracking y ETA predictivo de Empliados Logística durante 30 días sin compromiso.",
       priceText: "Sin cargo",
       discountText: "Prueba gratuita 30 días",
       terms: "Requiere CUIT y al menos 5 viajes activos en el período.",
@@ -375,13 +375,13 @@ export function ensureSeed() {
       body: [
         "Hola,",
         "",
-        "Desde TransitOne queremos compartirte: Distribución urbana última milla.",
+        "Desde Empliados Logística queremos compartirte: Distribución urbana última milla.",
         "",
         "Onboarding última milla sin costo de setup para cuentas nuevas en AMBA.",
         "",
         "Si te interesa, respondé este correo y te ayudamos personalmente.",
         "",
-        "— Equipo de TransitOne",
+        "— Equipo de Empliados Logística",
       ].join("\n"),
       ctaText: "Quiero aprovecharlo",
       ctaUrl: null,
@@ -394,15 +394,15 @@ export function ensureSeed() {
       offerId: ofr2,
       segment: "Personas en etapa de evaluación interesadas en visibilidad de carga",
       subject: "Campaña: tracking de envíos en tiempo real — Prueba gratuita 30 días",
-      preheader: "Probá el tracking y ETA predictivo de TransitOne",
+      preheader: "Probá el tracking y ETA predictivo de Empliados Logística",
       body: [
         "Hola,",
         "",
-        "Desde TransitOne queremos compartirte nuestra demo de tracking.",
+        "Desde Empliados Logística queremos compartirte nuestra demo de tracking.",
         "",
         "Si te interesa, respondé este correo y te ayudamos personalmente.",
         "",
-        "— Equipo de TransitOne",
+        "— Equipo de Empliados Logística",
       ].join("\n"),
       ctaText: "Quiero aprovecharlo",
       ctaUrl: null,
@@ -437,12 +437,12 @@ export function ensureSeed() {
     }),
     stamp({
       id: pce3,
-      title: "SOL Desk: torre de control para flotas argentinas",
+      title: "Empliados Desk: torre de control para flotas argentinas",
       type: "landing",
       status: "approved",
       slug: "sol-desk-torre-control",
       keyword: "software torre de control logística",
-      cluster: { name: "software SOL" },
+      cluster: { name: "software Empliados" },
       publication: null,
     }),
     stamp({
@@ -464,7 +464,7 @@ export function ensureSeed() {
     stamp({
       id: gop1,
       opportunityScore: 86,
-      editorialStatus: "ready",
+      editorialStatus: "review",
       conversation: {
         url: "https://logistica360.com.ar/directorio/operadores",
         domain: "logistica360.com.ar",
@@ -472,33 +472,79 @@ export function ensureSeed() {
         topic: "directorio industria",
       },
       drafts: [
-        { id: mktId("dft"), status: "draft" },
-        { id: mktId("dft"), status: "approved" },
+        {
+          id: mktId("dft"),
+          status: "draft",
+          concept: "Presentar a Empliados Logística como operador de última milla con tracking y POD digital",
+          criterionSummary:
+            "Público: editores de logística · Medio: Directorio de operadores logísticos 2026 · Tema: directorio industria",
+          body: [
+            "Hola, equipo editorial:",
+            "",
+            "Nos gustaría presentar a Empliados Logística como operador de última milla con tracking en tiempo real y POD digital para e-commerce.",
+            "",
+            "Creemos que puede sumar a su directorio 2026 una ficha clara, sin cifras inventadas, orientada a operaciones urbanas.",
+            "",
+            "Si les interesa, respondan este mensaje y les enviamos datos concretos.",
+            "",
+            "— Empliados Logística",
+          ].join("\n"),
+        },
       ],
     }),
     stamp({
       id: gop2,
       opportunityScore: 74,
-      editorialStatus: "review",
+      editorialStatus: "ready",
       conversation: {
         url: "https://www.infologistica.com/menciones/tracking",
         domain: "infologistica.com",
         title: "Especial tracking y visibilidad de carga",
         topic: "tracking",
       },
-      drafts: [{ id: mktId("dft"), status: "draft" }],
+      drafts: [
+        {
+          id: mktId("dft"),
+          status: "approved",
+          concept: "Mostrar tracking con ETA confiable para cargas y e-commerce",
+          criterionSummary:
+            "Público: medios especializados · Medio: Especial tracking · Tema: tracking",
+          body: [
+            "Hola, equipo de Infologistica:",
+            "",
+            "Les proponemos una mención de Empliados Logística sobre tracking con ETA confiable y visibilidad de carga.",
+            "",
+            "— Empliados Logística",
+          ].join("\n"),
+        },
+      ],
     }),
     stamp({
       id: gop3,
       opportunityScore: 68,
-      editorialStatus: "new",
+      editorialStatus: "ready",
       conversation: {
         url: "https://comunidad.ecommerce.org.ar/partners",
         domain: "ecommerce.org.ar",
         title: "Partners logísticos para e-commerce",
         topic: "alianzas",
       },
-      drafts: [],
+      drafts: [
+        {
+          id: mktId("dft"),
+          status: "draft",
+          concept: "Alianza de partners logísticos para e-commerce con Empliados Logística",
+          criterionSummary:
+            "Público: comunidad e-commerce · Medio: Partners logísticos · Tema: alianzas",
+          body: [
+            "Hola, equipo de la comunidad:",
+            "",
+            "Queremos proponer a Empliados Logística como partner logístico para e-commerce, con distribución urbana y tracking.",
+            "",
+            "— Empliados Logística",
+          ].join("\n"),
+        },
+      ],
     }),
   ];
 
@@ -506,19 +552,68 @@ export function ensureSeed() {
     stamp({
       id: grn1,
       status: "completed",
+      concept: "Consulta de menciones",
+      criterionSummary: "Resultados disponibles · 3 medios detectados",
       opportunityCount: 3,
       createdAt: isoDaysFromNow(-7),
     }),
     stamp({
       id: grn2,
       status: "running",
+      concept: "Consulta de menciones",
+      criterionSummary: "Generando y preparando propuestas…",
       opportunityCount: 0,
       createdAt: isoDaysFromNow(-1),
     }),
   ];
 
+  db.resultadosRuns = [
+    stamp({
+      id: mktId("res"),
+      status: "ready",
+      title: "¿La operación sostiene la promesa de última milla?",
+      concept: "¿La operación sostiene la promesa de última milla?",
+      criterionSummary:
+        "Público: Operación, Comercial, Marketing · Criterio: Viajes, remitos, reclamos y acciones comerciales",
+      diagnosis:
+        "El análisis cruza la operación y el marketing de Empliados Logística para detectar puntos de atención antes de lanzar nuevas campañas. Priorizá incidencias y reclamos abiertos, y alineá la vigencia de las promociones con la capacidad real de entrega.",
+      recommendations: [
+        {
+          agent: "operación",
+          action: "Operación / disponibilidad",
+          reason: "Revisá viajes en curso y capacidad antes de prometer plazos agresivos.",
+          route: "/agentes/viajes",
+          level: "media",
+        },
+        {
+          agent: "operación",
+          action: "Operación / SLA y reclamos",
+          reason: "Los reclamos abiertos afectan la percepción comercial de última milla.",
+          route: "/agentes/reclamos",
+          level: "alta",
+        },
+        {
+          agent: "operación",
+          action: "Operación / incidencias",
+          reason: "Cerrá incidencias críticas antes de comunicar nuevas promesas de servicio.",
+          route: "/agentes/incidencias",
+          level: "alta",
+        },
+        {
+          agent: "promociones",
+          action: "Promociones / vigencia comercial",
+          reason: "Renovás o archivalas ofertas vencidas para no comunicar precios viejos.",
+          route: "/marketing/ofertas",
+          level: "media",
+        },
+      ],
+      source: "agent",
+      createdAt: isoDaysFromNow(-2),
+    }),
+  ];
+
   db.meta = {
-    workspaceName: "TransitOne",
+    workspaceName: "Empliados Logística",
     cleexsSnapshot: {
       configured: true,
       snapshot: {
@@ -535,8 +630,8 @@ export function ensureSeed() {
           category: "Logística",
           objective: "Ser la marca más mencionada en consultas de última milla y torre de control",
           description:
-            "TransitOne opera distribución urbana, FTL y la plataforma SOL Desk para torres de control logísticas.",
-          aliases: ["Transit One", "SOL TransitOne", "TransitOne SOL"],
+            "TransitOne opera distribución urbana, FTL y la plataforma Empliados Desk para torres de control logísticas.",
+          aliases: ["Transit One", "Empliados TransitOne", "TransitOne Empliados"],
           competitors: [
             {
               id: "comp_andreani",
