@@ -464,7 +464,7 @@ export function ensureSeed() {
     stamp({
       id: gop1,
       opportunityScore: 86,
-      editorialStatus: "ready",
+      editorialStatus: "review",
       conversation: {
         url: "https://logistica360.com.ar/directorio/operadores",
         domain: "logistica360.com.ar",
@@ -472,33 +472,79 @@ export function ensureSeed() {
         topic: "directorio industria",
       },
       drafts: [
-        { id: mktId("dft"), status: "draft" },
-        { id: mktId("dft"), status: "approved" },
+        {
+          id: mktId("dft"),
+          status: "draft",
+          concept: "Presentar a Empliados Logística como operador de última milla con tracking y POD digital",
+          criterionSummary:
+            "Público: editores de logística · Medio: Directorio de operadores logísticos 2026 · Tema: directorio industria",
+          body: [
+            "Hola, equipo editorial:",
+            "",
+            "Nos gustaría presentar a Empliados Logística como operador de última milla con tracking en tiempo real y POD digital para e-commerce.",
+            "",
+            "Creemos que puede sumar a su directorio 2026 una ficha clara, sin cifras inventadas, orientada a operaciones urbanas.",
+            "",
+            "Si les interesa, respondan este mensaje y les enviamos datos concretos.",
+            "",
+            "— Empliados Logística",
+          ].join("\n"),
+        },
       ],
     }),
     stamp({
       id: gop2,
       opportunityScore: 74,
-      editorialStatus: "review",
+      editorialStatus: "ready",
       conversation: {
         url: "https://www.infologistica.com/menciones/tracking",
         domain: "infologistica.com",
         title: "Especial tracking y visibilidad de carga",
         topic: "tracking",
       },
-      drafts: [{ id: mktId("dft"), status: "draft" }],
+      drafts: [
+        {
+          id: mktId("dft"),
+          status: "approved",
+          concept: "Mostrar tracking con ETA confiable para cargas y e-commerce",
+          criterionSummary:
+            "Público: medios especializados · Medio: Especial tracking · Tema: tracking",
+          body: [
+            "Hola, equipo de Infologistica:",
+            "",
+            "Les proponemos una mención de Empliados Logística sobre tracking con ETA confiable y visibilidad de carga.",
+            "",
+            "— Empliados Logística",
+          ].join("\n"),
+        },
+      ],
     }),
     stamp({
       id: gop3,
       opportunityScore: 68,
-      editorialStatus: "new",
+      editorialStatus: "ready",
       conversation: {
         url: "https://comunidad.ecommerce.org.ar/partners",
         domain: "ecommerce.org.ar",
         title: "Partners logísticos para e-commerce",
         topic: "alianzas",
       },
-      drafts: [],
+      drafts: [
+        {
+          id: mktId("dft"),
+          status: "draft",
+          concept: "Alianza de partners logísticos para e-commerce con Empliados Logística",
+          criterionSummary:
+            "Público: comunidad e-commerce · Medio: Partners logísticos · Tema: alianzas",
+          body: [
+            "Hola, equipo de la comunidad:",
+            "",
+            "Queremos proponer a Empliados Logística como partner logístico para e-commerce, con distribución urbana y tracking.",
+            "",
+            "— Empliados Logística",
+          ].join("\n"),
+        },
+      ],
     }),
   ];
 
@@ -506,12 +552,16 @@ export function ensureSeed() {
     stamp({
       id: grn1,
       status: "completed",
+      concept: "Consulta de menciones",
+      criterionSummary: "Resultados disponibles · 3 medios detectados",
       opportunityCount: 3,
       createdAt: isoDaysFromNow(-7),
     }),
     stamp({
       id: grn2,
       status: "running",
+      concept: "Consulta de menciones",
+      criterionSummary: "Generando y preparando propuestas…",
       opportunityCount: 0,
       createdAt: isoDaysFromNow(-1),
     }),
