@@ -505,6 +505,8 @@ function serializePiece(p) {
     cta: p.cta ?? null,
     source: p.source ?? null,
     catalogItemId: p.catalogItemId ?? null,
+    hashtags: p.hashtags ?? null,
+    channel: p.channel ?? null,
   };
 }
 
@@ -522,6 +524,15 @@ export function getContenidos() {
     {},
   );
   const catalog = listCollection("catalog", { orderBy: "createdAt", order: "desc" });
+  const campaigns = listCollection("campaigns", {
+    take: 40,
+    orderBy: "createdAt",
+    order: "desc",
+  }).map((c) => ({
+    id: c.id,
+    title: c.title,
+    status: c.status,
+  }));
   const questions = listCollection("questions", {
     take: 12,
     orderBy: "priority",
@@ -540,6 +551,7 @@ export function getContenidos() {
     byStatus,
     publications,
     catalog,
+    campaigns,
     questions,
     opportunities,
     types: CONTENT_TYPES,
@@ -642,6 +654,7 @@ export async function createPiece(body) {
     catalogItemId: product?.id ?? null,
     questionId: body?.questionId || signals.question?.id || null,
     ...draft,
+    channel: body?.channel ? String(body.channel).trim().slice(0, 80) : null,
     status: "draft",
   });
   return {
@@ -674,7 +687,21 @@ export function patchPiece(id, body) {
     throw err;
   }
   const patch = {};
-  if (body.status !== undefined) patch.status = body.status;
+  for (const key of [
+    "status",
+    "title",
+    "body",
+    "headline",
+    "subtitle",
+    "kicker",
+    "cta",
+    "excerpt",
+    "concept",
+    "hashtags",
+    "channel",
+  ]) {
+    if (body[key] !== undefined) patch[key] = body[key];
+  }
   const piece = updateItem("pieces", id, patch);
   return { ok: true, piece: serializePiece(piece) };
 }
