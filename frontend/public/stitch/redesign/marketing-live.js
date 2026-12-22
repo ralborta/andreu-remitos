@@ -490,6 +490,9 @@
       ".mkt-piece-card.is-filtered{display:none!important}" +
       ".mkt-filter-pill.is-active[data-filter='draft']{background:#d97706}" +
       ".mkt-filter-pill.is-active[data-filter='ready']{background:#059669}" +
+      ".mkt-filter-pill.is-active[data-filter='active']{background:#059669}" +
+      ".mkt-filter-pill.is-active[data-filter='expired']{background:#e11d48}" +
+      ".mkt-offer-card.is-filtered{display:none!important}" +
       ".mkt-post{width:100%;max-width:280px;aspect-ratio:4/5;border-radius:18px;overflow:hidden;box-shadow:0 12px 28px rgba(15,23,42,.14);background:#fff;display:flex;flex-direction:column;position:relative}" +
       ".mkt-post-lg{max-width:380px}" +
       ".mkt-post-kicker{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}" +
@@ -1130,6 +1133,7 @@
       amber: { bar: "#f59e0b", ico: "bg-amber-50 text-amber-700" },
       blue: { bar: "#2563eb", ico: "bg-sky-50 text-sky-700" },
       green: { bar: "#10b981", ico: "bg-emerald-50 text-emerald-700" },
+      red: { bar: "#f43f5e", ico: "bg-rose-50 text-rose-700" },
     };
     var t = tones[tone] || tones.blue;
     return (
@@ -1140,7 +1144,7 @@
       '<div class="text-[12px] font-semibold text-slate-500">' +
       esc(label) +
       "</div>" +
-      '<span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 ' +
+      '<span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ' +
       t.ico +
       '">' +
       icon(iconName, 18) +
@@ -2614,19 +2618,88 @@
     };
   }
 
+  function offerStatusKey(o) {
+    return String((o && (o.derivedStatus || o.status)) || "").toLowerCase();
+  }
+
+  function offerStatusPill(status) {
+    var s = String(status || "").toLowerCase();
+    var label =
+      s === "draft"
+        ? "Borrador"
+        : s === "expired"
+          ? "Vencida"
+          : s === "active"
+            ? "Activa"
+            : s === "approved"
+              ? "Aprobada"
+              : STATUS_ES[s] || status || "—";
+    var cls = "bg-slate-100 text-slate-700";
+    if (s === "draft") cls = "bg-amber-100 text-amber-800";
+    else if (s === "active") cls = "bg-emerald-100 text-emerald-800";
+    else if (s === "approved") cls = "bg-emerald-50 text-emerald-700 border border-emerald-200";
+    else if (s === "expired") cls = "bg-rose-100 text-rose-700";
+    else if (s === "proposed") cls = "bg-amber-100 text-amber-800";
+    return (
+      '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ' +
+      cls +
+      '">' +
+      esc(label) +
+      "</span>"
+    );
+  }
+
+  function offerBorderTone(status) {
+    var s = String(status || "").toLowerCase();
+    if (s === "expired") return "border-l-rose-500";
+    if (s === "active") return "border-l-emerald-500";
+    if (s === "approved") return "border-l-emerald-400";
+    return "border-l-amber-400";
+  }
+
+  function offerChannelIcons(channels) {
+    var list = Array.isArray(channels) ? channels : [];
+    if (!list.length) list = ["email"];
+    return list
+      .map(function (ch) {
+        var s = String(ch || "").toLowerCase();
+        var label = s === "email" || s === "mail" ? "Email" : s === "web" ? "Web" : s === "whatsapp" ? "WhatsApp" : ch;
+        var ico = label === "Email" ? "mail" : label === "Web" ? "language" : label === "WhatsApp" ? "chat" : "campaign";
+        return (
+          '<span class="inline-flex items-center gap-1 rounded-full bg-slate-50 border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-600">' +
+          icon(ico, 13) +
+          " " +
+          esc(label) +
+          "</span>"
+        );
+      })
+      .join("");
+  }
+
   function renderOfertas(data, catalog) {
     var offers = data.offers || [];
     var campaigns = data.campaigns || [];
-    var items = (catalog && catalog.items) || [];
+    var goals = (catalog && catalog.goals) || [];
     var today = new Date();
     var later = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
-    var drafts = offers.filter(function (o) { return o.status === "draft"; }).length;
+    var BTN_BLUE =
+      BTN + " bg-[#2563eb] hover:bg-[#1d4ed8] text-white disabled:opacity-60 disabled:cursor-wait";
+    var BTN_OUTLINE_BLUE =
+      BTN + " border border-sky-300 bg-white hover:bg-sky-50 text-sky-700";
+    var BTN_ICON_DANGER =
+      "inline-flex items-center justify-center w-9 h-9 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 transition-colors";
+
+    var drafts = offers.filter(function (o) {
+      return o.status === "draft";
+    }).length;
     var live = offers.filter(function (o) {
-      return (o.derivedStatus || o.status) === "active";
+      return offerStatusKey(o) === "active";
     }).length;
     var expired = offers.filter(function (o) {
-      return (o.derivedStatus || o.status) === "expired";
+      return offerStatusKey(o) === "expired";
     }).length;
+    var selectedId =
+      (offerFlash && offerFlash.offerId) || (offers[0] && offers[0].id) || "";
 
     var flashHtml = "";
     if (offerFlash && offerFlash.text) {
@@ -2636,82 +2709,163 @@
           ? "border-rose-200 bg-rose-50 text-rose-800"
           : "border-emerald-200 bg-emerald-50 text-emerald-800") +
         '">' +
-        esc(offerFlash.text) +
+        esc(brandSafe(offerFlash.text)) +
         "</div>";
     }
 
     var campOpts = campaigns
       .map(function (c) {
-        return '<option value="' + esc(c.id) + '">' + esc(truncate(c.title, 80)) + "</option>";
+        return (
+          '<option value="' +
+          esc(c.id) +
+          '">' +
+          esc(brandSafe(truncate(c.title, 80))) +
+          "</option>"
+        );
       })
       .join("");
-    var catOpts = items
-      .map(function (c) {
-        return '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>";
+    var goalOpts = goals
+      .map(function (g) {
+        return '<option value="' + esc(g.key) + '">' + esc(g.label) + "</option>";
       })
       .join("");
 
+    var campColors = ["bg-sky-50 text-sky-700", "bg-amber-50 text-amber-700", "bg-emerald-50 text-emerald-700", "bg-violet-50 text-violet-700"];
     var campHtml = campaigns.length
-      ? campaigns
-          .map(function (c) {
+      ? '<div class="space-y-2.5">' +
+        campaigns
+          .map(function (c, idx) {
             return (
-              '<article class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center gap-3">' +
+              '<article class="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col lg:flex-row lg:items-center gap-3">' +
+              '<span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ' +
+              campColors[idx % campColors.length] +
+              '">' +
+              icon("campaign", 18) +
+              "</span>" +
               '<div class="min-w-0 flex-1">' +
               '<div class="flex flex-wrap items-center gap-2">' +
-              '<h3 class="text-[14px] font-semibold text-slate-900">' +
-              esc(c.title) +
-              "</h3>" +
-              badge(c.status) +
+              '<h3 class="text-[14px] font-bold text-slate-900">' +
+              esc(brandSafe(truncate(c.title, 90))) +
+              '</h3><span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800">Demo</span>' +
+              offerStatusPill(c.status) +
               "</div>" +
-              '<p class="mt-1 text-[12px] text-slate-500">' +
-              esc(truncate(c.objective || "Campaña lista para una promoción.", 140)) +
-              "</p></div>" +
+              '<div class="mt-2 flex flex-wrap gap-1.5">' +
+              offerChannelIcons(["email", "web", "whatsapp"]) +
+              "</div></div>" +
               '<button type="button" data-act="1" data-mkt-offer-campaign="' +
               esc(c.id) +
               '" data-concept="' +
-              esc("Promoción para " + (c.title || "la campaña")) +
+              esc("Promoción para " + brandSafe(c.title || "la campaña")) +
               '" class="' +
-              BTN_SECONDARY +
+              BTN_OUTLINE_BLUE +
               ' shrink-0">' +
-              icon("percent", 16) +
+              icon("sell", 16) +
               " Generar promoción</button></article>"
             );
           })
-          .join("")
+          .join("") +
+        "</div>"
       : emptyState("No hay campañas para armar una promoción.");
 
-    var list = offers.length
+    var offerCards = offers.length
+      ? '<div class="grid lg:grid-cols-2 gap-3">' +
+        offers
+          .map(function (o) {
+            var st = offerStatusKey(o);
+            var filterKey =
+              st === "expired" ? "expired" : st === "active" ? "active" : o.status === "draft" ? "draft" : "other";
+            var searchBlob = brandSafe(
+              [o.title, o.description, o.terms, (o.channels || []).join(" ")].join(" "),
+            ).toLowerCase();
+            var primary =
+              o.status === "draft" || o.status === "approved"
+                ? '<button type="button" data-act="1" data-mkt-offer-activate="' +
+                  esc(o.id) +
+                  '" class="' +
+                  BTN_BLUE +
+                  '">Revisar y activar</button>'
+                : st === "expired"
+                  ? '<button type="button" data-act="1" data-mkt-select-offer="' +
+                    esc(o.id) +
+                    '" class="' +
+                    BTN_OUTLINE_BLUE +
+                    '">Revisar vigencia</button>'
+                  : '<button type="button" data-act="1" data-mkt-select-offer="' +
+                    esc(o.id) +
+                    '" class="' +
+                    BTN_OUTLINE_BLUE +
+                    '">Ver detalle</button>';
+            return (
+              '<article data-mkt-offer-card="' +
+              esc(o.id) +
+              '" data-mkt-filter-status="' +
+              esc(filterKey) +
+              '" data-mkt-offer-search="' +
+              esc(searchBlob) +
+              '" class="mkt-offer-card rounded-2xl border border-slate-200 bg-white border-l-4 ' +
+              offerBorderTone(st) +
+              ' p-4">' +
+              '<div class="flex items-start gap-3">' +
+              '<span class="w-9 h-9 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center shrink-0">' +
+              icon("sell", 18) +
+              "</span>" +
+              '<div class="min-w-0 flex-1 space-y-2">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+              '<h3 class="text-[14px] font-bold text-slate-900">' +
+              esc(brandSafe(truncate(o.title, 90))) +
+              "</h3>" +
+              offerStatusPill(st) +
+              "</div>" +
+              '<div class="flex flex-wrap gap-1.5">' +
+              offerChannelIcons(o.channels) +
+              "</div>" +
+              '<div class="text-[12px] text-slate-500"><span class="font-semibold text-slate-600">Vigencia</span> · ' +
+              esc(fmtDate(o.startsAt)) +
+              " → " +
+              esc(fmtDate(o.endsAt)) +
+              ' <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800">Demo</span></div>' +
+              '<div class="text-[12px] text-slate-500"><span class="font-semibold text-slate-600">Condiciones</span> · ' +
+              esc(brandSafe(truncate(o.terms || o.description || "Sin condiciones", 110))) +
+              "</div>" +
+              '<div class="flex flex-wrap gap-2 pt-1">' +
+              primary +
+              '<button type="button" data-act="1" data-mkt-del-offer="' +
+              esc(o.id) +
+              '" class="' +
+              BTN_ICON_DANGER +
+              '" title="Eliminar" aria-label="Eliminar">' +
+              icon("delete", 18) +
+              "</button></div></div></div></article>"
+            );
+          })
+          .join("") +
+        "</div>"
+      : emptyState("Todavía no hay promociones. Pedile una al agente.");
+
+    var detailHtml = offers.length
       ? offers
           .map(function (o) {
-            var st = o.derivedStatus || o.status;
+            var st = offerStatusKey(o);
+            var active = String(o.id) === String(selectedId);
             var actions = [];
-            if (o.status === "draft") {
+            if (o.status === "draft" || o.status === "approved") {
               actions.push(
-                '<button type="button" data-act="1" data-mkt-offer-status="' +
+                '<button type="button" data-act="1" data-mkt-offer-activate="' +
                   esc(o.id) +
-                  '" data-status="approved" class="' +
-                  BTN_PRIMARY +
-                  '">Aprobar</button>',
+                  '" class="' +
+                  BTN_BLUE +
+                  '">' +
+                  icon("check", 16) +
+                  " Revisar y activar</button>",
               );
             }
-            if (o.status === "approved") {
-              actions.push(
-                '<button type="button" data-act="1" data-mkt-offer-status="' +
-                  esc(o.id) +
-                  '" data-status="active" class="' +
-                  BTN_PRIMARY +
-                  '">Activar</button>',
-              );
-            }
-            if (o.status === "active" || o.status === "approved") {
-              actions.push(
-                '<button type="button" data-act="1" data-mkt-offer-status="' +
-                  esc(o.id) +
-                  '" data-status="archived" class="' +
-                  BTN_SECONDARY +
-                  '">Archivar</button>',
-              );
-            }
+            actions.push(
+              '<button type="button" data-act="1" data-mkt-offer-save="' +
+                esc(o.id) +
+                '" class="' +
+                BTN_OUTLINE_BLUE +
+                '">Guardar</button>',
+            );
             actions.push(
               '<button type="button" data-act="1" data-mkt-del-offer="' +
                 esc(o.id) +
@@ -2719,125 +2873,140 @@
                 BTN_DANGER +
                 '">Eliminar</button>',
             );
-            var channels = (o.channels || [])
-              .map(function (ch) {
-                return (
-                  '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold border border-slate-200 bg-slate-50 text-slate-600">' +
-                  esc(ch) +
-                  "</span>"
-                );
-              })
-              .join(" ");
-            var highlight =
-              offerFlash && offerFlash.offerId === o.id
-                ? " ring-2 ring-emerald-400 border-emerald-300"
-                : "";
             return (
-              '<article data-mkt-offer-card="' +
+              '<div data-mkt-offer-detail="' +
               esc(o.id) +
-              '" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3' +
-              highlight +
+              '" class="mkt-offer-detail space-y-4' +
+              (active ? "" : " hidden") +
               '">' +
-              '<div class="flex flex-wrap items-start justify-between gap-2">' +
-              '<div class="min-w-0">' +
               '<div class="flex flex-wrap items-center gap-2">' +
-              '<h3 class="text-[15px] font-bold text-slate-900">' +
-              esc(o.title) +
+              '<h3 class="text-[16px] font-bold text-slate-900">' +
+              esc(brandSafe(o.title || "Sin título")) +
               "</h3>" +
-              badge(st) +
+              offerStatusPill(st) +
               "</div>" +
-              '<p class="mt-1 text-[13px] text-slate-600">' +
-              esc(o.description) +
-              "</p>" +
-              '<div class="mt-2 flex flex-wrap gap-2 items-center">' +
-              channels +
-              "</div>" +
-              '<div class="mt-2 text-[12px] text-slate-500">' +
-              (o.priceText ? esc(o.priceText) + " · " : "") +
-              (o.discountText ? esc(o.discountText) + " · " : "") +
+              '<form data-mkt-offer-form="' +
+              esc(o.id) +
+              '" class="grid lg:grid-cols-2 gap-3" novalidate>' +
+              '<div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2">' +
+              '<div class="flex items-center gap-1.5 text-[12px] font-semibold text-slate-600">' +
+              icon("mail", 15) +
+              " Mensaje para Email</div>" +
+              '<textarea name="description" class="' +
+              TEXTAREA +
+              ' min-h-[120px] bg-white">' +
+              esc(brandSafe(o.description || "")) +
+              "</textarea></div>" +
+              '<div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2">' +
+              '<div class="flex items-center gap-1.5 text-[12px] font-semibold text-slate-600">' +
+              icon("description", 15) +
+              " Condiciones y restricciones</div>" +
+              '<textarea name="terms" class="' +
+              TEXTAREA +
+              ' min-h-[120px] bg-white">' +
+              esc(brandSafe(o.terms || "")) +
+              "</textarea></div>" +
+              '<div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2">' +
+              '<div class="flex items-center gap-1.5 text-[12px] font-semibold text-slate-600">' +
+              icon("language", 15) +
+              " Texto para Web</div>" +
+              '<textarea name="discountText" class="' +
+              TEXTAREA +
+              ' min-h-[120px] bg-white">' +
+              esc(brandSafe(o.discountText || o.priceText || o.description || "")) +
+              "</textarea></div>" +
+              '<div class="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2">' +
+              '<div class="flex items-center gap-1.5 text-[12px] font-semibold text-slate-600">' +
+              icon("calendar_month", 15) +
+              " Vigencia</div>" +
+              '<div class="text-[13px] text-slate-700 font-semibold">' +
               esc(fmtDate(o.startsAt)) +
               " → " +
               esc(fmtDate(o.endsAt)) +
-              "</div></div></div>" +
-              (o.concept
-                ? '<div class="rounded-xl border border-slate-100 bg-slate-50 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Concepto</div><p class="mt-1 text-[13px] text-slate-800">' +
-                  esc(o.concept) +
-                  "</p></div>"
-                : "") +
-              (o.criterionSummary
-                ? '<div class="rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2"><div class="text-[11px] font-semibold uppercase tracking-wide text-blue-700">Criterio</div><p class="mt-1 text-[13px] text-slate-800">' +
-                  esc(o.criterionSummary) +
-                  "</p></div>"
-                : "") +
-              (o.terms
-                ? '<p class="text-[12px] text-slate-600"><strong>Condiciones:</strong> ' +
-                  esc(o.terms) +
-                  "</p>"
-                : "") +
-              (o.rationale
-                ? '<p class="text-[12px] text-slate-500">' + esc(o.rationale) + "</p>"
-                : "") +
-              '<div class="flex flex-wrap gap-2">' +
+              ' <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800">Demo</span></div>' +
+              '<input type="hidden" name="title" value="' +
+              esc(brandSafe(o.title || "")) +
+              '"/>' +
+              formErrorSlot() +
+              "</div></form>" +
+              '<div class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-3 flex flex-wrap gap-2">' +
               actions.join("") +
-              "</div></article>"
+              "</div></div>"
             );
           })
           .join("")
-      : emptyState("Todavía no hay promociones. Pedile una al agente.");
+      : emptyState("Generá una promoción para ver el detalle acá.");
+
+    var agentBadge =
+      '<span class="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-sky-700 shrink-0">' +
+      icon("auto_awesome", 14) +
+      " Agente de promociones</span>";
+
+    var searchBar =
+      '<div class="relative w-full sm:w-[240px] shrink-0">' +
+      '<span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">' +
+      icon("search", 16) +
+      "</span>" +
+      '<input id="mkt-offer-search" type="search" class="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-[12px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20" placeholder="Buscar promoción..."/></div>';
+
+    var hero =
+      '<div class="rounded-2xl border border-slate-200/90 bg-white px-5 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">' +
+      '<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">' +
+      '<div class="flex items-start gap-3 min-w-0">' +
+      '<span class="w-12 h-12 rounded-xl bg-[#2563eb] text-white flex items-center justify-center shrink-0 text-[22px] font-bold">%</span>' +
+      '<div class="min-w-0">' +
+      '<h1 class="text-[22px] md:text-[26px] font-bold tracking-tight text-slate-900">Promociones</h1>' +
+      '<p class="mt-1 text-[13px] text-slate-500 leading-snug">Prepará ofertas claras para cada canal, con condiciones y vigencia.</p>' +
+      "</div></div>" +
+      '<span class="inline-flex items-center gap-1.5 rounded-full bg-[#0f172a] px-3 py-1.5 text-[12px] font-semibold text-white shrink-0">' +
+      icon("person", 14) +
+      " Revisión humana</span></div></div>";
 
     return (
       '<div class="space-y-5">' +
-      opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
-      pageHeader(
-        "Promociones",
-        "El agente arma la oferta con un concepto y un criterio. Después la revisás, aprobás y activás.",
-        "percent",
-      ) +
+      opsBanner(true, null, data.workspaceName, {
+        hint: "Revisá condiciones y vigencia antes de activar.",
+      }) +
+      hero +
       flashHtml +
-      notice(
-        "El agente no inventa precios. Si no cargás uno, deja la promoción con el beneficio y las condiciones.",
-        "",
-      ) +
       '<div class="grid sm:grid-cols-3 gap-3">' +
-      statCard("Borradores", drafts, "Para revisar") +
-      statCard("Activas", live, "Vigentes ahora") +
-      statCard("Vencidas", expired, "Hay que renovar o archivar") +
+      kpiCard("Borradores", drafts, "", "description", "amber") +
+      kpiCard("Activas", live, "", "play_arrow", "green") +
+      kpiCard("Vencidas", expired, "", "schedule", "red") +
       "</div>" +
-      '<section class="' +
-      CARD +
-      ' border-blue-200 bg-gradient-to-br from-white to-blue-50/40">' +
-      '<div class="flex flex-wrap items-start justify-between gap-3 mb-4">' +
-      "<div>" +
-      '<h2 class="text-[18px] font-bold text-slate-900">Pedirle una promoción al agente</h2>' +
-      '<p class="mt-1 text-[13px] text-slate-600">Decile el concepto y el criterio. El agente arma título, beneficio, canales y condiciones.</p>' +
-      "</div>" +
-      '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Agente de promociones</span>' +
-      "</div>" +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead(
+        "sky",
+        "chat",
+        "Pedirle una promoción al agente",
+        "Describí la promoción que necesitás. El agente preparará una propuesta con mensaje, condiciones y canales.",
+        agentBadge,
+      ) +
+      '<div class="p-4">' +
       '<form id="mkt-offer" class="space-y-3.5" novalidate>' +
       '<div><label class="' +
       LABEL +
-      '">Concepto</label><textarea name="concept" class="' +
+      '">¿Qué querés promocionar? *</label><textarea name="concept" class="' +
       TEXTAREA +
       '" required minlength="8" placeholder="Ej. Onboarding sin costo de setup para cuentas nuevas de última milla"></textarea></div>' +
       '<div><label class="' +
       LABEL +
-      '">Criterio</label><textarea name="criteria" class="' +
+      '">Contexto</label><textarea name="criteria" class="' +
       TEXTAREA +
       '" placeholder="Ej. Solo AMBA, cupo limitado, sin inventar descuentos que no existan"></textarea></div>' +
       '<div class="grid sm:grid-cols-2 gap-3">' +
       '<div><label class="' +
       LABEL +
-      '">Público</label><input name="audience" class="' +
+      '">Nombre *</label><input name="title" class="' +
       INPUT +
-      '" placeholder="Ej. e-commerces en AMBA"/></div>' +
+      '" required minlength="3" placeholder="Ej. Onboarding última milla"/></div>' +
       '<div><label class="' +
       LABEL +
-      '">Servicio</label><select name="catalogItemId" class="' +
+      '">Objetivo *</label><select name="goal" class="' +
       SELECT +
-      '"><option value="">Sin servicio puntual</option>' +
-      catOpts +
-      "</select></div>" +
-      "</div>" +
+      '" required><option value="">Elegí un objetivo</option>' +
+      goalOpts +
+      "</select></div></div>" +
       '<div class="grid sm:grid-cols-2 gap-3">' +
       '<div><label class="' +
       LABEL +
@@ -2845,16 +3014,15 @@
       SELECT +
       '"><option value="">Sin campaña</option>' +
       campOpts +
-      "</select></div>" +
+      '</select></div>' +
       '<div><label class="' +
       LABEL +
-      '">Precio real (opcional)</label><input name="priceText" class="' +
+      '">Condiciones y restricciones</label><input name="terms" class="' +
       INPUT +
-      '" placeholder="Ej. $ 18.500"/></div>' +
-      "</div>" +
+      '" placeholder="Ej. Válido para cuentas nuevas en AMBA"/></div></div>' +
       '<div><label class="' +
       LABEL +
-      '">Canales</label><div class="flex flex-wrap gap-3 text-[13px] text-slate-700">' +
+      '">Canales *</label><div class="flex flex-wrap gap-3 text-[13px] text-slate-700">' +
       '<label class="inline-flex items-center gap-2"><input type="checkbox" name="channel" value="email" checked/> Email</label>' +
       '<label class="inline-flex items-center gap-2"><input type="checkbox" name="channel" value="web" checked/> Web</label>' +
       '<label class="inline-flex items-center gap-2"><input type="checkbox" name="channel" value="whatsapp"/> WhatsApp</label>' +
@@ -2862,71 +3030,165 @@
       '<div class="grid sm:grid-cols-2 gap-3">' +
       '<div><label class="' +
       LABEL +
-      '">Desde</label><input type="date" name="startsAt" class="' +
+      '">Desde *</label><input type="date" name="startsAt" class="' +
       INPUT +
-      '" value="' +
+      '" required value="' +
       ymdFromDate(today) +
       '"/></div>' +
       '<div><label class="' +
       LABEL +
-      '">Hasta</label><input type="date" name="endsAt" class="' +
+      '">Hasta *</label><input type="date" name="endsAt" class="' +
       INPUT +
-      '" value="' +
+      '" required value="' +
       ymdFromDate(later) +
-      '"/></div>' +
-      "</div>" +
+      '"/></div></div>' +
       formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
-      BTN_PRIMARY +
+      BTN_BLUE +
       ' h-10 px-5">' +
-      icon("percent", 16) +
-      " Generar promoción</button></form></section>" +
-      '<section class="' +
-      CARD +
-      ' space-y-3">' +
-      '<div><h2 class="text-[16px] font-bold text-slate-900">Desde una campaña</h2>' +
-      '<p class="mt-1 text-[12px] text-slate-500">Si la promoción es para una campaña, el agente la arma desde acá.</p></div>' +
-      '<div class="space-y-3">' +
+      icon("auto_awesome", 16) +
+      " Generar promoción</button></form></div></section>" +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead(
+        "navy",
+        "layers",
+        "Desde una campaña",
+        "Generá una promoción a partir de una campaña ya creada en el plan.",
+      ) +
+      '<div class="p-4">' +
       campHtml +
       "</div></section>" +
-      '<section class="space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Promociones del agente</h2>' +
-      '<p class="mt-1 text-[12px] text-slate-500">Revisá concepto, criterio y vigencia antes de aprobar o activar.</p></div>' +
-      '<div class="space-y-3">' +
-      list +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead(
+        "navy",
+        "sell",
+        "Promociones del agente",
+        "Gestioná las promociones generadas por el agente y su estado.",
+        searchBar,
+      ) +
+      '<div class="p-4 space-y-4">' +
+      '<div class="flex flex-wrap gap-2" id="mkt-offer-filters">' +
+      '<button type="button" data-act="1" data-filter="all" class="mkt-filter-pill is-active inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Todas (' +
+      offers.length +
+      ")</button>" +
+      '<button type="button" data-act="1" data-filter="draft" class="mkt-filter-pill inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Borradores (' +
+      drafts +
+      ")</button>" +
+      '<button type="button" data-act="1" data-filter="active" class="mkt-filter-pill inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Activas (' +
+      live +
+      ")</button>" +
+      '<button type="button" data-act="1" data-filter="expired" class="mkt-filter-pill inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Vencidas (' +
+      expired +
+      ")</button></div>" +
+      offerCards +
+      "</div></section>" +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead("navy", "article", "Detalle de la promoción", "Revisá mensaje, condiciones y vigencia antes de activar.") +
+      '<div class="p-4" id="mkt-offer-detail-root">' +
+      detailHtml +
       "</div></section></div>"
     );
   }
 
   function wireOfertas(root) {
+    var offerFilter = "all";
+    var offerQuery = "";
+
+    function applyOfferFilters() {
+      root.querySelectorAll(".mkt-offer-card").forEach(function (card) {
+        var status = String(card.getAttribute("data-mkt-filter-status") || "");
+        var blob = String(card.getAttribute("data-mkt-offer-search") || "");
+        var statusOk = offerFilter === "all" || status === offerFilter;
+        var queryOk = !offerQuery || blob.indexOf(offerQuery) >= 0;
+        card.classList.toggle("is-filtered", !(statusOk && queryOk));
+      });
+    }
+
+    function selectOffer(id) {
+      root.querySelectorAll(".mkt-offer-detail").forEach(function (panel) {
+        panel.classList.toggle("hidden", panel.getAttribute("data-mkt-offer-detail") !== id);
+      });
+      var detail = root.querySelector("#mkt-offer-detail-root");
+      if (detail) detail.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    var search = root.querySelector("#mkt-offer-search");
+    if (search) {
+      search.addEventListener("input", function () {
+        offerQuery = String(search.value || "")
+          .trim()
+          .toLowerCase();
+        applyOfferFilters();
+      });
+    }
+    var filters = root.querySelector("#mkt-offer-filters");
+    if (filters) {
+      filters.querySelectorAll("[data-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          offerFilter = String(btn.getAttribute("data-filter") || "all");
+          filters.querySelectorAll("[data-filter]").forEach(function (el) {
+            el.classList.toggle("is-active", el === btn);
+          });
+          applyOfferFilters();
+        });
+      });
+    }
+    root.querySelectorAll("[data-mkt-select-offer]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectOffer(btn.getAttribute("data-mkt-select-offer"));
+      });
+    });
+
     var form = root.querySelector("#mkt-offer");
     if (form) {
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         var fd = new FormData(form);
         var concept = String(fd.get("concept") || "").trim();
+        var title = String(fd.get("title") || "").trim();
+        var goal = String(fd.get("goal") || "").trim();
         if (concept.length < 8) {
-          formError(form, "Contá el concepto de la promoción.", "concept");
+          formError(form, "Contá qué querés promocionar.", "concept");
           return;
         }
-        var priceText = String(fd.get("priceText") || "").trim();
-        if (priceText && !/\d/.test(priceText)) {
-          formError(form, "El precio debe incluir un número (ej: $ 18.500).", "priceText");
+        if (title.length < 3) {
+          formError(form, "Completá el nombre de la promoción.", "title");
+          return;
+        }
+        if (!goal) {
+          formError(form, "Elegí un objetivo.", "goal");
+          return;
+        }
+        if (!fd.get("startsAt") || !fd.get("endsAt")) {
+          formError(form, "Completá la vigencia.", !fd.get("startsAt") ? "startsAt" : "endsAt");
           return;
         }
         clearFormError(form);
         var channels = fd.getAll("channel").map(function (x) {
           return String(x);
         });
+        if (!channels.length) {
+          formError(form, "Elegí al menos un canal.");
+          return;
+        }
+        var criteria = String(fd.get("criteria") || "").trim();
+        var goalLabel = "";
+        var goalOpt = form.querySelector('[name="goal"] option[value="' + goal + '"]');
+        if (goalOpt) goalLabel = goalOpt.textContent;
+        criteria =
+          (criteria ? criteria + "\n" : "") +
+          "Objetivo: " +
+          (goalLabel || goal) +
+          "\nTítulo sugerido: " +
+          title;
         var btn = form.querySelector('button[type="submit"]');
         var restore = setBusy(btn, "Generando…");
         var body = {
           concept: concept,
-          criteria: String(fd.get("criteria") || "").trim() || undefined,
-          audience: String(fd.get("audience") || "").trim() || undefined,
-          catalogItemId: String(fd.get("catalogItemId") || "").trim() || undefined,
+          criteria: criteria || undefined,
           campaignId: String(fd.get("campaignId") || "").trim() || undefined,
-          priceText: priceText || undefined,
-          channels: channels.length ? channels : ["email", "web"],
+          terms: String(fd.get("terms") || "").trim() || undefined,
+          channels: channels,
         };
         var starts = dateInputToIso(fd.get("startsAt"));
         var ends = dateInputToIso(fd.get("endsAt"));
@@ -2936,7 +3198,26 @@
           "/api/marketing/offers",
           { method: "POST", body: body },
           "Promoción generada",
-          afterOfertas("Promoción generada"),
+          function (data) {
+            var offer = data && data.offer;
+            if (offer && offer.id && title) {
+              return api("/api/marketing/offers/" + encodeURIComponent(offer.id), {
+                method: "PATCH",
+                body: { title: title },
+              })
+                .then(function () {
+                  refreshOfertas({
+                    tone: "ok",
+                    text: "Promoción generada: " + title,
+                    offerId: offer.id,
+                  });
+                })
+                .catch(function () {
+                  afterOfertas("Promoción generada")(data);
+                });
+            }
+            afterOfertas("Promoción generada")(data);
+          },
         ).then(function (data) {
           if (!data) restore();
         });
@@ -2963,20 +3244,60 @@
         });
       });
     });
-    root.querySelectorAll("[data-mkt-offer-status]").forEach(function (btn) {
+    root.querySelectorAll("[data-mkt-offer-activate]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-mkt-offer-activate");
+        selectOffer(id);
         mut(
-          "/api/marketing/offers/" + encodeURIComponent(btn.getAttribute("data-mkt-offer-status")),
-          { method: "PATCH", body: { status: btn.getAttribute("data-status") } },
+          "/api/marketing/offers/" + encodeURIComponent(id),
+          { method: "PATCH", body: { status: "active" } },
           "Oferta actualizada",
           function () {
             refreshOfertas({
               tone: "ok",
-              text: "Oferta actualizada.",
-              offerId: btn.getAttribute("data-mkt-offer-status"),
+              text: "Promoción activada.",
+              offerId: id,
             });
           },
         );
+      });
+    });
+    root.querySelectorAll("[data-mkt-offer-save]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-mkt-offer-save");
+        var offerForm = root.querySelector('[data-mkt-offer-form="' + id + '"]');
+        if (!offerForm) return;
+        var fd = new FormData(offerForm);
+        var description = String(fd.get("description") || "").trim();
+        var terms = String(fd.get("terms") || "").trim();
+        var discountText = String(fd.get("discountText") || "").trim();
+        var title = String(fd.get("title") || "").trim();
+        if (description.length < 5) {
+          formError(offerForm, "Completá el mensaje para email.", "description");
+          return;
+        }
+        clearFormError(offerForm);
+        var restore = setBusy(btn, "Guardando…");
+        var patch = {
+          description: description,
+          terms: terms || null,
+          discountText: discountText || null,
+        };
+        if (title) patch.title = title;
+        mut(
+          "/api/marketing/offers/" + encodeURIComponent(id),
+          { method: "PATCH", body: patch },
+          "Promoción guardada",
+          function () {
+            refreshOfertas({
+              tone: "ok",
+              text: "Promoción guardada.",
+              offerId: id,
+            });
+          },
+        ).then(function (data) {
+          if (!data) restore();
+        });
       });
     });
     root.querySelectorAll("[data-mkt-del-offer]").forEach(function (btn) {
@@ -2992,6 +3313,7 @@
         );
       });
     });
+    applyOfferFilters();
   }
 
   /* ─── Visibilidad ─── */
