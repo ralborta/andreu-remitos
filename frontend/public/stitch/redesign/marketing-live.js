@@ -605,10 +605,10 @@
         "err",
       );
     }
-    var name = workspaceName || "TransitOne";
+    var name = "Empliados Logística";
     var sending = opts.sendingEnabled
-      ? "Envío de emails conectado."
-      : "Envío de emails pendiente de conectar dominio.";
+      ? "Envío conectado."
+      : "Envío pendiente de conectar dominio";
     return (
       '<div class="rounded-xl border border-emerald-200/80 bg-emerald-50 px-3.5 py-2 text-[12px] font-semibold text-emerald-800 flex items-start gap-2">' +
       icon("info", 16) +
@@ -1019,6 +1019,7 @@
       .replace(/\bsoftware SOL\b/gi, "software Empliados")
       .replace(/\bSOL TransitOne\b/gi, "Empliados TransitOne")
       .replace(/\bTransitOne SOL\b/gi, "TransitOne Empliados")
+      .replace(/\bTransitOne\b/g, "Empliados Logística")
       .replace(/\bSOL\b/g, "Empliados");
   }
 
@@ -1082,7 +1083,7 @@
     );
   }
 
-  function sectionHead(tone, iconName, title, subtitle) {
+  function sectionHead(tone, iconName, title, subtitle, rightHtml) {
     var wrap =
       tone === "navy"
         ? "bg-[#0f172a] text-white"
@@ -1097,7 +1098,8 @@
       '<div class="px-4 py-3.5 ' +
       wrap +
       '">' +
-      '<div class="flex items-start gap-3">' +
+      '<div class="flex items-start justify-between gap-3">' +
+      '<div class="flex items-start gap-3 min-w-0">' +
       '<span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ' +
       ico +
       '">' +
@@ -1110,7 +1112,9 @@
       (subtitle
         ? '<p class="mt-0.5 text-[12px] leading-snug ' + sub + '">' + esc(subtitle) + "</p>"
         : "") +
-      "</div></div></div>"
+      "</div></div>" +
+      (rightHtml || "") +
+      "</div></div>"
     );
   }
 
@@ -1139,6 +1143,34 @@
       "</div>" +
       (hint
         ? '<div class="pl-1 mt-2 text-[12px] text-slate-500 leading-snug">' + esc(hint) + "</div>"
+        : "") +
+      "</div>"
+    );
+  }
+
+  function softKpiCard(label, value, hint, iconName, tone) {
+    var tones = {
+      amber: "bg-amber-50 text-amber-700",
+      blue: "bg-sky-50 text-sky-700",
+      green: "bg-emerald-50 text-emerald-700",
+    };
+    var ico = tones[tone] || tones.blue;
+    return (
+      '<div class="mkt-card rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] h-full flex flex-col justify-between min-h-[112px]">' +
+      '<div class="flex items-start justify-between gap-2">' +
+      '<div class="text-[12px] font-semibold text-slate-500">' +
+      esc(label) +
+      "</div>" +
+      '<span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ' +
+      ico +
+      '">' +
+      icon(iconName, 18) +
+      "</span></div>" +
+      '<div class="mt-2 text-[28px] font-bold tracking-tight text-slate-900 leading-none">' +
+      esc(String(value == null ? "—" : value)) +
+      "</div>" +
+      (hint
+        ? '<div class="mt-2 text-[12px] text-slate-500 leading-snug">' + esc(hint) + "</div>"
         : "") +
       "</div>"
     );
@@ -1949,12 +1981,62 @@
     };
   }
 
+  function emailStatusPill(status) {
+    var s = String(status || "").toLowerCase();
+    var label = s === "draft" ? "Borrador" : s === "approved" ? "Aprobado" : STATUS_ES[s] || status || "—";
+    var cls = "bg-slate-100 text-slate-700";
+    if (s === "draft") cls = "bg-amber-100 text-amber-800";
+    else if (s === "approved") cls = "bg-emerald-100 text-emerald-800";
+    else if (s === "discarded") cls = "bg-slate-100 text-slate-600";
+    return (
+      '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ' +
+      cls +
+      '">' +
+      esc(label) +
+      "</span>"
+    );
+  }
+
+  function emailCampStatusPill(status) {
+    var s = String(status || "").toLowerCase();
+    var label = STATUS_ES[s] || status || "—";
+    var cls = "bg-slate-100 text-slate-700";
+    if (s === "proposed") cls = "bg-amber-100 text-amber-800";
+    else if (s === "active") cls = "bg-emerald-100 text-emerald-700";
+    else if (s === "approved") cls = "bg-emerald-50 text-emerald-700 border border-emerald-200";
+    return (
+      '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ' +
+      cls +
+      '">' +
+      esc(label) +
+      "</span>"
+    );
+  }
+
   function renderEmail(data, visibilidad) {
     var emails = data.emails || [];
     var campaigns = (data.campaigns || []).filter(function (c) {
       return c.status === "approved" || c.status === "active" || c.status === "proposed";
     });
     var questions = (visibilidad && visibilidad.questions) || [];
+    var BTN_BLUE =
+      BTN + " bg-[#2563eb] hover:bg-[#1d4ed8] text-white disabled:opacity-60 disabled:cursor-wait";
+    var BTN_OUTLINE_BLUE =
+      BTN + " border border-sky-300 bg-white hover:bg-sky-50 text-sky-700";
+    var BTN_ICON_DANGER =
+      "inline-flex items-center justify-center w-9 h-9 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 transition-colors";
+
+    var draftCount = emails.filter(function (e) {
+      return e.status === "draft";
+    }).length;
+    var approvedCount = emails.filter(function (e) {
+      return e.status === "approved";
+    }).length;
+
+    var selectedId =
+      (emailFlash && emailFlash.emailId) ||
+      (emails[0] && emails[0].id) ||
+      "";
 
     var flashHtml = "";
     if (emailFlash && emailFlash.text) {
@@ -1964,65 +2046,122 @@
           ? "border-rose-200 bg-rose-50 text-rose-800"
           : "border-emerald-200 bg-emerald-50 text-emerald-800") +
         '">' +
-        esc(emailFlash.text) +
+        esc(brandSafe(emailFlash.text)) +
         "</div>";
     }
 
     var questionHtml = questions.length
-      ? questions
+      ? '<div class="grid sm:grid-cols-2 gap-3">' +
+        questions
           .map(function (q) {
-            var text = q.question || q.text || q.prompt || "";
+            var text = brandSafe(q.question || q.text || q.prompt || "");
             return (
-              '<article class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center gap-3">' +
+              '<article class="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col gap-3">' +
+              '<div class="flex items-start gap-3">' +
+              '<span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">' +
+              icon("chat", 18) +
+              "</span>" +
               '<div class="min-w-0 flex-1">' +
-              '<div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Pregunta</div>' +
-              '<p class="mt-1 text-[14px] font-semibold text-slate-900">' +
-              esc(text) +
-              "</p></div>" +
+              '<p class="text-[13px] font-semibold text-slate-900 leading-snug">' +
+              esc(truncate(text, 140)) +
+              "</p>" +
+              '<div class="mt-2">' +
+              '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800">Pendiente</span>' +
+              "</div></div></div>" +
               '<button type="button" data-act="1" data-mkt-reply-question="' +
               esc(q.id || "") +
               '" data-request="' +
               esc(text) +
               '" class="' +
-              BTN_PRIMARY +
-              ' shrink-0">' +
-              icon("mail", 16) +
-              " Generar respuesta</button></article>"
+              BTN_OUTLINE_BLUE +
+              ' w-full sm:w-auto self-start">Preparar respuesta →</button></article>'
             );
           })
-          .join("")
-      : emptyState("No hay consultas abiertas. Cargá el pedido del cliente abajo.");
+          .join("") +
+        "</div>"
+      : emptyState("No hay consultas abiertas. Cargá el pedido del cliente arriba.");
 
-    var campHtml = campaigns.length
+    var campRows = campaigns.length
       ? campaigns
           .map(function (c) {
+            var searchBlob = brandSafe(
+              [c.title, c.objective, c.audience, c.sourceLabel].join(" "),
+            ).toLowerCase();
             return (
-              '<article class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center gap-3">' +
-              '<div class="min-w-0 flex-1">' +
-              '<div class="flex flex-wrap items-center gap-2">' +
-              '<h3 class="text-[14px] font-semibold text-slate-900">' +
-              esc(c.title) +
-              "</h3>" +
-              badge(c.status) +
-              "</div>" +
-              '<p class="mt-1 text-[12px] text-slate-500">' +
-              esc(truncate(c.objective || "Campaña lista para armar un correo.", 140)) +
-              "</p></div>" +
+              '<tr class="mkt-email-camp-row border-b border-slate-100 last:border-0" data-mkt-camp-search="' +
+              esc(searchBlob) +
+              '">' +
+              '<td class="py-3.5 pr-3 align-top">' +
+              '<div class="text-[13px] font-bold text-slate-900">' +
+              esc(brandSafe(truncate(c.title, 90))) +
+              '</div><div class="mt-0.5 text-[12px] text-slate-500">' +
+              esc(brandSafe(truncate(c.objective || c.audience || c.sourceLabel || "", 110))) +
+              "</div></td>" +
+              '<td class="py-3.5 pr-3 align-top">' +
+              '<span class="inline-flex items-center gap-1 rounded-full bg-sky-50 text-sky-700 px-2.5 py-1 text-[11px] font-semibold">' +
+              icon("mail", 14) +
+              " Email</span></td>" +
+              '<td class="py-3.5 pr-3 align-top">' +
+              emailCampStatusPill(c.status) +
+              "</td>" +
+              '<td class="py-3.5 text-right align-top">' +
               '<button type="button" data-act="1" data-mkt-gen-email="' +
               esc(c.id) +
               '" class="' +
-              BTN_SECONDARY +
-              ' shrink-0">' +
-              icon("campaign", 16) +
-              " Generar correo</button></article>"
+              BTN_OUTLINE_BLUE +
+              '">Generar email</button></td></tr>'
             );
           })
           .join("")
-      : emptyState("No hay campañas para generar correos.");
+      : '<tr><td colspan="4" class="py-6">' +
+        emptyState("No hay campañas para generar correos.") +
+        "</td></tr>";
 
-    var list = emails.length
+    var listHtml = emails.length
       ? emails
           .map(function (em) {
+            var active = String(em.id) === String(selectedId);
+            return (
+              '<button type="button" data-act="1" data-mkt-email-select="' +
+              esc(em.id) +
+              '" class="mkt-email-item w-full text-left rounded-xl border px-3 py-3 flex items-start gap-3 transition-colors ' +
+              (active
+                ? "border-sky-200 bg-sky-50"
+                : "border-transparent hover:bg-slate-50") +
+              '">' +
+              '<span class="mt-0.5 w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-500 flex items-center justify-center shrink-0">' +
+              icon("description", 16) +
+              "</span>" +
+              '<div class="min-w-0 flex-1">' +
+              '<div class="text-[13px] font-semibold text-slate-900 truncate">' +
+              esc(brandSafe(truncate(em.subject || "Sin asunto", 80))) +
+              '</div><div class="mt-1">' +
+              emailStatusPill(em.status) +
+              "</div></div></button>"
+            );
+          })
+          .join("")
+      : emptyState("Todavía no hay borradores.");
+
+    var detailHtml = emails.length
+      ? emails
+          .map(function (em) {
+            var active = String(em.id) === String(selectedId);
+            var campLabel = "";
+            if (em.campaignId) {
+              for (var i = 0; i < (data.campaigns || []).length; i++) {
+                if (String(data.campaigns[i].id) === String(em.campaignId)) {
+                  campLabel = data.campaigns[i].title;
+                  break;
+                }
+              }
+            }
+            if (!campLabel) {
+              campLabel =
+                em.kind === "reply" || em.source === "reply"
+                  ? "Respuesta a cliente"
+                  : em.segment || "Sin campaña";
+            }
             var actions = [];
             if (em.status === "draft") {
               actions.push(
@@ -2032,150 +2171,296 @@
                   BTN_PRIMARY +
                   '">Aprobar</button>',
               );
-              actions.push(
-                '<button type="button" data-act="1" data-mkt-email-status="' +
-                  esc(em.id) +
-                  '" data-status="discarded" class="' +
-                  BTN_SECONDARY +
-                  '">Descartar</button>',
-              );
             }
+            actions.push(
+              '<button type="button" data-act="1" data-mkt-email-edit="' +
+                esc(em.id) +
+                '" class="' +
+                BTN_BLUE +
+                '">Editar</button>',
+            );
+            actions.push(
+              '<button type="button" data-act="1" data-mkt-email-save="' +
+                esc(em.id) +
+                '" class="' +
+                BTN_SECONDARY +
+                '" disabled>Guardar</button>',
+            );
             actions.push(
               '<button type="button" data-act="1" data-mkt-del-email="' +
                 esc(em.id) +
                 '" class="' +
-                BTN_DANGER +
-                '">Eliminar</button>',
+                BTN_ICON_DANGER +
+                '" title="Eliminar" aria-label="Eliminar">' +
+                icon("delete", 18) +
+                "</button>",
             );
-            var highlight =
-              emailFlash && emailFlash.emailId === em.id
-                ? " ring-2 ring-emerald-400 border-emerald-300"
-                : "";
-            var kindLabel = em.kind === "reply" || em.source === "reply" ? "Respuesta a cliente" : "Campaña";
             return (
-              '<article data-mkt-email-card="' +
+              '<div data-mkt-email-detail="' +
               esc(em.id) +
-              '" class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3' +
-              highlight +
+              '" class="mkt-email-detail space-y-4' +
+              (active ? "" : " hidden") +
               '">' +
-              '<div class="flex flex-wrap items-start justify-between gap-2">' +
-              "<div class=\"min-w-0\">" +
               '<div class="flex flex-wrap items-center gap-2">' +
-              '<h3 class="text-[15px] font-bold text-slate-900">' +
-              esc(em.subject) +
+              '<h3 class="text-[16px] font-bold text-slate-900">' +
+              esc(brandSafe(em.subject || "Sin asunto")) +
               "</h3>" +
-              badge(em.status) +
-              '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold border border-slate-200 bg-slate-50 text-slate-600">' +
-              esc(kindLabel) +
-              "</span></div>" +
-              '<p class="mt-1 text-[12px] text-slate-500">' +
-              esc(em.preheader || "Sin preheader") +
-              " · " +
-              esc(em.segment || "Sin segmento") +
-              "</p></div></div>" +
-              '<pre class="whitespace-pre-wrap text-[13px] leading-6 text-slate-700 bg-slate-50 border border-slate-100 rounded-xl p-4 max-h-64 overflow-auto">' +
-              esc(em.body || "") +
-              "</pre>" +
-              (em.ctaText
-                ? '<div class="text-[12px] text-slate-600">Llamado a la acción: <strong>' +
-                  esc(em.ctaText) +
-                  "</strong></div>"
+              emailStatusPill(em.status) +
+              "</div>" +
+              '<div class="flex items-center gap-1.5 text-[12px] text-slate-500">' +
+              icon("campaign", 15) +
+              " Campaña · " +
+              esc(brandSafe(truncate(campLabel, 100))) +
+              "</div>" +
+              '<form data-mkt-email-form="' +
+              esc(em.id) +
+              '" class="space-y-3" novalidate>' +
+              '<div class="grid sm:grid-cols-2 gap-3">' +
+              '<div><label class="' +
+              LABEL +
+              '">Para</label><select name="segment" class="' +
+              SELECT +
+              '" disabled>' +
+              '<option value="">Seleccionar destinatario</option>' +
+              (em.segment
+                ? '<option value="' +
+                  esc(em.segment) +
+                  '" selected>' +
+                  esc(brandSafe(em.segment)) +
+                  "</option>"
                 : "") +
+              '<option value="Lista general">Lista general</option>' +
+              '<option value="Prospectos AMBA">Prospectos AMBA</option>' +
+              "</select></div>" +
+              '<div><label class="' +
+              LABEL +
+              '">Asunto</label><input name="subject" class="' +
+              INPUT +
+              '" value="' +
+              esc(brandSafe(em.subject || "")) +
+              '" disabled/></div></div>' +
+              '<div><label class="' +
+              LABEL +
+              '">Contenido</label><textarea name="body" class="' +
+              TEXTAREA +
+              ' min-h-[220px]" disabled>' +
+              esc(brandSafe(em.body || "")) +
+              "</textarea></div>" +
+              formErrorSlot() +
+              "</form>" +
+              '<div class="flex flex-wrap items-center justify-between gap-3 pt-1">' +
               '<div class="flex flex-wrap gap-2">' +
               actions.join("") +
-              "</div></article>"
+              "</div>" +
+              '<div class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-600">' +
+              icon("lock", 14) +
+              " Envío pendiente de conectar dominio</div></div></div>"
             );
           })
           .join("")
-      : emptyState("Todavía no hay borradores. Generá una respuesta o un correo de campaña.");
+      : emptyState("Generá una respuesta o un correo de campaña para revisar borradores.");
+
+    var hero =
+      '<div class="rounded-2xl bg-[#0f172a] text-white px-5 py-5 shadow-[0_1px_2px_rgba(15,23,42,0.08)]">' +
+      '<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">' +
+      '<div class="flex items-start gap-3 min-w-0">' +
+      '<span class="w-12 h-12 rounded-xl bg-[#2563eb] text-white flex items-center justify-center shrink-0">' +
+      icon("mail", 24) +
+      "</span>" +
+      '<div class="min-w-0">' +
+      '<h1 class="text-[22px] md:text-[26px] font-bold tracking-tight">Email</h1>' +
+      '<p class="mt-1 text-[13px] text-slate-300 leading-snug">Prepará respuestas y campañas con el contexto de tu operación.</p>' +
+      "</div></div>" +
+      '<span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/10 px-3 py-1.5 text-[12px] font-semibold text-slate-100 shrink-0">' +
+      icon("lock", 14) +
+      " Revisión humana</span></div></div>";
+
+    var infoStrip =
+      '<div class="rounded-xl border border-sky-100 bg-sky-50 px-3.5 py-2.5 text-[12px] font-semibold text-sky-800 flex items-start gap-2">' +
+      icon("info", 16) +
+      "<span>Los correos quedan preparados para revisar. El envío se habilita al conectar el dominio.</span></div>";
+
+    var campSearch =
+      '<div class="relative w-full sm:w-[220px] shrink-0">' +
+      '<span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">' +
+      icon("search", 16) +
+      "</span>" +
+      '<input id="mkt-email-camp-search" type="search" class="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-[12px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20" placeholder="Buscar campaña..."/></div>';
 
     return (
       '<div class="space-y-5">' +
       opsBanner(true, null, data.workspaceName, { sendingEnabled: data.sendingEnabled }) +
-      pageHeader(
-        "Email",
-        "Armá respuestas para clientes que pidieron contacto, y correos de campaña cuando haga falta.",
-        "mail",
-      ) +
+      hero +
       flashHtml +
-      notice(
-        data.sendingEnabled
-          ? "Envío habilitado."
-          : "Los correos quedan en borrador para revisar. El envío real se habilita cuando esté conectado el dominio.",
-        data.sendingEnabled ? "ok" : "",
-      ) +
+      infoStrip +
       '<div class="grid sm:grid-cols-3 gap-3">' +
-      statCard("Borradores", emails.filter(function (e) { return e.status === "draft"; }).length, "Para revisar") +
-      statCard("Aprobados", emails.filter(function (e) { return e.status === "approved"; }).length, "Listos cuando haya envío") +
-      statCard("Consultas", questions.length, "Preguntas abiertas") +
+      softKpiCard("Borradores", draftCount, "Para revisión", "edit", "amber") +
+      softKpiCard("Aprobados", approvedCount, "Listos para tu revisión", "check_circle", "green") +
+      softKpiCard("Consultas", questions.length, "Preguntas de clientes", "chat", "blue") +
       "</div>" +
-      '<section class="' +
-      CARD +
-      ' border-blue-200 bg-gradient-to-br from-white to-blue-50/40">' +
-      '<div class="flex flex-wrap items-start justify-between gap-3 mb-4">' +
-      "<div>" +
-      '<h2 class="text-[18px] font-bold text-slate-900">Responder a un cliente</h2>' +
-      '<p class="mt-1 text-[13px] text-slate-600">Si alguien escribe o pide que lo contacten, armá el correo acá. No hace falta una campaña.</p>' +
-      "</div>" +
-      '<span class="inline-flex items-center rounded-full border border-blue-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-blue-700">Acción principal</span>' +
-      "</div>" +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead("sky", "edit", "Responder a un cliente") +
+      '<div class="p-4 space-y-4">' +
+      '<p class="text-[13px] text-slate-600">Prepará un borrador de respuesta contextual y alineado a tu operación. La IA lo redacta y luego lo revisás.</p>' +
       '<form id="mkt-reply" class="space-y-3.5" novalidate>' +
       '<div class="grid sm:grid-cols-2 gap-3">' +
       '<div><label class="' +
       LABEL +
-      '">Nombre (opcional)</label><input name="contactName" class="' +
+      '">Asunto *</label><input name="subject" class="' +
       INPUT +
-      '" placeholder="Ej. María"/></div>' +
+      '" required minlength="3" placeholder="Ej. Estado de entrega..."/></div>' +
       '<div><label class="' +
       LABEL +
-      '">Canal</label><select name="channel" class="' +
+      '">Canal *</label><select name="channel" class="' +
       SELECT +
-      '"><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="telefono">Teléfono</option><option value="web">Formulario web</option></select></div>' +
+      '" required><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="telefono">Teléfono</option><option value="web">Formulario web</option></select></div>' +
       "</div>" +
       '<div><label class="' +
       LABEL +
-      '">Qué pidió o preguntó</label><textarea name="requestText" class="' +
+      '">¿Qué necesitás responder? *</label><textarea name="requestText" class="' +
       TEXTAREA +
-      '" required minlength="5" placeholder="Ej. Quiere saber tiempos de última milla en CABA y pide que lo llamen"></textarea></div>' +
+      '" required minlength="5" placeholder="Contanos el contexto de la consulta..."></textarea></div>' +
       formErrorSlot() +
       '<button type="submit" data-act="1" class="' +
-      BTN_PRIMARY +
+      BTN_BLUE +
       ' h-10 px-5">' +
-      icon("mail", 16) +
-      " Generar correo</button></form></section>" +
-      '<section class="' +
-      CARD +
-      ' space-y-3">' +
-      '<div><h2 class="text-[16px] font-bold text-slate-900">Preguntas de clientes</h2>' +
-      '<p class="mt-1 text-[12px] text-slate-500">Si ya hay una consulta cargada, generá la respuesta con un clic.</p></div>' +
-      '<div class="space-y-3">' +
+      icon("edit", 16) +
+      " Generar borrador</button></form></div></section>" +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead(
+        "navy",
+        "forum",
+        "Preguntas de clientes",
+        "Consultas frecuentes de tu operación. Prepará borradores con IA y luego revisalos.",
+      ) +
+      '<div class="p-4">' +
       questionHtml +
       "</div></section>" +
-      '<section class="' +
-      CARD +
-      ' space-y-3">' +
-      '<div><h2 class="text-[16px] font-bold text-slate-900">También desde campañas</h2>' +
-      '<p class="mt-1 text-[12px] text-slate-500">Si el correo es para una campaña, generalo desde acá.</p></div>' +
-      '<div class="space-y-3">' +
-      campHtml +
-      "</div></section>" +
-      '<section class="space-y-3"><div><h2 class="text-[16px] font-bold text-slate-900">Borradores</h2>' +
-      '<p class="mt-1 text-[12px] text-slate-500">Revisá, aprobá o descartá antes de cualquier envío.</p></div>' +
-      '<div class="space-y-3">' +
-      list +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead("navy", "campaign", "También desde campañas", null, campSearch) +
+      '<div class="p-4 space-y-3">' +
+      '<p class="text-[13px] text-slate-600">Generá borradores de email para campañas de tu operación logística.</p>' +
+      '<div class="overflow-x-auto">' +
+      '<table class="w-full text-left min-w-[640px]">' +
+      '<thead><tr class="text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-100">' +
+      '<th class="py-2 pr-3 font-semibold">Campaña</th><th class="py-2 pr-3 font-semibold">Canal</th><th class="py-2 pr-3 font-semibold">Estado</th><th class="py-2 font-semibold text-right">Acción</th></tr></thead><tbody>' +
+      campRows +
+      "</tbody></table></div></div></section>" +
+      '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
+      sectionHead(
+        "navy",
+        "mail",
+        "Borradores",
+        "Borradores generados por IA para revisar, ajustar y aprobar.",
+      ) +
+      '<div class="p-4">' +
+      (emails.length
+        ? '<div class="grid lg:grid-cols-[0.9fr_1.4fr] gap-4">' +
+          '<div class="space-y-1.5 max-h-[560px] overflow-auto pr-1">' +
+          listHtml +
+          "</div>" +
+          '<div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">' +
+          detailHtml +
+          "</div></div>"
+        : detailHtml) +
       "</div></section></div>"
     );
   }
 
   function wireEmail(root) {
+    function selectEmail(id) {
+      root.querySelectorAll(".mkt-email-item").forEach(function (btn) {
+        var active = btn.getAttribute("data-mkt-email-select") === id;
+        btn.classList.toggle("border-sky-200", active);
+        btn.classList.toggle("bg-sky-50", active);
+        btn.classList.toggle("border-transparent", !active);
+      });
+      root.querySelectorAll(".mkt-email-detail").forEach(function (panel) {
+        panel.classList.toggle("hidden", panel.getAttribute("data-mkt-email-detail") !== id);
+      });
+    }
+
+    root.querySelectorAll("[data-mkt-email-select]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectEmail(btn.getAttribute("data-mkt-email-select"));
+      });
+    });
+
+    var campSearch = root.querySelector("#mkt-email-camp-search");
+    if (campSearch) {
+      campSearch.addEventListener("input", function () {
+        var q = String(campSearch.value || "")
+          .trim()
+          .toLowerCase();
+        root.querySelectorAll(".mkt-email-camp-row").forEach(function (row) {
+          var blob = String(row.getAttribute("data-mkt-camp-search") || "");
+          row.style.display = !q || blob.indexOf(q) >= 0 ? "" : "none";
+        });
+      });
+    }
+
+    root.querySelectorAll("[data-mkt-email-edit]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-mkt-email-edit");
+        var form = root.querySelector('[data-mkt-email-form="' + id + '"]');
+        if (!form) return;
+        form.querySelectorAll("input, textarea, select").forEach(function (el) {
+          el.disabled = false;
+        });
+        var saveBtn = root.querySelector('[data-mkt-email-save="' + id + '"]');
+        if (saveBtn) saveBtn.disabled = false;
+        var subject = form.querySelector('[name="subject"]');
+        if (subject) {
+          try {
+            subject.focus();
+          } catch (e) {}
+        }
+      });
+    });
+
+    root.querySelectorAll("[data-mkt-email-save]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-mkt-email-save");
+        var form = root.querySelector('[data-mkt-email-form="' + id + '"]');
+        if (!form) return;
+        var fd = new FormData(form);
+        var subject = String(fd.get("subject") || "").trim();
+        var body = String(fd.get("body") || "").trim();
+        var segment = String(fd.get("segment") || "").trim();
+        if (subject.length < 3 || body.length < 5) {
+          formError(form, "Completá asunto y contenido.", subject.length < 3 ? "subject" : "body");
+          return;
+        }
+        clearFormError(form);
+        var restore = setBusy(btn, "Guardando…");
+        var patch = { subject: subject, body: body };
+        if (segment) patch.segment = segment;
+        mut(
+          "/api/marketing/emails/" + encodeURIComponent(id),
+          { method: "PATCH", body: patch },
+          "Borrador guardado",
+          function () {
+            refreshEmail({ tone: "ok", text: "Borrador guardado.", emailId: id });
+          },
+        ).then(function (data) {
+          if (!data) restore();
+        });
+      });
+    });
+
     var reply = root.querySelector("#mkt-reply");
     if (reply) {
       reply.addEventListener("submit", function (e) {
         e.preventDefault();
         var fd = new FormData(reply);
         var requestText = String(fd.get("requestText") || "").trim();
+        var subject = String(fd.get("subject") || "").trim();
+        if (subject.length < 3) {
+          formError(reply, "Completá el asunto.", "subject");
+          return;
+        }
         if (requestText.length < 5) {
-          formError(reply, "Contá qué pidió el cliente.", "requestText");
+          formError(reply, "Contá qué necesitás responder.", "requestText");
           return;
         }
         clearFormError(reply);
@@ -2187,13 +2472,31 @@
             method: "POST",
             body: {
               kind: "reply",
-              contactName: String(fd.get("contactName") || "").trim() || undefined,
-              requestText: requestText,
+              requestText: "Asunto sugerido: " + subject + "\n\n" + requestText,
               channel: String(fd.get("channel") || "email"),
             },
           },
           "Respuesta generada",
-          afterEmail("Respuesta generada"),
+          function (data) {
+            var email = data && data.email;
+            if (email && email.id && subject) {
+              return api("/api/marketing/emails/" + encodeURIComponent(email.id), {
+                method: "PATCH",
+                body: { subject: subject },
+              })
+                .then(function () {
+                  refreshEmail({
+                    tone: "ok",
+                    text: "Respuesta generada: " + subject,
+                    emailId: email.id,
+                  });
+                })
+                .catch(function () {
+                  afterEmail("Respuesta generada")(data);
+                });
+            }
+            afterEmail("Respuesta generada")(data);
+          },
         ).then(function (data) {
           if (!data) restore();
         });

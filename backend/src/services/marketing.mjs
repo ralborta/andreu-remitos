@@ -50,7 +50,7 @@ export function serializeOffer(o) {
 
 function workspaceName() {
   const meta = getMeta();
-  return meta.workspaceName || "TransitOne";
+  return meta.workspaceName || "Empliados Logística";
 }
 
 /**

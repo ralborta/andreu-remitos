@@ -22,7 +22,7 @@ const COLLECTIONS = [
 function emptyDb() {
   const db = Object.fromEntries(COLLECTIONS.map((c) => [c, []]));
   db.meta = {
-    workspaceName: "TransitOne",
+    workspaceName: "Empliados Logística",
     cleexsSnapshot: null,
   };
   return db;
@@ -41,7 +41,7 @@ export function readDb() {
       if (!Array.isArray(db[c])) db[c] = [];
     }
     if (!db.meta || typeof db.meta !== "object") {
-      db.meta = { workspaceName: "TransitOne", cleexsSnapshot: null };
+      db.meta = { workspaceName: "Empliados Logística", cleexsSnapshot: null };
     }
     return db;
   } catch {
@@ -340,7 +340,7 @@ export function ensureSeed() {
       campaignId: cmp2,
       title: "Demo tracking 30 días",
       description:
-        "Acceso a la vista de tracking y ETA predictivo de TransitOne durante 30 días sin compromiso.",
+        "Acceso a la vista de tracking y ETA predictivo de Empliados Logística durante 30 días sin compromiso.",
       priceText: "Sin cargo",
       discountText: "Prueba gratuita 30 días",
       terms: "Requiere CUIT y al menos 5 viajes activos en el período.",
@@ -375,13 +375,13 @@ export function ensureSeed() {
       body: [
         "Hola,",
         "",
-        "Desde TransitOne queremos compartirte: Distribución urbana última milla.",
+        "Desde Empliados Logística queremos compartirte: Distribución urbana última milla.",
         "",
         "Onboarding última milla sin costo de setup para cuentas nuevas en AMBA.",
         "",
         "Si te interesa, respondé este correo y te ayudamos personalmente.",
         "",
-        "— Equipo de TransitOne",
+        "— Equipo de Empliados Logística",
       ].join("\n"),
       ctaText: "Quiero aprovecharlo",
       ctaUrl: null,
@@ -394,15 +394,15 @@ export function ensureSeed() {
       offerId: ofr2,
       segment: "Personas en etapa de evaluación interesadas en visibilidad de carga",
       subject: "Campaña: tracking de envíos en tiempo real — Prueba gratuita 30 días",
-      preheader: "Probá el tracking y ETA predictivo de TransitOne",
+      preheader: "Probá el tracking y ETA predictivo de Empliados Logística",
       body: [
         "Hola,",
         "",
-        "Desde TransitOne queremos compartirte nuestra demo de tracking.",
+        "Desde Empliados Logística queremos compartirte nuestra demo de tracking.",
         "",
         "Si te interesa, respondé este correo y te ayudamos personalmente.",
         "",
-        "— Equipo de TransitOne",
+        "— Equipo de Empliados Logística",
       ].join("\n"),
       ctaText: "Quiero aprovecharlo",
       ctaUrl: null,
@@ -518,7 +518,7 @@ export function ensureSeed() {
   ];
 
   db.meta = {
-    workspaceName: "TransitOne",
+    workspaceName: "Empliados Logística",
     cleexsSnapshot: {
       configured: true,
       snapshot: {
