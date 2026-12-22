@@ -507,6 +507,10 @@
       ".mkt-filter-pill.is-active[data-filter='proposed']{background:#d97706}" +
       ".mkt-filter-pill.is-active[data-filter='active']{background:#059669}" +
       ".mkt-filter-pill.is-active[data-filter='approved']{background:#2563eb}" +
+      ".mkt-filter-pill--navy{border:1px solid rgba(255,255,255,.28)!important;background:transparent!important;color:rgba(255,255,255,.82)!important}" +
+      ".mkt-filter-pill--navy.is-active{background:#fff!important;color:#0f172a!important;border-color:transparent!important}" +
+      ".mkt-filter-pill--navy-blue{border:1px solid rgba(255,255,255,.28)!important;background:transparent!important;color:rgba(255,255,255,.82)!important}" +
+      ".mkt-filter-pill--navy-blue.is-active{background:#2563eb!important;color:#fff!important;border-color:transparent!important}" +
       ".mkt-camp-row[hidden],.mkt-camp-row.is-filtered{display:none!important}" +
       ".mkt-piece-thumb{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#0f172a}" +
       ".mkt-piece-thumb img,.mkt-piece-thumb .mkt-piece-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center}" +
@@ -1317,25 +1321,24 @@
     };
     var t = tones[tone] || tones.blue;
     return (
-      '<div class="mkt-kpi mkt-card rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] h-full flex flex-col justify-between min-h-[112px]" style="--mkt-kpi:' +
+      '<div class="mkt-kpi mkt-card rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] h-full min-h-[112px]" style="--mkt-kpi:' +
       t.bar +
       '">' +
-      '<div class="flex items-start justify-between gap-2 pl-1">' +
-      '<div class="text-[12px] font-semibold text-slate-500">' +
-      esc(label) +
-      "</div>" +
-      '<span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ' +
+      '<div class="flex items-start gap-3 pl-1">' +
+      '<span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ' +
       t.ico +
       '">' +
       icon(iconName, 18) +
-      "</span></div>" +
-      '<div class="pl-1 mt-2 text-[28px] font-bold tracking-tight text-slate-900 leading-none">' +
+      '</span><div class="min-w-0 flex-1">' +
+      '<div class="text-[12px] font-semibold text-slate-500">' +
+      esc(label) +
+      '</div><div class="mt-1 text-[28px] font-bold tracking-tight text-slate-900 leading-none">' +
       esc(String(value == null ? "—" : value)) +
       "</div>" +
       (hint
-        ? '<div class="pl-1 mt-2 text-[12px] text-slate-500 leading-snug">' + esc(hint) + "</div>"
+        ? '<div class="mt-2 text-[12px] text-slate-500 leading-snug">' + esc(hint) + "</div>"
         : "") +
-      "</div>"
+      "</div></div></div>"
     );
   }
 
@@ -1347,23 +1350,22 @@
     };
     var ico = tones[tone] || tones.blue;
     return (
-      '<div class="mkt-card rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] h-full flex flex-col justify-between min-h-[112px]">' +
-      '<div class="flex items-start justify-between gap-2">' +
-      '<div class="text-[12px] font-semibold text-slate-500">' +
-      esc(label) +
-      "</div>" +
-      '<span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ' +
+      '<div class="mkt-card rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] h-full min-h-[112px]">' +
+      '<div class="flex items-start gap-3">' +
+      '<span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ' +
       ico +
       '">' +
       icon(iconName, 18) +
-      "</span></div>" +
-      '<div class="mt-2 text-[28px] font-bold tracking-tight text-slate-900 leading-none">' +
+      '</span><div class="min-w-0 flex-1">' +
+      '<div class="text-[12px] font-semibold text-slate-500">' +
+      esc(label) +
+      '</div><div class="mt-1 text-[28px] font-bold tracking-tight text-slate-900 leading-none">' +
       esc(String(value == null ? "—" : value)) +
       "</div>" +
       (hint
         ? '<div class="mt-2 text-[12px] text-slate-500 leading-snug">' + esc(hint) + "</div>"
         : "") +
-      "</div>"
+      "</div></div></div>"
     );
   }
 
@@ -2242,30 +2244,24 @@
     }
 
     var questionHtml = questions.length
-      ? '<div class="grid sm:grid-cols-2 gap-3">' +
+      ? '<div class="grid sm:grid-cols-2 gap-2.5">' +
         questions
           .map(function (q) {
             var text = brandSafe(q.question || q.text || q.prompt || "");
             return (
-              '<article class="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col gap-3">' +
-              '<div class="flex items-start gap-3">' +
-              '<span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">' +
-              icon("chat", 18) +
-              "</span>" +
-              '<div class="min-w-0 flex-1">' +
-              '<p class="text-[13px] font-semibold text-slate-900 leading-snug">' +
-              esc(truncate(text, 140)) +
-              "</p>" +
-              '<div class="mt-2">' +
-              '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800">Pendiente</span>' +
-              "</div></div></div>" +
+              '<article class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 flex items-center gap-2.5">' +
+              '<span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">' +
+              icon("chat", 16) +
+              '</span><p class="min-w-0 flex-1 text-[12px] font-semibold text-slate-900 leading-snug line-clamp-2">' +
+              esc(truncate(text, 110)) +
+              '</p><span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 shrink-0">Pendiente</span>' +
               '<button type="button" data-act="1" data-mkt-reply-question="' +
               esc(q.id || "") +
               '" data-request="' +
               esc(text) +
               '" class="' +
               BTN_OUTLINE_BLUE +
-              ' w-full sm:w-auto self-start">Preparar respuesta →</button></article>'
+              ' h-8 px-2.5 text-[11px] shrink-0 whitespace-nowrap">Preparar respuesta →</button></article>'
             );
           })
           .join("") +
@@ -3006,8 +3002,8 @@
               ' <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800">Demo</span></div>' +
               '<div class="text-[12px] text-slate-500"><span class="font-semibold text-slate-600">Condiciones</span> · ' +
               esc(brandSafe(truncate(o.terms || o.description || "Sin condiciones", 110))) +
-              "</div>" +
-              '<div class="flex flex-wrap gap-2 pt-1">' +
+              "</div></div>" +
+              '<div class="flex flex-wrap items-center justify-end gap-2 shrink-0 self-center">' +
               primary +
               '<button type="button" data-act="1" data-mkt-del-offer="' +
               esc(o.id) +
@@ -3015,7 +3011,7 @@
               BTN_ICON_DANGER +
               '" title="Eliminar" aria-label="Eliminar">' +
               icon("delete", 18) +
-              "</button></div></div></div></article>"
+              "</button></div></div></article>"
             );
           })
           .join("") +
@@ -3943,9 +3939,9 @@
 
     var oppFilters =
       '<div class="flex flex-wrap gap-2" id="mkt-opp-filters">' +
-      '<button type="button" data-act="1" data-filter="all" class="mkt-filter-pill is-active inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold border border-white/20">Todas</button>' +
-      '<button type="button" data-act="1" data-filter="review" class="mkt-filter-pill inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold border border-white/20">Por revisar</button>' +
-      '<button type="button" data-act="1" data-filter="campaign" class="mkt-filter-pill inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold border border-white/20">En campaña</button></div>';
+      '<button type="button" data-act="1" data-filter="all" class="mkt-filter-pill mkt-filter-pill--navy is-active inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Todas</button>' +
+      '<button type="button" data-act="1" data-filter="review" class="mkt-filter-pill mkt-filter-pill--navy inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Por revisar</button>' +
+      '<button type="button" data-act="1" data-filter="campaign" class="mkt-filter-pill mkt-filter-pill--navy inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">En campaña</button></div>';
 
     var oppSection =
       '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
@@ -3960,11 +3956,11 @@
           .slice(0, 4)
           .map(function (q) {
             return (
-              '<article class="rounded-xl border border-slate-200 bg-white p-4 space-y-3">' +
+              '<article class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col gap-3">' +
               '<p class="text-[14px] font-bold text-slate-900 leading-snug">' +
               esc(brandSafe(q.question || "")) +
-              '</p><span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-100">Consulta</span>' +
-              '<div class="flex flex-wrap gap-2 pt-1">' +
+              '</p><div class="flex flex-wrap items-center gap-2 mt-auto">' +
+              '<span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-100 shrink-0">Consulta</span>' +
               '<button type="button" data-act="1" data-mkt-rankear-content="' +
               esc(q.id || "") +
               '" data-concept="' +
@@ -3973,14 +3969,14 @@
               esc(brandSafe(q.cluster || "")) +
               '" class="' +
               BTN_BLUE +
-              '">Generar contenido</button>' +
+              ' h-8 px-3 text-[11px]">Generar contenido</button>' +
               '<button type="button" data-act="1" data-mkt-rankear-reply="' +
               esc(q.id || "") +
               '" data-request="' +
               esc(brandSafe(q.question || "")) +
               '" class="' +
               BTN_OUTLINE_BLUE +
-              '">' +
+              ' h-8 px-3 text-[11px]">' +
               icon("chat", 16) +
               " Preparar respuesta</button></div></article>"
             );
@@ -4581,20 +4577,17 @@
       "</div>";
 
     var questionHtml = questions.length
-      ? '<div class="grid sm:grid-cols-2 gap-3">' +
+      ? '<div class="grid sm:grid-cols-2 gap-2.5">' +
         questions
           .map(function (q) {
             var text = brandSafe(q.question || "");
             return (
-              '<article class="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col gap-3">' +
-              '<div class="flex items-start gap-3">' +
-              '<span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">' +
-              icon("chat", 18) +
-              "</span>" +
-              '<div class="min-w-0 flex-1">' +
-              '<p class="text-[13px] font-semibold text-slate-900 leading-snug">' +
-              esc(truncate(text, 140)) +
-              '</p><div class="mt-2"><span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800">Pendiente</span></div></div></div>' +
+              '<article class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 flex items-center gap-2.5">' +
+              '<span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">' +
+              icon("chat", 16) +
+              '</span><p class="min-w-0 flex-1 text-[12px] font-semibold text-slate-900 leading-snug line-clamp-2">' +
+              esc(truncate(text, 110)) +
+              '</p><span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 shrink-0">Pendiente</span>' +
               '<button type="button" data-act="1" data-mkt-piece-question="' +
               esc(q.id || "") +
               '" data-concept="' +
@@ -4603,7 +4596,7 @@
               esc(q.cluster || "") +
               '" class="' +
               BTN_OUTLINE_BLUE +
-              ' self-start">Generar contenido →</button></article>'
+              ' h-8 px-2.5 text-[11px] shrink-0 whitespace-nowrap">Generar contenido →</button></article>'
             );
           })
           .join("") +
@@ -4650,15 +4643,14 @@
               " " +
               esc(channel) +
               "</span>" +
-              '<span>·</span><span>' +
+              "<span>·</span><span>" +
               esc(CONTENT_TYPE_ES[p.type] || p.type || "Pieza") +
               "</span>" +
               pieceStatusPill(p.status) +
-              "</div>" +
               '<button type="button" data-act="1" data-mkt-select-piece="' +
               esc(p.id) +
-              '" class="text-[12px] font-semibold text-sky-700 hover:text-sky-900">Ver pieza →</button>' +
-              "</div></article>"
+              '" class="ml-auto text-[12px] font-semibold text-sky-700 hover:text-sky-900 whitespace-nowrap">Ver pieza →</button>' +
+              "</div></div></article>"
             );
           })
           .join("")
@@ -4782,13 +4774,13 @@
       "</span>" +
       '<input id="mkt-piece-search" type="search" class="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-[12px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20" placeholder="Buscar contenido..."/></div>' +
       '<div class="flex flex-wrap gap-2" id="mkt-piece-filters">' +
-      '<button type="button" data-act="1" data-filter="all" class="mkt-filter-pill is-active inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Todas ' +
+      '<button type="button" data-act="1" data-filter="all" class="mkt-filter-pill mkt-filter-pill--navy-blue is-active inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Todas ' +
       pieces.length +
       "</button>" +
-      '<button type="button" data-act="1" data-filter="draft" class="mkt-filter-pill inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Borradores ' +
+      '<button type="button" data-act="1" data-filter="draft" class="mkt-filter-pill mkt-filter-pill--navy-blue inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Borradores ' +
       drafts +
       "</button>" +
-      '<button type="button" data-act="1" data-filter="ready" class="mkt-filter-pill inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Listas ' +
+      '<button type="button" data-act="1" data-filter="ready" class="mkt-filter-pill mkt-filter-pill--navy-blue inline-flex items-center h-8 px-3 rounded-full text-[12px] font-semibold">Listas ' +
       ready +
       "</button></div></div>";
 
@@ -5372,16 +5364,17 @@
               '<span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">' +
               icon("badge", 18) +
               '</span><div class="min-w-0 flex-1">' +
-              '<div class="text-[13px] font-bold text-slate-900 leading-snug">' +
-              esc(truncate(title, 80)) +
-              '</div><div class="mt-0.5 text-[11px] text-slate-500">Medio demo · ' +
-              esc(kindLabel) +
-              '</div><div class="mt-2"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ' +
+              '<div class="flex items-center gap-2">' +
+              '<div class="text-[13px] font-bold text-slate-900 leading-snug truncate min-w-0">' +
+              esc(truncate(title, 72)) +
+              '</div><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ' +
               ui.pill +
               '">' +
               esc(ui.label) +
-              "</span></div></div>" +
-              '<span class="text-slate-400 shrink-0 mt-1">' +
+              '</span></div><div class="mt-0.5 text-[11px] text-slate-500">Medio demo · ' +
+              esc(kindLabel) +
+              "</div></div>" +
+              '<span class="text-slate-400 shrink-0 self-center">' +
               icon("chevron_right", 18) +
               "</span></button>"
             );
@@ -5809,6 +5802,10 @@
     active: "Activa",
     draft: "Borrador",
     published: "Publicada",
+    sent: "Enviado",
+    emitido: "Emitido",
+    entregado: "Entregado",
+    pendiente: "Pendiente",
     nuevo: "Nuevo",
     en_proceso: "En proceso",
     escalado: "Escalado",
@@ -5872,22 +5869,22 @@
       ? rows
           .map(function (r) {
             var value = Number(r.value) || 0;
-            var pct = Math.max(value ? 8 : 0, Math.round((value / max) * 100));
+            var pct = Math.max(value ? 6 : 0, Math.round((value / max) * 100));
             return (
-              '<div class="space-y-1">' +
-              '<div class="flex items-center justify-between gap-3 text-[12px]">' +
-              '<span class="text-slate-600">' +
+              '<div class="flex items-center gap-3 text-[12px]">' +
+              '<span class="w-[108px] shrink-0 text-slate-600 truncate" title="' +
               esc(brandSafe(r.label)) +
-              "</span>" +
-              '<span class="font-semibold text-slate-900">' +
-              esc(String(value)) +
-              "</span></div>" +
-              '<div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">' +
+              '">' +
+              esc(brandSafe(r.label)) +
+              '</span><div class="flex-1 h-2.5 rounded-full bg-slate-100 overflow-hidden min-w-0">' +
               '<div class="h-full rounded-full ' +
               color +
               '" style="width:' +
               pct +
-              '%"></div></div></div>'
+              '%"></div></div>' +
+              '<span class="w-8 text-right font-bold text-slate-900 shrink-0">' +
+              esc(String(value)) +
+              "</span></div>"
             );
           })
           .join("")
@@ -5900,10 +5897,81 @@
       "</h3>" +
       demoPill() +
       "</div>" +
-      '<div class="space-y-3">' +
+      '<div class="space-y-2.5">' +
       body +
       "</div></section>"
     );
+  }
+
+  function opsMetricsEmpty(ops) {
+    var viajes = (ops && ops.viajes) || {};
+    var remitos = (ops && ops.remitos) || {};
+    var reclamos = (ops && ops.reclamos) || {};
+    var incidencias = (ops && ops.incidencias) || {};
+    var eta = (ops && ops.eta) || {};
+    var evidence = (ops && ops.evidence) || {};
+    return !(
+      Number(viajes.total) ||
+      Number(viajes.enCurso) ||
+      Number(remitos.total) ||
+      Number(reclamos.abiertos) ||
+      Number(incidencias.abiertas) ||
+      Number(eta.conEta) ||
+      Number(evidence.ok)
+    );
+  }
+
+  function demoOperations() {
+    return {
+      viajes: {
+        total: 19,
+        enCurso: 9,
+        byStatus: { finalizado: 4, cancelado: 2, en_curso: 9, asignado: 4 },
+      },
+      remitos: {
+        total: 18,
+        byStatus: { emitido: 7, entregado: 6, pendiente: 5 },
+      },
+      reclamos: { abiertos: 8, resuelto: 5 },
+      incidencias: { abiertas: 15, resuelta: 6 },
+      eta: { enCola: 4, conEta: 13, demorasAbiertas: 3 },
+      evidence: { ok: 13, pendientes: 5 },
+    };
+  }
+
+  function demoMarketingCounts(c) {
+    c = c || {};
+    function mapEmpty(map) {
+      var keys = Object.keys(map || {});
+      if (!keys.length) return true;
+      return keys.every(function (k) {
+        return !Number(map[k]);
+      });
+    }
+    return {
+      campaignsByStatus: mapEmpty(c.campaignsByStatus)
+        ? { proposed: 3, active: 2, approved: 4 }
+        : c.campaignsByStatus,
+      piecesByStatus: mapEmpty(c.piecesByStatus)
+        ? { draft: 5, approved: 4, published: 3 }
+        : c.piecesByStatus,
+      emailsByStatus: mapEmpty(c.emailsByStatus)
+        ? { draft: 4, approved: 3, sent: 2 }
+        : c.emailsByStatus,
+    };
+  }
+
+  function movementHint(r) {
+    var route = String((r && r.route) || "");
+    if (/ofertas/.test(route)) return "Revisá vigencia y condiciones de las ofertas.";
+    if (/email/.test(route)) return "Prepará o enviá los borradores pendientes.";
+    if (/contenidos/.test(route)) return "Publicá o refiná las piezas del agente.";
+    if (/visibilidad|rankear/.test(route)) return "Convertí hallazgos de Rankear en campañas.";
+    if (/difusion|mencion/.test(route)) return "Avanzá propuestas de medios y alianzas.";
+    if (/estrategia|campan/.test(route)) return "Aprobá o activá la próxima campaña.";
+    if (String((r && r.level) || "").toLowerCase() === "alta")
+      return "Prioridad alta para esta semana.";
+    return "Siguiente paso sugerido por Analítica.";
   }
 
   function donutChart(title, hint, rows) {
@@ -6007,7 +6075,10 @@
 
   function renderResultados(data) {
     var c = data.counts || {};
-    var ops = data.operations || {};
+    var opsRaw = data.operations || {};
+    var useDemoOps = opsMetricsEmpty(opsRaw);
+    var ops = useDemoOps ? demoOperations() : opsRaw;
+    var mktCounts = demoMarketingCounts(c);
     var viajes = ops.viajes || {};
     var remitos = ops.remitos || {};
     var reclamos = ops.reclamos || {};
@@ -6057,31 +6128,34 @@
           .slice(0, 4)
           .map(function (r) {
             var ico = findingIcon(r);
-            var level = r.level || (/alta|incidencia|reclamo/i.test(String(r.action || "") + String(r.reason || "")) ? "alta" : "media");
+            var level =
+              r.level ||
+              (/alta|incidencia|reclamo/i.test(
+                String(r.action || "") + String(r.reason || ""),
+              )
+                ? "alta"
+                : "media");
             return (
-              '<article class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col gap-3">' +
-              '<div class="flex items-start gap-3">' +
+              '<article class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex items-start gap-3">' +
               '<span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ' +
               ico.tone +
               '">' +
               icon(ico.ico, 18) +
               '</span><div class="min-w-0 flex-1">' +
-              '<div class="flex flex-wrap items-center gap-2">' +
               '<h4 class="text-[13px] font-bold text-slate-900">' +
               esc(brandSafe(r.action || r.agent || "Hallazgo")) +
-              "</h4>" +
-              priorityPill(level) +
-              '</div><p class="mt-1 text-[12px] text-slate-600 leading-snug">' +
+              '</h4><p class="mt-1 text-[12px] text-slate-600 leading-snug">' +
               esc(brandSafe(truncate(r.reason || "", 120))) +
-              "</p></div></div>" +
+              '</p></div><div class="flex items-center gap-2 shrink-0 self-start">' +
+              priorityPill(level) +
               (r.route
                 ? '<button type="button" data-act="1" data-mkt-go="' +
                   esc(r.route) +
                   '" class="' +
                   BTN_OUTLINE_BLUE +
-                  ' self-start">Abrir →</button>'
+                  ' h-8 px-2.5 text-[11px] whitespace-nowrap">Abrir →</button>'
                 : "") +
-              "</article>"
+              "</div></article>"
             );
           })
           .join("") +
@@ -6114,12 +6188,12 @@
             return (
               '<article class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 flex flex-wrap items-center gap-3">' +
               priorityPill(r.level) +
-              '<span class="hidden sm:block w-px h-8 bg-slate-200 shrink-0"></span>' +
+              '<span class="hidden sm:block w-px h-8 bg-slate-200 shrink-0" aria-hidden="true"></span>' +
               '<div class="min-w-0 flex-1">' +
               '<div class="text-[13px] font-bold text-slate-900">' +
-              esc(brandSafe(truncate(r.text || "Movimiento", 70))) +
+              esc(brandSafe(truncate(r.text || "Movimiento", 56))) +
               '</div><p class="mt-0.5 text-[12px] text-slate-500">' +
-              esc(brandSafe(r.text || "")) +
+              esc(movementHint(r)) +
               "</p></div>" +
               (r.route
                 ? '<button type="button" data-act="1" data-mkt-go="' +
@@ -6148,10 +6222,16 @@
       '<section class="rounded-2xl bg-[#0f172a] text-white overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.08)]">' +
       '<div class="grid lg:grid-cols-[1.1fr_1fr] gap-0">' +
       '<div class="p-5 lg:p-6">' +
+      '<div class="flex flex-wrap items-center gap-2">' +
       '<div class="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">Operación + Marketing</div>' +
-      '<h2 class="mt-2 text-[24px] md:text-[28px] font-bold tracking-tight">Tablero con datos del sistema</h2>' +
-      '<p class="mt-2 text-[13px] text-slate-300 max-w-xl leading-snug">Una lectura integrada de viajes, documentos y acciones comerciales.</p>' +
+      (useDemoOps ? demoPill() : "") +
       "</div>" +
+      '<h2 class="mt-2 text-[24px] md:text-[28px] font-bold tracking-tight">Tablero con datos del sistema</h2>' +
+      '<p class="mt-2 text-[13px] text-slate-300 max-w-xl leading-snug">' +
+      (useDemoOps
+        ? "Mostramos datos de demostración mientras la operación no reporta actividad."
+        : "Una lectura integrada de viajes, documentos y acciones comerciales.") +
+      "</p></div>" +
       '<div class="p-5 lg:p-6 lg:border-l border-white/10">' +
       '<div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-4">' +
       heroMetrics
@@ -6256,9 +6336,14 @@
       ) +
       "</div>" +
       '<div class="grid lg:grid-cols-3 gap-3">' +
-      barChart("Campañas por estado", "", rowsFromMap(c.campaignsByStatus), "bg-blue-600") +
-      barChart("Piezas por estado", "", rowsFromMap(c.piecesByStatus), "bg-violet-600") +
-      barChart("Emails por estado", "", rowsFromMap(c.emailsByStatus), "bg-slate-800") +
+      barChart(
+        "Campañas por estado",
+        "",
+        rowsFromMap(mktCounts.campaignsByStatus),
+        "bg-blue-600",
+      ) +
+      barChart("Piezas por estado", "", rowsFromMap(mktCounts.piecesByStatus), "bg-violet-600") +
+      barChart("Emails por estado", "", rowsFromMap(mktCounts.emailsByStatus), "bg-slate-800") +
       "</div>" +
       '<section class="mkt-card rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">' +
       sectionHead("navy", "bolt", "Próximos movimientos", "") +
