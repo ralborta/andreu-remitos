@@ -79,7 +79,7 @@ function isEmpty(db) {
   return COLLECTIONS.every((c) => !Array.isArray(db[c]) || db[c].length === 0);
 }
 
-/** Siembra datos demo ricos de TransitOne / SOL si el store está vacío. */
+/** Siembra datos demo ricos de TransitOne / Empliados si el store está vacío. */
 export function ensureSeed() {
   const db = readDb();
   if (!isEmpty(db)) return { seeded: false, db };
@@ -143,7 +143,7 @@ export function ensureSeed() {
     stamp({
       id: cat3,
       kind: "producto",
-      name: "SOL Desk — torre de control",
+      name: "Empliados Desk — torre de control",
       description:
         "Plataforma de monitoreo unificado: viajes, remitos, POD, ETA e incidencias en un solo escritorio para operaciones TransitOne.",
       priceText: "Licencia anual por flota",
@@ -201,7 +201,7 @@ export function ensureSeed() {
     stamp({
       id: opp4,
       keyword: "software torre de control logística",
-      cluster: "software SOL",
+      cluster: "software Empliados",
       stage: "mofu",
       status: "in_progress",
       priority: 84,
@@ -209,7 +209,7 @@ export function ensureSeed() {
       demandScore: 75,
       monthlySearches: 720,
       intentLabel: "evaluación de producto",
-      scoreReason: "Alinea con SOL Desk y genera leads de alto valor",
+      scoreReason: "Alinea con Empliados Desk y genera leads de alto valor",
       gscImpressions: 950,
       gscClicks: 61,
     }),
@@ -260,8 +260,8 @@ export function ensureSeed() {
     }),
     stamp({
       id: mktId("qst"),
-      question: "¿SOL Desk se integra con WhatsApp del chofer?",
-      cluster: "software SOL",
+      question: "¿Empliados Desk se integra con WhatsApp del chofer?",
+      cluster: "software Empliados",
       stage: "mofu",
       priority: 80,
       businessFit: 95,
@@ -303,18 +303,18 @@ export function ensureSeed() {
     }),
     stamp({
       id: cmp3,
-      title: "SOL Desk — torre de control: software torre de control logística",
+      title: "Empliados Desk — torre de control: software torre de control logística",
       objective:
-        "Ser más visible en IA y Google con SOL Desk. Posicionar TransitOne como referente en torre de control logística.",
+        "Ser más visible en IA y Google con Empliados Desk. Posicionar TransitOne como referente en torre de control logística.",
       audience: "Gerentes de operaciones y planners de flota",
       sourceType: "catalog",
-      sourceLabel: "SOL Desk — torre de control",
+      sourceLabel: "Empliados Desk — torre de control",
       sourceRefId: cat3,
       status: "proposed",
       startsAt: null,
       endsAt: null,
       brief: {
-        product: { name: "SOL Desk — torre de control", kind: "producto" },
+        product: { name: "Empliados Desk — torre de control", kind: "producto" },
         goal: { key: "visibilidad", label: "Ser más visible en IA y Google" },
       },
     }),
@@ -437,12 +437,12 @@ export function ensureSeed() {
     }),
     stamp({
       id: pce3,
-      title: "SOL Desk: torre de control para flotas argentinas",
+      title: "Empliados Desk: torre de control para flotas argentinas",
       type: "landing",
       status: "approved",
       slug: "sol-desk-torre-control",
       keyword: "software torre de control logística",
-      cluster: { name: "software SOL" },
+      cluster: { name: "software Empliados" },
       publication: null,
     }),
     stamp({
@@ -535,8 +535,8 @@ export function ensureSeed() {
           category: "Logística",
           objective: "Ser la marca más mencionada en consultas de última milla y torre de control",
           description:
-            "TransitOne opera distribución urbana, FTL y la plataforma SOL Desk para torres de control logísticas.",
-          aliases: ["Transit One", "SOL TransitOne", "TransitOne SOL"],
+            "TransitOne opera distribución urbana, FTL y la plataforma Empliados Desk para torres de control logísticas.",
+          aliases: ["Transit One", "Empliados TransitOne", "TransitOne Empliados"],
           competitors: [
             {
               id: "comp_andreani",
