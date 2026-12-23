@@ -12,6 +12,9 @@ import {
   mensajePedirMoneda,
   mensajePedirTipoCambio,
   mensajeTipoCambioListo,
+  mensajePesosArgentinosListo,
+  hintMonedaLote,
+  normalizarComidaChile,
   mensajePedirFotoRemitoOperacion,
   pareceRendicionGasto,
   parseAsignacionViaje,
@@ -591,6 +594,7 @@ export async function procesarGastoWhatsApp({
     log,
   });
   interp = aplicarReglaCombustibleCtaCte(interp, t);
+  interp = normalizarComidaChile(interp);
 
   if (!esComprobanteGastoAceptable({ ocrTexto, interp })) {
     const msg = mensajeRechazoNoComprobante();
@@ -794,12 +798,12 @@ function mensajeEncargadoListo(gasto, { nroEnLote, max } = {}) {
   );
 }
 
-function mensajeEncargadoOtraBoleta({ nroEnLote, max, chofer, viaje }) {
+function mensajeEncargadoOtraBoleta({ nroEnLote, max, chofer, viaje, moneda }) {
   return (
     `¿Hay *otra boleta* para *${chofer || "este chofer"}* · viaje *${viaje || "—"}*?\n` +
     `Vas *${nroEnLote}* de hasta *${max}*.\n\n` +
     `Respondé *sí* / mandá la *foto*, o *no* / *cerramos* para terminar.` +
-    ` Si desea cargar gastos en pesos chilenos escriba *CLP*.`
+    hintMonedaLote(moneda)
   );
 }
 
@@ -921,6 +925,7 @@ export async function procesarCargaEncargadoRendicion({
       max: ENCARGADO_MAX_BOLETAS,
       chofer: pending.chofer_nombre,
       viaje: pending.nro_viaje,
+      moneda: pending.moneda,
     });
     const msg = `${aviso}\n\n${pregunta}`;
     await enviar(phone, msg, { nombre });
@@ -937,6 +942,23 @@ export async function procesarCargaEncargadoRendicion({
       });
       await enviar(phone, msg, { nombre });
       return { flow: "rendicion_encargado_tipo_cambio", mensaje: msg, message: msg };
+    }
+    if (interpretarMoneda(t) === "ARS" && !(imageBuffer?.length || imagenUrl)) {
+      pending.moneda = "ARS";
+      pending.tipo_cambio = null;
+      pending.fase = "mas";
+      await convStore.setRendicionEncargadoPendiente(phone, pending);
+      const aviso = mensajePesosArgentinosListo();
+      const pregunta = mensajeEncargadoOtraBoleta({
+        nroEnLote: pending.boletas_cargadas,
+        max: ENCARGADO_MAX_BOLETAS,
+        chofer: pending.chofer_nombre,
+        viaje: pending.nro_viaje,
+        moneda: pending.moneda,
+      });
+      const msg = `${aviso}\n\n${pregunta}`;
+      await enviar(phone, msg, { nombre });
+      return { flow: "rendicion_encargado_mas", mensaje: msg, message: msg };
     }
     if (pareceCancelar || pareceCerrarLote(t)) {
       const nro = Number(pending.boletas_cargadas) || 0;
@@ -962,6 +984,7 @@ export async function procesarCargaEncargadoRendicion({
         max: ENCARGADO_MAX_BOLETAS,
         chofer: pending.chofer_nombre,
         viaje: pending.nro_viaje,
+        moneda: pending.moneda,
       });
       await enviar(phone, msg, { nombre });
       return { flow: "rendicion_encargado_mas", mensaje: msg, message: msg };
@@ -1104,7 +1127,12 @@ export async function procesarCargaEncargadoRendicion({
       })) || {};
   }
 
-  if (necesitaNroT(interp) && pending.imagen_url) {
+  if (pending.moneda === "CLP") {
+    interp.moneda_origen = interp.moneda_origen || "CLP";
+  }
+  interp = normalizarComidaChile(interp, { loteMoneda: pending.moneda });
+
+  if (necesitaNroT(interp, { loteMoneda: pending.moneda }) && pending.imagen_url) {
     pending.fase = "pedir_nro_t";
     pending.interp_borrador = interp;
     pending.ocr_texto = ocrTexto;
@@ -1219,6 +1247,7 @@ export async function procesarCargaEncargadoRendicion({
     max: ENCARGADO_MAX_BOLETAS,
     chofer: pending.chofer_nombre,
     viaje: pending.nro_viaje,
+    moneda: pending.moneda,
   });
   const mensaje = `${resumen}\n\n${pregunta}`;
   await enviar(phone, mensaje, { nombre, gasto_id: gasto.id });

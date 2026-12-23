@@ -6,6 +6,7 @@ import { Check, Download, ImageIcon, RefreshCw, Search, Send, X } from "lucide-r
 import {
   decidirGastoRendicion,
   decidirGastosRendicionLote,
+  aplicarTcLoteRendicion,
   downloadAuthenticatedFile,
   enviarRendicionErp,
   enviarLiquidacionChofer,
@@ -421,10 +422,13 @@ function GastoDetalleModal({
             <Campo label="Registrado">{fmtFecha(caso.createdAt)}</Campo>
             <Campo label="Proveedor">{caso.proveedor || "—"}</Campo>
             <Campo label="Fecha comprobante">{caso.fechaComprobante || "—"}</Campo>
-            {(caso.puntoVenta || caso.nroT) && (
+            {(caso.puntoVenta || caso.nroT || caso.nroCorrelativo) && (
               <>
                 <Campo label="Punto de venta">{caso.puntoVenta || "—"}</Campo>
                 <Campo label="Nº T">{caso.nroT || "—"}</Campo>
+                {caso.nroCorrelativo ? (
+                  <Campo label="Correlativo comida">{caso.nroCorrelativo}</Campo>
+                ) : null}
               </>
             )}
             {caso.viajeDocumento && (
@@ -1093,6 +1097,52 @@ export function RendicionPanel() {
     }
   }
 
+  async function aplicarTcSeleccionados() {
+    const elegidos = selectedPendientes.filter(
+      (g) => g.monedaOrigen === "CLP" && g.montoOrigen != null,
+    );
+    const tc = Number(String(cotizDraft || cotiz?.valor || "").replace(",", "."));
+    if (!elegidos.length) {
+      setError("Seleccioná gastos en CLP (Chile) para aplicar el tipo de cambio.");
+      return;
+    }
+    if (!Number.isFinite(tc) || tc <= 0) {
+      setError("Ingresá una cotización válida arriba (TC) antes de aplicarla.");
+      return;
+    }
+    const ok = await confirm({
+      title: "Aplicar tipo de cambio",
+      message:
+        `Vas a poner TC ${tc} ARS por 1 CLP en ${elegidos.length} gasto${elegidos.length === 1 ? "" : "s"} chileno${elegidos.length === 1 ? "" : "s"}.\n` +
+        `El importe en pesos argentinos se recalcula. La mesa sigue aprobando aparte.`,
+      confirmLabel: "Aplicar TC",
+    });
+    if (!ok) return;
+    setBulkBusy(true);
+    setError(null);
+    try {
+      const res = await aplicarTcLoteRendicion(
+        elegidos.map((g) => g.id),
+        tc,
+        editorNombre,
+      );
+      setSelectedIds([]);
+      if (res.omitidosCount > 0) {
+        setError(
+          `TC ${tc} en ${res.aplicados}. Omití ${res.omitidosCount}: ${res.omitidos
+            .map((e) => e.error)
+            .slice(0, 3)
+            .join(" · ")}`,
+        );
+      }
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pude aplicar el TC");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
   function usarSugerencia(s: SugerenciaViajeRemito) {
     // Hoja de ruta: prellena Nº Delfos (sigue siendo editable / confirmable).
     if (s.tipo === "hoja_ruta" && s.nroViajeDelfos) {
@@ -1717,6 +1767,16 @@ export function RendicionPanel() {
               {bulkBusy
                 ? "Aprobando…"
                 : `Aprobar seleccionados${selectedPendientes.length ? ` (${selectedPendientes.length})` : ""}`}
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy || selectedPendientes.length === 0}
+              onClick={() => void aplicarTcSeleccionados()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200/80 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-100 disabled:opacity-40"
+              title="Usa el TC de arriba en los gastos CLP seleccionados"
+            >
+              Aplicar TC
+              {cotizDraft ? ` ${cotizDraft}` : ""}
             </button>
           </div>
         )}

@@ -75,6 +75,7 @@ function mapGasto(row) {
     patente: row.patente || null,
     puntoVenta: row.punto_venta || null,
     nroT: row.nro_t || null,
+    nroCorrelativo: row.nro_correlativo || null,
     ivaPct: row.iva_pct ?? null,
     rae: Boolean(row.rae),
     montoRae: row.monto_rae ?? null,
@@ -454,6 +455,27 @@ export default async function rendicionRoutes(fastify) {
       telefono: q.telefono || undefined,
     });
     return rows.map(mapHoja);
+  });
+
+  fastify.post("/tc-lote", async (request, reply) => {
+    const { ids, tc_clp_ars, editado_por } = request.body ?? {};
+    try {
+      const res = await rendicionStore.aplicarTcLote({
+        ids,
+        tc_clp_ars,
+        editado_por: editado_por || request.user?.nombre || request.user?.username,
+      });
+      return {
+        ok: true,
+        tc: res.tc,
+        aplicados: res.listos.length,
+        omitidosCount: res.omitidos.length,
+        listos: res.listos.map(mapGasto),
+        omitidos: res.omitidos,
+      };
+    } catch (err) {
+      return reply.code(err.statusCode || 400).send({ error: err.message });
+    }
   });
 
   fastify.post("/decidir-lote", async (request, reply) => {

@@ -38,6 +38,18 @@ function nextCodigo(rows) {
   return `RG-${String(n).padStart(4, "0")}`;
 }
 
+const CORRELATIVO_COMIDA_RE = /^CH-C-(\d+)$/i;
+
+/** Folio interno de comida Chile. No entra a la clave de duplicado (Nº T). */
+export function nextCorrelativoComidaChile(rows = readAll()) {
+  let max = 0;
+  for (const r of rows) {
+    const m = String(r.nro_correlativo || "").trim().match(CORRELATIVO_COMIDA_RE);
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return `CH-C-${String(max + 1).padStart(5, "0")}`;
+}
+
 function parseBound(iso, endOfDay = false) {
   if (!iso) return null;
   const s = String(iso).trim();
@@ -234,6 +246,15 @@ export async function crearGasto(body = {}) {
     patente: normStr(body.patente),
     punto_venta: normStr(body.punto_venta || body.pv),
     nro_t: normStr(body.nro_t),
+    nro_correlativo: (() => {
+      const dado = normStr(body.nro_correlativo);
+      if (dado) return dado;
+      const chileComida =
+        categoria === "comida" &&
+        String(body.moneda_origen || "").toUpperCase() === "CLP" &&
+        !normStr(body.nro_t);
+      return chileComida ? nextCorrelativoComidaChile(rows) : null;
+    })(),
     iva_pct:
       body.iva_pct != null && Number.isFinite(Number(body.iva_pct))
         ? Number(body.iva_pct)
@@ -288,6 +309,7 @@ const PATCH_KEYS = [
   "patente",
   "punto_venta",
   "nro_t",
+  "nro_correlativo",
   "iva_pct",
   "rae",
   "monto_rae",
@@ -325,6 +347,7 @@ export async function actualizarGasto(id, patch = {}) {
         k === "patente" ||
         k === "punto_venta" ||
         k === "nro_t" ||
+        k === "nro_correlativo" ||
         k === "cuit_proveedor" ||
         k === "moneda_origen" ||
         k === "tc_fuente"
@@ -466,6 +489,47 @@ export async function decidirGastosLote(ids, { nota, aprobado_por } = {}) {
     }
   }
   return { aprobados, errores };
+}
+
+/**
+ * Aplica el mismo TC CLP→ARS a varios pendientes (solo los que ya son Chile).
+ */
+export async function aplicarTcLote({ ids, tc_clp_ars, editado_por } = {}) {
+  const tc = Number(tc_clp_ars);
+  if (!Number.isFinite(tc) || tc <= 0) {
+    throw Object.assign(new Error("Cotización inválida"), { statusCode: 400 });
+  }
+  const unique = [...new Set((ids || []).map((id) => String(id || "").trim()).filter(Boolean))];
+  if (!unique.length) {
+    throw Object.assign(new Error("Indicá al menos un gasto"), { statusCode: 400 });
+  }
+  const quien = String(editado_por || "").trim() || "mesa";
+  const listos = [];
+  const omitidos = [];
+  const now = new Date().toISOString();
+  for (const id of unique) {
+    const actual = await getGasto(id);
+    if (!actual) {
+      omitidos.push({ id, error: "Gasto no encontrado" });
+      continue;
+    }
+    if (actual.estado !== "pendiente_aprobacion") {
+      omitidos.push({ id, codigo: actual.codigo, error: "Solo pendientes" });
+      continue;
+    }
+    if (String(actual.moneda_origen || "").toUpperCase() !== "CLP" || actual.monto_origen == null) {
+      omitidos.push({ id, codigo: actual.codigo, error: "No es gasto CLP" });
+      continue;
+    }
+    const row = await actualizarGasto(id, {
+      tc_clp_ars: tc,
+      tc_fuente: "manual",
+      moneda_origen: "CLP",
+      historial_push: `${now} · ${quien} · TC lote ${tc}`,
+    });
+    listos.push(row);
+  }
+  return { listos, omitidos, tc };
 }
 
 export async function resumenGastos() {

@@ -542,6 +542,7 @@ export interface GastoRendicion {
   patente?: string | null;
   puntoVenta?: string | null;
   nroT?: string | null;
+  nroCorrelativo?: string | null;
   ivaPct?: number | null;
   rae?: boolean;
   montoRae?: number | null;
@@ -789,6 +790,20 @@ export function cerrarViajeRendicion(nroViajeDelfos: string) {
 
 export function resumenRendicion() {
   return api<ResumenRendicion>("/api/rendicion/resumen");
+}
+
+export function aplicarTcLoteRendicion(ids: string[], tc: number, editadoPor?: string) {
+  return api<{
+    ok: boolean;
+    tc: number;
+    aplicados: number;
+    omitidosCount: number;
+    listos: GastoRendicion[];
+    omitidos: Array<{ id: string; codigo?: string; error: string }>;
+  }>("/api/rendicion/tc-lote", {
+    method: "POST",
+    body: JSON.stringify({ ids, tc_clp_ars: tc, editado_por: editadoPor }),
+  });
 }
 
 export function decidirGastosRendicionLote(ids: string[]) {

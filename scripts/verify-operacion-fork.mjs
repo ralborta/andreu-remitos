@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import {
   extraerTipoCambio,
+  hintMonedaLote,
   interpretarMoneda,
   interpretarTipoOperacion,
   mensajeForkRemitoGastos,
@@ -31,6 +32,8 @@ assert.equal(interpretarRespuestaTipoDocumento("GASTOS"), "gasto");
 
 assert.equal(interpretarMoneda("ARG"), "ARS");
 assert.equal(interpretarMoneda("CLP"), "CLP");
+assert.match(hintMonedaLote("CLP"), /\*ARG\*/);
+assert.match(hintMonedaLote(null), /\*CLP\*/);
 assert.equal(interpretarMoneda("peso chileno"), "CLP");
 assert.equal(extraerTipoCambio("1.9"), 1.9);
 assert.equal(extraerTipoCambio("1,9"), 1.9);
