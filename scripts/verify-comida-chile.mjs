@@ -51,4 +51,17 @@ assert.equal(tc.omitidos.length, 1);
 assert.equal(Number(tc.listos[0].tc_clp_ars), 1.9);
 assert.equal(Number(tc.listos[0].monto), Math.round(20000 * 1.9 * 100) / 100);
 
+const arg = await store.actualizarGasto(a.id, { moneda_origen: "ARS" });
+assert.equal(arg.moneda_origen, null);
+assert.equal(arg.tc_clp_ars, null);
+assert.equal(Number(arg.monto), 20000, "al pasar a ARG vuelve el importe del papel");
+
+const otraVezClp = await store.actualizarGasto(a.id, {
+  moneda_origen: "CLP",
+  monto_origen: 20000,
+  tc_clp_ars: 1.6,
+});
+assert.equal(otraVezClp.moneda_origen, "CLP");
+assert.equal(Number(otraVezClp.monto), 32000);
+
 console.log("OK verify-comida-chile");

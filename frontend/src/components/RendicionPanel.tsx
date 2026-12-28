@@ -237,6 +237,7 @@ function GastoDetalleModal({
   onVerFoto,
   onDecidir,
   onActualizarTc,
+  onPasarAArg,
   onGuardarImporte,
   editorNombre,
   tcVigente,
@@ -253,6 +254,7 @@ function GastoDetalleModal({
   onVerFoto: () => void;
   onDecidir: (estado: "aprobado" | "rechazado") => void;
   onActualizarTc: (tc: number, montoClp?: number) => Promise<void>;
+  onPasarAArg: () => Promise<void>;
   onGuardarImporte: (monto: number) => Promise<void>;
   editorNombre: string;
   tcVigente?: number | null;
@@ -270,6 +272,7 @@ function GastoDetalleModal({
   const [tcDraft, setTcDraft] = useState(tcInicial);
   const [tcBusy, setTcBusy] = useState(false);
   const [tcError, setTcError] = useState<string | null>(null);
+  const { confirm } = useConfirm();
   const [montoClpDraft, setMontoClpDraft] = useState(
     caso.montoOrigen != null ? String(caso.montoOrigen) : "",
   );
@@ -571,11 +574,42 @@ function GastoDetalleModal({
                   {tcBusy ? "Guardando…" : "Aplicar cotización"}
                 </button>
               )}
+              {caso.estado === "pendiente_aprobacion" && (
+                <button
+                  type="button"
+                  disabled={tcBusy || busyId === caso.id}
+                  onClick={() => {
+                    void (async () => {
+                      const papel = caso.montoOrigen;
+                      const ok = await confirm({
+                        title: "Pasar a pesos ARG",
+                        message:
+                          `Este gasto deja de ser Chile.\n` +
+                          `El importe queda en ${papel != null ? `$${Number(papel).toLocaleString("es-AR")}` : "el del ticket"} ARS (el número del papel), sin tipo de cambio.`,
+                        confirmLabel: "Pasar a ARG",
+                      });
+                      if (!ok) return;
+                      setTcBusy(true);
+                      setTcError(null);
+                      try {
+                        await onPasarAArg();
+                      } catch (err) {
+                        setTcError(err instanceof Error ? err.message : "No pude pasar a ARG");
+                      } finally {
+                        setTcBusy(false);
+                      }
+                    })();
+                  }}
+                  className="ml-2 mt-3 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Pasar a pesos ARG
+                </button>
+              )}
             </div>
           ) : (
             <div className="mt-4 rounded-xl border border-sky-500/20 bg-sky-500/5 p-3">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-sky-800">
-                Tipo de cambio CLP → ARS
+                ¿Es un ticket de Chile?
               </p>
               <p className="mt-1 text-sm text-slate-600">
                 {tcVigente != null
@@ -643,7 +677,7 @@ function GastoDetalleModal({
                     }}
                     className="mt-3 rounded-xl bg-sky-100 px-3 py-1.5 text-xs font-semibold text-sky-800 hover:bg-sky-200 disabled:opacity-50"
                   >
-                    {tcBusy ? "Guardando…" : "Marcar CLP y convertir"}
+                    {tcBusy ? "Guardando…" : "Pasar a CLP y convertir"}
                   </button>
                 </>
               )}
@@ -1181,6 +1215,16 @@ export function RendicionPanel() {
     const updated = await patchGastoRendicion(detalle.id, {
       monto,
       editado_por: editorNombre,
+    });
+    setDetalle(updated);
+    setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+  }
+
+  async function pasarAArg() {
+    if (!detalle) return;
+    const updated = await patchGastoRendicion(detalle.id, {
+      moneda_origen: "ARS",
+      editado_por: editorNombre || undefined,
     });
     setDetalle(updated);
     setRows((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
@@ -1964,6 +2008,7 @@ export function RendicionPanel() {
           onVerFoto={() => abrirComprobante(detalle)}
           onDecidir={(estado) => void decidir(detalle, estado)}
           onActualizarTc={actualizarTc}
+          onPasarAArg={pasarAArg}
           onGuardarImporte={guardarImporte}
           editorNombre={editorNombre}
           tcVigente={cotiz?.valor ?? null}

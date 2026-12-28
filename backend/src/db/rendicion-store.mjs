@@ -333,6 +333,8 @@ export async function actualizarGasto(id, patch = {}) {
   if (i < 0) return null;
   const row = rows[i];
   const now = new Date().toISOString();
+  const eraClp =
+    String(row.moneda_origen || "").toUpperCase() === "CLP" || row.monto_origen != null;
 
   for (const k of PATCH_KEYS) {
     if (patch[k] !== undefined) {
@@ -381,6 +383,30 @@ export async function actualizarGasto(id, patch = {}) {
   const pideClp =
     patch.moneda_origen !== undefined &&
     String(patch.moneda_origen || "").toUpperCase() === "CLP";
+  const pideArg =
+    patch.moneda_origen !== undefined &&
+    String(patch.moneda_origen || "").toUpperCase() !== "CLP";
+  if (pideArg && eraClp) {
+    if (row.estado !== "pendiente_aprobacion") {
+      throw Object.assign(new Error("Solo se puede cambiar la moneda de un gasto pendiente"), {
+        statusCode: 400,
+      });
+    }
+    const papel =
+      row.monto_origen != null && Number.isFinite(Number(row.monto_origen))
+        ? Number(row.monto_origen)
+        : Number(row.monto);
+    row.moneda_origen = null;
+    row.monto_origen = null;
+    row.tc_clp_ars = null;
+    row.tc_fecha = null;
+    row.tc_fuente = null;
+    row.moneda = "ARS";
+    if (Number.isFinite(papel)) row.monto = papel;
+    if (!patch.historial_push) {
+      patch.historial_push = `${now} · Moneda → ARG (importe del ticket ${papel})`;
+    }
+  }
   if (pideClp) {
     row.moneda_origen = "CLP";
   }

@@ -548,6 +548,10 @@ export default async function rendicionRoutes(fastify) {
       if (body.tc_clp_ars != null) {
         histParts.push(`TC CLP→ARS → ${Number(body.tc_clp_ars)}`);
       }
+      if (body.moneda_origen !== undefined) {
+        const m = String(body.moneda_origen || "").toUpperCase();
+        histParts.push(m === "CLP" ? "Moneda → CLP" : "Moneda → ARG");
+      }
       if (body.monto != null) {
         const quien = String(body.editado_por || "").trim();
         if (!quien) {
