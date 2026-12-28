@@ -272,7 +272,7 @@ function GastoDetalleModal({
   const [tcDraft, setTcDraft] = useState(tcInicial);
   const [tcBusy, setTcBusy] = useState(false);
   const [tcError, setTcError] = useState<string | null>(null);
-  const { confirm } = useConfirm();
+  const confirm = useConfirm();
   const [montoClpDraft, setMontoClpDraft] = useState(
     caso.montoOrigen != null ? String(caso.montoOrigen) : "",
   );
