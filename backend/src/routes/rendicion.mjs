@@ -24,7 +24,7 @@ import { resumenAnticipoPorViaje } from "../services/rendicion-anticipo.mjs";
 import { sendWhatsAppMessage } from "../../../lib/builderbot-send.mjs";
 import * as convStore from "../db/conversations-store.mjs";
 import * as master from "../db/master-data-store.mjs";
-import { findChoferPorNombre } from "../../../lib/maestros-match.mjs";
+import { findChoferParaRendicionSap } from "../../../lib/maestros-match.mjs";
 import { buildPurchaseInvoiceRendicion, isTestCompanyDb } from "../../../lib/sap-b1-rendicion.mjs";
 import { postPurchaseInvoice, sapCredencialesOk } from "../../../lib/sap-b1-client.mjs";
 import { infoDetalladaRendicion } from "../../../lib/rendicion-export.mjs";
@@ -279,11 +279,7 @@ export default async function rendicionRoutes(fastify) {
     const estado = body.estado || "aprobado";
     const confirmar = body.confirmar === true || body.confirmar === "true";
     const rows = await rendicionStore.listGastos({
-      limit: confirmar
-        ? Math.min(Number(body.limit) || 30, 40)
-        : body.limit
-          ? parseInt(body.limit, 10)
-          : 5000,
+      limit: body.limit && !confirmar ? parseInt(body.limit, 10) : 5000,
       estado,
       q: body.q || undefined,
       desde: body.desde || undefined,
@@ -300,21 +296,39 @@ export default async function rendicionRoutes(fastify) {
         });
         continue;
       }
-      const tel = String(row.telefono || "").replace(/\D/g, "");
-      let chofer =
-        (tel &&
-          choferes.find(
-            (c) =>
-              String(c.telefono || "").replace(/\D/g, "") === tel ||
-              String(c.documento || "").replace(/\D/g, "") === tel,
-          )) ||
-        findChoferPorNombre(choferes, row.chofer_nombre);
-      asientos.push(buildPurchaseInvoiceRendicion({ gasto: row, chofer: chofer || {} }));
+      const hallado = findChoferParaRendicionSap(choferes, {
+        nombre: row.chofer_nombre,
+        telefono: row.telefono,
+      });
+      if (!hallado.chofer) {
+        asientos.push({
+          ok: false,
+          error: hallado.error,
+          preview: {
+            codigo: row.codigo,
+            chofer: row.chofer_nombre,
+            motivo: hallado.error,
+          },
+        });
+        continue;
+      }
+      asientos.push(buildPurchaseInvoiceRendicion({ gasto: row, chofer: hallado.chofer }));
     }
     const listos = asientos.filter((a) => a.ok && !a.skip);
     const errores = asientos.filter((a) => !a.ok);
     const jobId = `ERP-RND-${Date.now().toString(36).toUpperCase()}`;
     const montoTotal = rows.reduce((a, r) => a + (Number(r.monto) || 0), 0);
+
+    const mapPrev = (a) => ({
+      ...(a.preview || {}),
+      motivo: a.preview?.motivo || a.error || null,
+      ok: a.ok,
+      skip: a.skip,
+    });
+    const previewMix = [
+      ...errores.slice(0, 8).map(mapPrev),
+      ...listos.slice(0, 4).map(mapPrev),
+    ];
 
     if (!confirmar) {
       return {
@@ -323,13 +337,13 @@ export default async function rendicionRoutes(fastify) {
         mensaje:
           rows.length === 0
             ? "No hay gastos para armar asiento."
-            : `Preview SAP: ${listos.length} listos (cuenta chofer + concepto). ${errores.length} con falta de cuenta/empresa. No se envió a SAP.`,
+            : `Control: ${listos.length} listos para SAP TEST (cuenta del chofer + concepto). ${errores.length} no se pueden armar (nombre/cuenta). Todavía no se postea.`,
         jobId,
         enviados: 0,
         listos: listos.length,
         erroresCount: errores.length,
         montoTotal,
-        preview: asientos.slice(0, 12).map((a) => a.preview),
+        preview: previewMix,
         generadoEn: new Date().toISOString(),
       };
     }
@@ -344,20 +358,21 @@ export default async function rendicionRoutes(fastify) {
         listos: listos.length,
         erroresCount: errores.length,
         montoTotal,
-        preview: asientos.slice(0, 12).map((a) => a.preview),
+        preview: previewMix,
         generadoEn: new Date().toISOString(),
       };
     }
 
     let enviados = 0;
     const postPreview = [];
+    const indicesListos = [];
     for (let i = 0; i < rows.length; i += 1) {
+      if (asientos[i]?.ok && !asientos[i].skip) indicesListos.push(i);
+    }
+    const lote = indicesListos.slice(0, Math.min(Number(body.limit) || 30, 30));
+    for (const i of lote) {
       const row = rows[i];
       const built = asientos[i];
-      if (!built?.ok || built.skip) {
-        postPreview.push(built?.preview || { codigo: row.codigo, motivo: "omitido" });
-        continue;
-      }
       if (!isTestCompanyDb(built.companyDb)) {
         postPreview.push({
           codigo: row.codigo,
@@ -396,7 +411,7 @@ export default async function rendicionRoutes(fastify) {
     return {
       ok: true,
       modo: "test-post",
-      mensaje: `SAP TEST: ${enviados} enviados (cuenta chofer + concepto). No es producción.`,
+      mensaje: `SAP TEST: ${enviados} enviados de ${lote.length} del lote (cuenta chofer + concepto). No es producción.`,
       jobId,
       enviados,
       listos: listos.length,

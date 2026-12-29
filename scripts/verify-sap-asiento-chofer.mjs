@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
+import { findChoferParaRendicionSap } from "../lib/maestros-match.mjs";
 import {
   buildPurchaseInvoiceRendicion,
   empresaYCuentaChofer,
@@ -58,5 +59,39 @@ const sinCuenta = buildPurchaseInvoiceRendicion({
   chofer: {},
 });
 assert.equal(sinCuenta.ok, false);
+
+const maestros = [
+  { nombre: "GUIMIL, ALEJANDRO", cuenta_fasa: "1.1.100.10.090", telefono: "5491" },
+  { nombre: "GUIMIL, ALEJANDRO", cuenta_fasa: "1.1.100.10.090", telefono: "5491" },
+  { nombre: "GUIMIL, ALEJANDRO", cuenta_fasa: "1.1.100.10.090", telefono: "5491" },
+  { nombre: "LAUREL, GUSTAVO", cuenta_fasa: "1.1.100.10.081" },
+  { nombre: "LAUREL, HORACIO", cuenta_fasa: "1.1.100.10.047" },
+  { nombre: "GENESTAL, FERNANDO", cuenta_tasa: "1.1.100.10.075" },
+  { nombre: "GENESTAL, FERNANDO", cuenta_tasa: "1.1.100.10.075" },
+  { nombre: "OCAMPO, MAURICIO ADRIAN", cuenta_tasa: "1.1.100.10.037" },
+  { nombre: "ROSALES, MAURICIO", cuenta_tasa: "1.1.100.10.197" },
+  { nombre: "FRITES, DAVID", cuenta_tasa: "1.1.100.10.034" },
+  { nombre: "FRITES, DAVID", cuenta_tasa: "1.1.100.10.034" },
+  { nombre: "DAVECCHI, CRISTIAN ANSELMO", cuenta_fasa: "1.1.100.10.057" },
+  { nombre: "GUIDOLI, SERGIO", cuenta_tasa: "1.1.100.10.036" },
+  { nombre: "FORQUERA, RODOLFO", cuenta_tasa: "1.1.100.10.063", telefono: "5492615543540" },
+];
+
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "Guimil Alejandro" }).chofer?.nombre, "GUIMIL, ALEJANDRO");
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "Laurel Gustavo" }).chofer?.nombre, "LAUREL, GUSTAVO");
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "Genestal" }).chofer?.nombre, "GENESTAL, FERNANDO");
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "Ocampo Mauricio" }).chofer?.nombre, "OCAMPO, MAURICIO ADRIAN");
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "Ocampo Muricio" }).chofer?.nombre, "OCAMPO, MAURICIO ADRIAN");
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "Frites" }).chofer?.nombre, "FRITES, DAVID");
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "Davrcchi Cristian" }).chofer?.nombre, "DAVECCHI, CRISTIAN ANSELMO");
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "Guidoli sergio" }).chofer?.nombre, "GUIDOLI, SERGIO");
+assert.equal(
+  findChoferParaRendicionSap(maestros, { telefono: "5492615543540", nombre: "Roly Forquera" }).chofer?.nombre,
+  "FORQUERA, RODOLFO",
+);
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "Laurel" }).chofer, null);
+assert.match(findChoferParaRendicionSap(maestros, { nombre: "Laurel" }).error || "", /más de un/i);
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "Ricardo frites" }).chofer, null);
+assert.equal(findChoferParaRendicionSap(maestros, { nombre: "vega gerardo" }).chofer, null);
 
 console.log("OK verify-sap-asiento-chofer");

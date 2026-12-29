@@ -1264,17 +1264,30 @@ export function RendicionPanel() {
     }
   }
 
-  async function enviarAlErp() {
+  function lineaPreviewSap(p: Record<string, unknown>) {
+    const codigo = String(p.codigo ?? "—");
+    const chofer = p.chofer ? String(p.chofer) : "";
+    const motivo = p.motivo ? String(p.motivo) : "";
+    const cta = p.cuentaChofer ? ` chofer ${p.cuentaChofer}` : "";
+    const conc = p.cuentaConcepto ? ` concepto ${p.cuentaConcepto}` : "";
+    const emp = p.empresa ? String(p.empresa) : "";
+    const extra = motivo && !p.cuentaChofer ? motivo : `${emp}${cta}${conc}`.trim();
+    return `· ${codigo} · ${chofer} ${extra}`.trim();
+  }
+
+  async function enviarAlErp(opts?: { postear?: boolean }) {
     const estadoErp =
       exportParams.estado === "pendiente_aprobacion" || !exportParams.estado
         ? "aprobado"
         : exportParams.estado;
+    const postear = opts?.postear === true;
 
     const ok = await confirm({
-      title: "Previsualizar asiento SAP",
-      message:
-        "Arma el asiento: cuenta del chofer + cuenta del concepto (Felipe o Transportes).\nNo se envía a SAP todavía: es preview para controlar.",
-      confirmLabel: "Armar preview",
+      title: postear ? "Enviar a SAP TEST" : "Previsualizar asiento SAP",
+      message: postear
+        ? "Manda hasta 30 comprobantes aprobados a las bases TEST (cuenta del chofer + concepto).\nNo es producción."
+        : "Arma el asiento: cuenta del chofer + cuenta del concepto (Felipe o Transportes).\nTodavía no postea: es control.",
+      confirmLabel: postear ? "Continuar" : "Armar preview",
     });
     if (!ok) return;
 
@@ -1290,47 +1303,37 @@ export function RendicionPanel() {
       });
       const preview =
         res.preview?.length > 0
-          ? `\n\nPreview:\n${res.preview
-              .map((p) => {
-                const codigo = String(p.codigo ?? p.motivo ?? "—");
-                const chofer = p.chofer ? String(p.chofer) : "";
-                const cta = p.cuentaChofer ? ` chofer ${p.cuentaChofer}` : "";
-                const conc = p.cuentaConcepto ? ` concepto ${p.cuentaConcepto}` : "";
-                const emp = p.empresa ? String(p.empresa) : "";
-                return `· ${codigo} · ${chofer} ${emp}${cta}${conc}`.trim();
-              })
-              .join("\n")}`
+          ? `\n\nDetalle:\n${res.preview.map((p) => lineaPreviewSap(p)).join("\n")}`
           : "";
       await confirm({
-        title: "Preview SAP",
+        title: "Control SAP",
         message: `${res.mensaje}${preview}`,
         alert: true,
         confirmLabel: "Entendido",
       });
-      if ((res.listos || 0) > 0) {
-        const mandar = await confirm({
-          title: "¿Enviar a SAP TEST?",
-          message:
-            `Van ${res.listos} asientos a TEST (cuenta del chofer + cuenta del concepto).\n` +
-            "No es producción. Máximo 30 por lote.",
-          confirmLabel: "Enviar a TEST",
+      if ((res.listos || 0) <= 0) return;
+      const mandar = await confirm({
+        title: "¿Enviar a SAP TEST?",
+        message:
+          `Van ${Math.min(res.listos || 0, 30)} asientos a TEST (cuenta del chofer + cuenta del concepto).\n` +
+          "No es producción. Máximo 30 por lote.",
+        confirmLabel: "Enviar a TEST",
+      });
+      if (mandar) {
+        const posted = await enviarRendicionErp({
+          estado: estadoErp,
+          q: exportParams.q,
+          desde: exportParams.desde,
+          hasta: exportParams.hasta,
+          limit: 30,
+          confirmar: true,
         });
-        if (mandar) {
-          const posted = await enviarRendicionErp({
-            estado: estadoErp,
-            q: exportParams.q,
-            desde: exportParams.desde,
-            hasta: exportParams.hasta,
-            limit: 30,
-            confirmar: true,
-          });
-          await confirm({
-            title: posted.enviados > 0 ? "SAP TEST OK" : "SAP TEST",
-            message: posted.mensaje,
-            alert: true,
-            confirmLabel: "Entendido",
-          });
-        }
+        await confirm({
+          title: posted.enviados > 0 ? "SAP TEST OK" : "SAP TEST",
+          message: posted.mensaje,
+          alert: true,
+          confirmLabel: "Entendido",
+        });
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "No pude armar el preview SAP");
@@ -1610,11 +1613,20 @@ export function RendicionPanel() {
                   type="button"
                   disabled={erpBusy}
                   onClick={() => void enviarAlErp()}
+                  className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50"
+                  title="Control: cuenta del chofer + cuenta del concepto. No envía a SAP."
+                >
+                  {erpBusy ? "Armando…" : "Preview SAP"}
+                </button>
+                <button
+                  type="button"
+                  disabled={erpBusy}
+                  onClick={() => void enviarAlErp({ postear: true })}
                   className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-[#fff] shadow-sm hover:bg-indigo-700 disabled:opacity-50"
-                  title="Preview: cuenta del chofer + cuenta del concepto. No envía a SAP."
+                  title="Postea a CompanyDB TEST: cuenta del chofer. No es producción."
                 >
                   <Send size={14} className={erpBusy ? "animate-pulse" : undefined} />
-                  {erpBusy ? "Armando…" : "Preview SAP"}
+                  {erpBusy ? "Enviando…" : "Enviar a SAP TEST"}
                 </button>
               </>
             )}
