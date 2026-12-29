@@ -1328,9 +1328,13 @@ export function RendicionPanel() {
           limit: 30,
           confirmar: true,
         });
+        const extra =
+          posted.preview?.length > 0 && posted.enviados === 0
+            ? `\n\n${posted.preview.map((p) => lineaPreviewSap(p)).join("\n")}`
+            : "";
         await confirm({
           title: posted.enviados > 0 ? "SAP TEST OK" : "SAP TEST",
-          message: posted.mensaje,
+          message: `${posted.mensaje}${extra}`,
           alert: true,
           confirmLabel: "Entendido",
         });

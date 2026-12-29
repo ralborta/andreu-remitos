@@ -408,10 +408,18 @@ export default async function rendicionRoutes(fastify) {
       }
     }
 
+    const fallas = postPreview.filter((p) => p.motivo && !p.sapDocentry);
+    const detalleFallas =
+      enviados === 0 && fallas.length
+        ? `\n${fallas
+            .slice(0, 5)
+            .map((p) => `· ${p.codigo || "—"} ${p.chofer || ""}: ${p.motivo}`)
+            .join("\n")}`
+        : "";
     return {
       ok: true,
       modo: "test-post",
-      mensaje: `SAP TEST: ${enviados} enviados de ${lote.length} del lote (cuenta chofer + concepto). No es producción.`,
+      mensaje: `SAP TEST: ${enviados} enviados de ${lote.length} del lote (cuenta chofer + concepto). No es producción.${detalleFallas}`,
       jobId,
       enviados,
       listos: listos.length,

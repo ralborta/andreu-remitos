@@ -38,6 +38,7 @@ assert.equal(built.ok, true);
 assert.equal(built.preview.cuentaChofer, "1.1.100.10.070");
 assert.equal(built.preview.cuentaConcepto, "4.4.006.02.002");
 assert.equal(built.invoice.CashAccount, "1.1.100.10.070");
+assert.equal(built.invoice.PointOfIssueCode, "9");
 assert.equal(built.invoice.DocumentLines[0].AccountCode, "4.4.006.02.002");
 assert.equal(built.invoice.DocumentLines[0].ItemCode, "Z-T0001");
 
@@ -53,6 +54,7 @@ const chile = buildPurchaseInvoiceRendicion({
   chofer: { cuenta_fasa: "1.1.100.10.081" },
 });
 assert.match(String(chile.invoice.Comments), /Viaje Chile/i);
+assert.equal(chile.invoice.PointOfIssueCode, "1");
 
 const sinCuenta = buildPurchaseInvoiceRendicion({
   gasto: { codigo: "RG-0003", categoria: "peaje", monto: 100 },
