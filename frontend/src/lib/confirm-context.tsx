@@ -115,7 +115,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 >
                   {pending.title ?? (isDanger ? "Confirmar acción" : "Aviso")}
                 </h2>
-                <p id="confirm-desc" className="mt-2 text-sm leading-relaxed text-[var(--text-dim)]">
+                <p id="confirm-desc" className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[var(--text-dim)]">
                   {pending.message}
                 </p>
               </div>

@@ -3,6 +3,8 @@ import * as rendicionStore from "../db/rendicion-store.mjs";
 import {
   GASTO_ESTADO_LABEL,
   GASTO_ESTADOS,
+  gastoEnSapTest,
+  gastoYaEnSap,
   labelCategoria,
   labelEstadoGasto,
   moneyAR,
@@ -93,10 +95,19 @@ function mapGasto(row) {
     sapDocentry: row.sap_docentry || null,
     sapDocnum: row.sap_docnum || null,
     sapCompany: row.sap_company || null,
+    sapImportado: gastoYaEnSap(row),
+    sapTest: gastoEnSapTest(row),
+    sapImportadoAt: row.sap_importado_at || null,
+    sapImportadoPor: row.sap_importado_por || null,
     historial: row.historial ?? [],
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
+}
+
+async function mapGastos(rows) {
+  const dups = await rendicionStore.posiblesDuplicados();
+  return rows.map((r) => ({ ...mapGasto(r), posiblesDuplicados: dups.get(r.id) || [] }));
 }
 
 function mapHoja(row) {
@@ -181,7 +192,7 @@ export default async function rendicionRoutes(fastify) {
   });
 
   fastify.get("/", async (request) => {
-    const { limit, estado, telefono, q, desde, hasta } = request.query ?? {};
+    const { limit, estado, telefono, q, desde, hasta, sap, duplicados } = request.query ?? {};
     const rows = await rendicionStore.listGastos({
       limit: limit ? parseInt(limit, 10) : 100,
       estado: estado || undefined,
@@ -189,14 +200,17 @@ export default async function rendicionRoutes(fastify) {
       q: q || undefined,
       desde: desde || undefined,
       hasta: hasta || undefined,
+      sap: sap === "si" || sap === "no" ? sap : undefined,
+      duplicados: duplicados === "si",
     });
-    return rows.map(mapGasto);
+    return mapGastos(rows);
   });
 
   /** Export Excel — registrar antes de /:id */
   fastify.get("/export", async (request, reply) => {
     const q = request.query ?? {};
     const formato = q.formato === "erp" ? "erp" : "mesa";
+    const sapQ = q.sap === "si" || q.sap === "no" ? q.sap : undefined;
     const rows = await rendicionStore.listGastos({
       limit: q.limit ? parseInt(q.limit, 10) : 5000,
       estado: q.estado || undefined,
@@ -204,8 +218,13 @@ export default async function rendicionRoutes(fastify) {
       q: q.q || undefined,
       desde: q.desde || undefined,
       hasta: q.hasta || undefined,
+      sap: formato === "erp" ? "no" : sapQ,
+      duplicados: q.duplicados === "si",
     });
-    const data = buildPlanillaRendicion(rows, { formato });
+    const data = buildPlanillaRendicion(rows, {
+      formato,
+      duplicados: await rendicionStore.posiblesDuplicados(),
+    });
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet(filasAoaRendicion(data.filas, data.columnas));
     const sheetName = formato === "erp" ? "Rendicion_ERP" : "Rendiciones";
@@ -288,11 +307,16 @@ export default async function rendicionRoutes(fastify) {
     const choferes = await master.listCollection("choferes", { activo: true });
     const asientos = [];
     for (const row of rows) {
-      if (row.sap_docentry) {
+      if (row.sap_docentry || gastoYaEnSap(row)) {
         asientos.push({
           ok: true,
           skip: true,
-          preview: { codigo: row.codigo, motivo: `Ya está en SAP (${row.sap_docnum || row.sap_docentry}).` },
+          preview: {
+            codigo: row.codigo,
+            motivo: row.sap_docentry
+              ? `Ya está en SAP${gastoEnSapTest(row) ? " TEST" : ""} (${row.sap_docnum || row.sap_docentry}).`
+              : "Ya está marcado como importado a SAP.",
+          },
         });
         continue;
       }
@@ -546,10 +570,25 @@ export default async function rendicionRoutes(fastify) {
     }
   });
 
+  /** Marca o desmarca En SAP los gastos elegidos. Antes de /:id */
+  fastify.post("/marcar-sap", async (request, reply) => {
+    try {
+      const body = request.body ?? {};
+      const { marcados, omitidos } = await rendicionStore.marcarGastosSap({
+        ids: body.ids,
+        en_sap: body.en_sap !== false,
+        marcado_por: request.user?.nombre || request.user?.username,
+      });
+      return { ok: true, marcadosCount: marcados.length, omitidos };
+    } catch (err) {
+      return reply.code(err.statusCode || 400).send({ error: err.message });
+    }
+  });
+
   fastify.get("/:id", async (request, reply) => {
     const row = await rendicionStore.getGasto(request.params.id);
     if (!row) return reply.code(404).send({ error: "Gasto no encontrado" });
-    return mapGasto(row);
+    return (await mapGastos([row]))[0];
   });
 
   fastify.post("/", async (request, reply) => {
@@ -603,7 +642,7 @@ export default async function rendicionRoutes(fastify) {
           : undefined,
       });
       if (!row) return reply.code(404).send({ error: "Gasto no encontrado" });
-      return mapGasto(row);
+      return (await mapGastos([row]))[0];
     } catch (err) {
       return reply.code(err.statusCode || 400).send({ error: err.message });
     }

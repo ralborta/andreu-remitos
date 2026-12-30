@@ -561,6 +561,12 @@ export interface GastoRendicion {
   sapDocentry?: string | number | null;
   sapDocnum?: string | number | null;
   sapCompany?: string | null;
+  /** En el SAP real (no TEST). */
+  sapImportado?: boolean;
+  sapTest?: boolean;
+  posiblesDuplicados?: string[];
+  sapImportadoAt?: string | null;
+  sapImportadoPor?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -601,6 +607,9 @@ export interface ResumenRendicion {
   pendientes: number;
   aprobados: number;
   rechazados: number;
+  en_sap?: number;
+  aprobados_sin_sap?: number;
+  posibles_duplicados?: number;
   monto_pendiente: number;
   monto_aprobado: number;
 }
@@ -667,6 +676,8 @@ export function listGastosRendicion(params?: {
   q?: string;
   desde?: string;
   hasta?: string;
+  sap?: "si" | "no";
+  duplicados?: "si";
 }) {
   const q = new URLSearchParams();
   if (params?.limit) q.set("limit", String(params.limit));
@@ -675,6 +686,8 @@ export function listGastosRendicion(params?: {
   if (params?.q) q.set("q", params.q);
   if (params?.desde) q.set("desde", params.desde);
   if (params?.hasta) q.set("hasta", params.hasta);
+  if (params?.sap) q.set("sap", params.sap);
+  if (params?.duplicados) q.set("duplicados", params.duplicados);
   const qs = q.toString();
   return api<GastoRendicion[]>(`/api/rendicion${qs ? `?${qs}` : ""}`);
 }
@@ -687,6 +700,8 @@ export function rendicionExportUrl(params?: {
   desde?: string;
   hasta?: string;
   limit?: number;
+  sap?: "si" | "no";
+  duplicados?: "si";
 }) {
   const q = new URLSearchParams();
   if (params?.formato) q.set("formato", params.formato);
@@ -695,6 +710,8 @@ export function rendicionExportUrl(params?: {
   if (params?.desde) q.set("desde", params.desde);
   if (params?.hasta) q.set("hasta", params.hasta);
   if (params?.limit) q.set("limit", String(params.limit));
+  if (params?.sap) q.set("sap", params.sap);
+  if (params?.duplicados) q.set("duplicados", params.duplicados);
   const qs = q.toString();
   // Same-origin obligatorio (cookie de sesión del front).
   return `/backend/api/rendicion/export${qs ? `?${qs}` : ""}`;
@@ -816,6 +833,14 @@ export function decidirGastosRendicionLote(ids: string[]) {
     method: "POST",
     body: JSON.stringify({ ids }),
   });
+}
+
+/** Marca (o desmarca) En SAP los gastos elegidos. */
+export function marcarGastosSapRendicion(ids: string[], enSap = true) {
+  return api<{ ok: boolean; marcadosCount: number; omitidos: string[] }>(
+    "/api/rendicion/marcar-sap",
+    { method: "POST", body: JSON.stringify({ ids, en_sap: enSap }) },
+  );
 }
 
 export function decidirGastoRendicion(

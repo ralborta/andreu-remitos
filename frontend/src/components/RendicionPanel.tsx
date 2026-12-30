@@ -14,6 +14,7 @@ import {
   cerrarPeriodoRendicion,
   cerrarViajeRendicion,
   listGastosRendicion,
+  marcarGastosSapRendicion,
   listViajesAnticipoRendicion,
   metaRendicion,
   patchGastoRendicion,
@@ -35,7 +36,62 @@ import { useAuth } from "@/lib/auth-context";
 import { canCerrarPeriodoRendicion } from "@/lib/auth-types";
 import { RemitoImageLightbox } from "./RemitoImageLightbox";
 
-type Filtro = "todos" | "pendiente_aprobacion" | "aprobado" | "rechazado";
+type Filtro =
+  | "todos"
+  | "pendiente_aprobacion"
+  | "aprobado"
+  | "en_sap"
+  | "duplicados"
+  | "rechazado";
+
+/** Cartel SAP: el número de TEST no cuenta como importado al SAP real. */
+function cartelSap(g: GastoRendicion) {
+  if (g.sapImportado) return g.sapDocentry && !g.sapTest ? `SAP ${g.sapDocnum || g.sapDocentry}` : "En SAP";
+  if (g.sapTest) return `SAP TEST ${g.sapDocnum || g.sapDocentry}`;
+  return null;
+}
+
+function CartelesGasto({ g }: { g: GastoRendicion }) {
+  const sap = cartelSap(g);
+  const dups = g.posiblesDuplicados ?? [];
+  return (
+    <>
+      {sap ? (
+        <span
+          className={clsx(
+            "rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+            g.sapImportado
+              ? "border-indigo-200 bg-indigo-50 text-indigo-800"
+              : "border-slate-200 bg-slate-50 text-slate-500",
+          )}
+        >
+          {sap}
+        </span>
+      ) : null}
+      {dups.length > 0 ? (
+        <span
+          className="rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-semibold text-orange-800"
+          title={`Revisar contra ${dups.join(", ")}`}
+        >
+          ¿Duplicado de {dups[0]}
+          {dups.length > 1 ? ` +${dups.length - 1}` : ""}?
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+function listadoFiltro(filtro: Filtro): {
+  estado?: string;
+  sap?: "si" | "no";
+  duplicados?: "si";
+} {
+  if (filtro === "todos") return {};
+  if (filtro === "duplicados") return { duplicados: "si" };
+  if (filtro === "en_sap") return { estado: "aprobado", sap: "si" };
+  if (filtro === "aprobado") return { estado: "aprobado", sap: "no" };
+  return { estado: filtro };
+}
 type Vista = "cola" | "viajes";
 const POR_PAGINA = 12;
 
@@ -357,11 +413,7 @@ function GastoDetalleModal({
                 Viaje Chile{caso.tcClpArs != null ? ` · TC ${caso.tcClpArs}` : ""}
               </span>
             ) : null}
-            {caso.sapDocentry ? (
-              <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-800">
-                SAP {caso.sapDocnum || caso.sapDocentry}
-              </span>
-            ) : null}
+            <CartelesGasto g={caso} />
           </div>
           <button
             type="button"
@@ -760,7 +812,7 @@ function GastoDetalleModal({
         </div>
 
         {(caso.estado === "pendiente_aprobacion" ||
-          (caso.estado === "aprobado" && !caso.sapDocentry)) && (
+          (caso.estado === "aprobado" && !caso.sapImportado)) && (
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-4">
             <button
               type="button"
@@ -892,8 +944,8 @@ export function RendicionPanel() {
     try {
       const [list, sum] = await Promise.all([
         listGastosRendicion({
-          limit: 100,
-          estado: filtro === "todos" ? undefined : filtro,
+          limit: 1000,
+          ...listadoFiltro(filtro),
           q: q || undefined,
           desde: desde || undefined,
           hasta: hasta || undefined,
@@ -970,7 +1022,7 @@ export function RendicionPanel() {
 
   const exportParams = useMemo(
     () => ({
-      estado: filtro === "todos" ? undefined : filtro,
+      ...listadoFiltro(filtro),
       q: q || undefined,
       desde: desde || undefined,
       hasta: hasta || undefined,
@@ -987,7 +1039,11 @@ export function RendicionPanel() {
         value: resumen ? `$${Math.round(resumen.monto_pendiente).toLocaleString("es-AR")}` : "—",
         hint: "a revisar",
       },
-      { label: "Aprobados", value: String(resumen?.aprobados ?? "—"), hint: "del período" },
+      {
+        label: "Aprobados",
+        value: String(resumen?.aprobados_sin_sap ?? resumen?.aprobados ?? "—"),
+        hint: resumen?.en_sap ? `${resumen.en_sap} ya en SAP` : "listos para SAP",
+      },
       { label: "Rechazados", value: String(resumen?.rechazados ?? "—"), hint: "del período" },
     ],
     [resumen],
@@ -1075,6 +1131,15 @@ export function RendicionPanel() {
   const todosMarcados =
     pendientesVisibles.length > 0 &&
     pendientesVisibles.every((g) => selectedIds.includes(g.id));
+
+  /** Marca SAP: solo en Aprobados (marcar) y En SAP (quitar). */
+  const marcablesSap = rows.filter((g) =>
+    filtro === "aprobado"
+      ? g.estado === "aprobado" && !g.sapImportado
+      : filtro === "en_sap" && Boolean(g.sapImportadoAt),
+  );
+  const seleccionSap = marcablesSap.filter((g) => selectedIds.includes(g.id));
+  const todosSap = marcablesSap.length > 0 && seleccionSap.length === marcablesSap.length;
 
   function toggleSeleccion(id: string) {
     setSelectedIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
@@ -1250,17 +1315,77 @@ export function RendicionPanel() {
     setExcelBusy(formato);
     setError(null);
     try {
-      const estado =
-        formato === "erp" && exportParams.estado === "pendiente_aprobacion"
-          ? "aprobado"
-          : exportParams.estado;
-      const url = rendicionExportUrl({ ...exportParams, formato, estado });
+      let params: Parameters<typeof rendicionExportUrl>[0] = { ...exportParams, formato };
+      if (formato === "erp") {
+        params = { ...params, estado: "aprobado", sap: "no", duplicados: undefined };
+        const planilla = await listGastosRendicion({
+          estado: "aprobado",
+          sap: "no",
+          q: exportParams.q,
+          desde: exportParams.desde,
+          hasta: exportParams.hasta,
+          limit: 5000,
+        });
+        const repetidos = planilla.filter((g) => g.posiblesDuplicados?.length);
+        const sinMonto = planilla.filter((g) => !g.monto);
+        const lista = (gs: GastoRendicion[]) =>
+          `${gs.slice(0, 8).map((g) => g.codigo).join(", ")}${gs.length > 8 ? "…" : ""}`;
+        if (repetidos.length || sinMonto.length) {
+          const seguir = await confirm({
+            title: "Revisar antes de importar a SAP",
+            message: [
+              `La planilla lleva ${planilla.length} gasto(s).`,
+              repetidos.length ? `Posibles duplicados: ${repetidos.length} (${lista(repetidos)})` : "",
+              sinMonto.length ? `Sin monto: ${sinMonto.length} (${lista(sinMonto)})` : "",
+            ]
+              .filter(Boolean)
+              .join("\n"),
+            confirmLabel: "Descargar igual",
+            cancelLabel: "Revisar primero",
+            variant: "warning",
+          });
+          if (!seguir) {
+            if (repetidos.length) setFiltro("duplicados");
+            return;
+          }
+        }
+      }
+      const url = rendicionExportUrl(params);
       const day = new Date().toISOString().slice(0, 10);
       await downloadAuthenticatedFile(url, `Rendiciones_${formato}_${day}.xlsx`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo descargar el Excel");
     } finally {
       setExcelBusy(null);
+    }
+  }
+
+  async function marcarSeleccionSap() {
+    const elegidos = seleccionSap;
+    if (!elegidos.length || bulkBusy) return;
+    const marcar = filtro === "aprobado";
+    const choferes = [...new Set(elegidos.map((g) => g.choferNombre || "sin chofer"))];
+    const ok = await confirm({
+      title: marcar ? "Marcar En SAP" : "Quitar marca En SAP",
+      message:
+        `${elegidos.length} gasto(s) de ${choferes.slice(0, 5).join(", ")}${choferes.length > 5 ? "…" : ""}.\n` +
+        (marcar
+          ? "Marcá solo los que ya viste en la cuenta del chofer en SAP. No vuelven a salir en el Excel ERP."
+          : "Vuelven a Aprobados y entran en el próximo Excel ERP."),
+      confirmLabel: marcar ? "Marcar En SAP" : "Quitar marca",
+    });
+    if (!ok) return;
+    setBulkBusy(true);
+    setError(null);
+    try {
+      const res = await marcarGastosSapRendicion(elegidos.map((g) => g.id), marcar);
+      setSelectedIds([]);
+      await load();
+      if (res.omitidos.length) setError(`No se cambiaron: ${res.omitidos.join(", ")}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No pude cambiar la marca SAP");
+    } finally {
+      setBulkBusy(false);
     }
   }
 
@@ -1547,7 +1672,7 @@ export function RendicionPanel() {
             <p className="mt-1 text-xs text-slate-500">
               {vista === "viajes"
                 ? "Por Nº viaje Delfos: anticipo de la hoja vs boletas (pendientes + aprobadas) · usá la pestaña de arriba para volver a la cola"
-                : "Clic en un registro para abrir el detalle · Excel / Excel ERP exportan el filtro (ERP usa aprobados si estás en Pendientes)"}
+                : "Clic en un registro para abrir el detalle · Excel ERP solo toma aprobados que todavía no están en SAP"}
               {" · "}
               <a
                 href="/manual-chofer.pdf"
@@ -1565,6 +1690,11 @@ export function RendicionPanel() {
                 [
                   ["pendiente_aprobacion", "Pendientes"],
                   ["aprobado", "Aprobados"],
+                  ["en_sap", "En SAP"],
+                  [
+                    "duplicados",
+                    `Posibles duplicados${resumen?.posibles_duplicados ? ` (${resumen.posibles_duplicados})` : ""}`,
+                  ],
                   ["rechazado", "Rechazados"],
                   ["todos", "Todos"],
                 ] as const
@@ -1608,7 +1738,7 @@ export function RendicionPanel() {
                   disabled={!!excelBusy}
                   onClick={() => void descargarExcel("erp")}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100/80 disabled:opacity-50"
-                  title="Planilla lista para liquidar / importar al ERP (aprobados si el filtro es pendientes)"
+                  title="Planilla para importar al ERP: solo aprobados que todavía no están en SAP"
                 >
                   <Download size={14} />
                   {excelBusy === "erp" ? "Bajando…" : "Excel ERP"}
@@ -1841,6 +1971,31 @@ export function RendicionPanel() {
           </div>
         )}
 
+        {marcablesSap.length > 0 && (
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+              <input
+                type="checkbox"
+                checked={todosSap}
+                onChange={() => setSelectedIds(todosSap ? [] : marcablesSap.map((g) => g.id))}
+                disabled={bulkBusy}
+                className="size-4 accent-indigo-500"
+              />
+              Seleccionar los {marcablesSap.length} del filtro
+            </label>
+            <button
+              type="button"
+              disabled={bulkBusy || seleccionSap.length === 0}
+              onClick={() => void marcarSeleccionSap()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-40"
+              title="Solo cambia la marca de la mesa. No envía nada a SAP."
+            >
+              {filtro === "aprobado" ? "Marcar En SAP" : "Quitar marca En SAP"}
+              {seleccionSap.length ? ` (${seleccionSap.length})` : ""}
+            </button>
+          </div>
+        )}
+
         {error && (
           <p className="mb-3 rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>
         )}
@@ -1848,7 +2003,11 @@ export function RendicionPanel() {
         {loading ? (
           <p className="text-sm text-[var(--text-dim)]">Cargando…</p>
         ) : rows.length === 0 ? (
-          <p className="text-sm text-[var(--text-dim)]">No hay gastos en este filtro.</p>
+          <p className="text-sm text-[var(--text-dim)]">
+            {filtro === "en_sap"
+              ? "Todavía no hay comprobantes marcados como importados a SAP."
+              : "No hay gastos en este filtro."}
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[880px] text-left text-sm">
@@ -1876,7 +2035,7 @@ export function RendicionPanel() {
                     className="cursor-pointer border-b border-slate-100 hover:bg-indigo-50/40"
                   >
                     <td className="py-3 pr-2" onClick={(e) => e.stopPropagation()}>
-                      {g.estado === "pendiente_aprobacion" ? (
+                      {g.estado === "pendiente_aprobacion" || marcablesSap.includes(g) ? (
                         <input
                           type="checkbox"
                           checked={selectedIds.includes(g.id)}
@@ -1923,16 +2082,19 @@ export function RendicionPanel() {
                       {g.proveedor || g.descripcion || "—"}
                     </td>
                     <td className="py-3 pr-3">
-                      <span
-                        className={clsx(
-                          "rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                          g.estado === "pendiente_aprobacion" && "border-amber-200 bg-amber-50 text-amber-700",
-                          g.estado === "aprobado" && "border-emerald-200 bg-emerald-50 text-emerald-700",
-                          g.estado === "rechazado" && "border-rose-200 bg-rose-50 text-rose-700",
-                        )}
-                      >
-                        {g.estadoLabel}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span
+                          className={clsx(
+                            "rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                            g.estado === "pendiente_aprobacion" && "border-amber-200 bg-amber-50 text-amber-700",
+                            g.estado === "aprobado" && "border-emerald-200 bg-emerald-50 text-emerald-700",
+                            g.estado === "rechazado" && "border-rose-200 bg-rose-50 text-rose-700",
+                          )}
+                        >
+                          {g.estadoLabel}
+                        </span>
+                        <CartelesGasto g={g} />
+                      </div>
                     </td>
                     <td className="py-3 pr-4" onClick={(e) => e.stopPropagation()}>
                       {g.estado === "pendiente_aprobacion" ? (

@@ -11,7 +11,9 @@ import { sanitizePhone } from "../../../lib/builderbot-webhook.mjs";
 import {
   GASTO_ESTADOS,
   RENDICION_CATEGORIAS,
+  gastoYaEnSap,
 } from "../../../lib/rendicion.mjs";
+import { mapaPosiblesDuplicados } from "../../../lib/rendicion-duplicados.mjs";
 import { getRendicionRules } from "../../../lib/rendicion-rules.mjs";
 
 const DATA_DIR = process.env.DATA_DIR || "./data";
@@ -102,9 +104,19 @@ export async function listGastos({
   q,
   desde,
   hasta,
+  sap,
+  duplicados = false,
 } = {}) {
   let rows = readAll();
+  if (duplicados) {
+    const mapa = mapaPosiblesDuplicados(rows);
+    rows = rows.filter((r) => mapa.has(r.id));
+  }
   if (estado) rows = rows.filter((r) => r.estado === estado);
+  if (sap === "si" || sap === "no") {
+    const want = sap === "si";
+    rows = rows.filter((r) => gastoYaEnSap(r) === want);
+  }
   if (telefono) {
     const p = sanitizePhone(telefono);
     rows = rows.filter((r) => r.telefono === p);
@@ -125,6 +137,11 @@ export async function listGastos({
     });
   }
   return rows.slice(0, limit);
+}
+
+/** Se calcula contra todos los gastos, no solo contra los del filtro. */
+export async function posiblesDuplicados() {
+  return mapaPosiblesDuplicados(readAll());
 }
 
 export async function getGasto(id) {
@@ -280,6 +297,8 @@ export async function crearGasto(body = {}) {
     sap_company: null,
     sap_cuenta_chofer: null,
     sap_cuenta_concepto: null,
+    sap_importado_at: null,
+    sap_importado_por: null,
     historial: [`${now} · Creado (${estado})`],
     created_at: now,
     updated_at: now,
@@ -325,6 +344,8 @@ const PATCH_KEYS = [
   "sap_company",
   "sap_cuenta_chofer",
   "sap_cuenta_concepto",
+  "sap_importado_at",
+  "sap_importado_por",
 ];
 
 export async function actualizarGasto(id, patch = {}) {
@@ -454,7 +475,7 @@ export async function decidirGasto(
 
   const actual = await getGasto(id);
   if (!actual) return null;
-  if (estado === "rechazado" && actual.sap_docentry) {
+  if (estado === "rechazado" && gastoYaEnSap(actual)) {
     throw Object.assign(
       new Error("Este gasto ya está en SAP; no se puede anular desde acá."),
       { statusCode: 400 },
@@ -558,15 +579,53 @@ export async function aplicarTcLote({ ids, tc_clp_ars, editado_por } = {}) {
   return { listos, omitidos, tc };
 }
 
+/**
+ * Marca (o desmarca) aprobados como importados al SAP real.
+ * Siempre por ids elegidos: marcar un filtro entero daría por importados
+ * gastos que nunca llegaron a la cuenta del chofer.
+ */
+export async function marcarGastosSap({ ids, en_sap = true, marcado_por } = {}) {
+  const quien = String(marcado_por || "").trim() || "mesa";
+  const unique = [...new Set((Array.isArray(ids) ? ids : []).map((id) => String(id || "").trim()).filter(Boolean))];
+  if (!unique.length) {
+    throw Object.assign(new Error("Seleccioná los gastos a marcar"), { statusCode: 400 });
+  }
+  const now = new Date().toISOString();
+  const marcados = [];
+  const omitidos = [];
+  for (const id of unique) {
+    const actual = await getGasto(id);
+    const corresponde = en_sap
+      ? actual?.estado === "aprobado" && !gastoYaEnSap(actual)
+      : Boolean(actual?.sap_importado_at);
+    if (!corresponde) {
+      omitidos.push(actual?.codigo || id);
+      continue;
+    }
+    marcados.push(
+      await actualizarGasto(id, {
+        sap_importado_at: en_sap ? now : null,
+        sap_importado_por: en_sap ? quien : null,
+        historial_push: `${now} · ${quien} · ${en_sap ? "marcado En SAP" : "quitada la marca En SAP"}`,
+      }),
+    );
+  }
+  return { marcados, omitidos };
+}
+
 export async function resumenGastos() {
   const rows = readAll();
   const sum = (est) =>
     rows.filter((r) => r.estado === est).reduce((a, r) => a + (Number(r.monto) || 0), 0);
+  const aprobados = rows.filter((r) => r.estado === "aprobado");
   return {
     total: rows.length,
     pendientes: rows.filter((r) => r.estado === "pendiente_aprobacion").length,
-    aprobados: rows.filter((r) => r.estado === "aprobado").length,
+    aprobados: aprobados.length,
     rechazados: rows.filter((r) => r.estado === "rechazado").length,
+    en_sap: aprobados.filter((r) => gastoYaEnSap(r)).length,
+    aprobados_sin_sap: aprobados.filter((r) => !gastoYaEnSap(r)).length,
+    posibles_duplicados: mapaPosiblesDuplicados(rows).size,
     monto_pendiente: sum("pendiente_aprobacion"),
     monto_aprobado: sum("aprobado"),
   };
